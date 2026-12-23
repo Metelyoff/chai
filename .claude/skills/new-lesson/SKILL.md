@@ -94,4 +94,7 @@ Only when no existing mechanic can express the activity.
 - `npm run typecheck`, `npm run test`, `npm run build`, `npm run e2e` are green.
 - Played by hand in `#/dev`: both orientations, with mistakes, without sound.
 - The `kids-lesson-design` checklist "Before calling a lesson done" holds.
+- It is described for people: a lesson in `README.md` and `docs/parents-guide.md` (parents choose
+  lessons from there), a mechanic or a theme in `docs/kit-reference.md`. `npm run test` looks for the
+  lesson's English title and for the mechanic's or theme's id, and fails until they are there.
 - Nothing was committed or pushed unless the user asked.

@@ -1,0 +1,192 @@
+# Architecture
+
+How the app is put together and why. For the exact contracts see
+[kit-reference.md](kit-reference.md); for commands and tests see [development.md](development.md).
+
+## The one idea
+
+A lesson is three independent parts:
+
+| Part | Answers | Example |
+|---|---|---|
+| mechanic | What does the child do? | hear a number and find it |
+| theme | What does it look and sound like? | a pirate cove with treasure chests |
+| content | What is being taught? | the numbers 0–10 |
+
+A lesson file only names one of each and lists its levels. None of the three parts knows the other
+two: a theme hears "a stage begins", "right", "wrong", "one step done", "all done" and nothing
+about numbers or tiles; a mechanic asks questions and never touches the scene.
+
+That is what makes new lessons cheap. A new theme works with every mechanic the day it is drawn, a
+new content set works in every theme, and a lesson is a short config. Today there are
+three mechanics, three themes and one content set: nine combinations, of which three are published
+as lessons. The other six can be played from the showcase at `#/dev` before deciding to publish one.
+
+## Layers
+
+```
+index.html
+  +-- src/main.js                     loads the styles, calls startApp()
+        +-- src/engine/shell.js       creates the services, owns the routes
+              |
+              +-- #/              src/app/menu.js
+              |                     +-- src/app/parent-corner.js
+              |
+              +-- #/lesson/<id>   src/kit/run-lesson.js
+              |                     +-- mechanic   src/kit/mechanics/<id>.js
+              |                     +-- theme      src/kit/themes/<id>/theme.js
+              |                     +-- content    src/kit/content/<id>.js
+              |                     +-- session    src/kit/flow/round.js
+              |
+              +-- #/dev           src/app/dev-showcase.js   (not in the published build)
+```
+
+| Folder | Holds | Knows about |
+|---|---|---|
+| `src/engine/` | Services with no game in them: language, voice, sounds, progress, random numbers, router, touch handling, the catalogue, offline updates. | nothing above it, except that `shell.js` wires everything together |
+| `src/kit/` | The lesson constructor: the session every lesson shares, the mechanics, the themes, the content sets, the lesson screen. | the engine |
+| `src/app/` | The menu, the parent corner, the showcase and the shared styles. | the engine and the catalogue |
+| `src/lessons/` | One config per lesson. | `defineLesson` only |
+
+Two more files sit beside them: `src/strings.js` holds every phrase in three languages and
+`src/topics.js` lists the menu sections.
+
+Services are created once in [`src/engine/shell.js`](../src/engine/shell.js) and handed down as one
+object, `ctx`. Mechanics and themes never import a service; they use what they were given. Unit
+tests do the same with fakes: a pretend speech engine, a storage in memory, a seeded random
+generator.
+
+## From a tap on the menu to the stars
+
+1. The menu card calls `router.go('/lesson/<id>')`. The router is hash-based
+   ([`src/engine/router.js`](../src/engine/router.js)): a hash survives the sub-path GitHub Pages
+   serves the site from, works offline, and lets the device's back button leave a lesson.
+2. The shell looks the lesson up in the catalogue, takes the level saved for the current language
+   and calls `runLesson`.
+3. [`src/kit/run-lesson.js`](../src/kit/run-lesson.js) builds the screen: a scene and a board. It
+   asks the theme to draw the scene, puts the two round buttons over it, creates the session and
+   hands everything to the mechanic.
+4. The mechanic runs the session: stages, and questions inside each stage.
+5. When the mechanic is done, the mistakes of the session become stars, the run is saved, the theme
+   plays its ending and the stars appear with two buttons: again, or home.
+
+One question, seen from all sides:
+
+```
+mechanic                 session                         theme           services
+--------                 -------                         -----           --------
+session.start()      ->  remember the stages
+session.beginGroup() ->  a stage begins              ->  enter
+session.ask()        ->  say the task                                ->  voice
+                         wait for a tap
+                         (8 s of silence: say it again)
+
+      a wrong tap    ->  hint, taps locked 0.8 s     ->  wrong       ->  sfx, voice, progress
+      the right tap  ->  name the answer             ->  correct,    ->  sfx, voice, progress
+                                                         progress
+{ mistakes }         <-  resolve
+
+run() returns        ->  stars, save the run         ->  win         ->  progress, voice
+                         stars and two buttons
+```
+
+The session is the only place that knows the rules of a question: what is said, how long the pause
+after a mistake is, when the right answer starts to glow, what goes into the statistics. A new
+mechanic gets all of it by calling `session.ask`. The rules themselves, and the reasons behind
+them, are in the project's
+[`kids-lesson-design` skill](../.claude/skills/kids-lesson-design/SKILL.md).
+
+## Leaving in the middle
+
+A child can tap home at any moment: in the middle of a phrase, an animation or a pause. Every
+screen therefore owns a scope ([`src/engine/scope.js`](../src/engine/scope.js)). Timers, listeners,
+running timelines and pending waits are registered with it, and closing the screen disposes of them
+all at once.
+
+This lets a lesson be written as plain `await` steps. When the screen closes, whatever was being
+awaited rejects with `Aborted`; the error travels up to `runLesson`, which treats it as a normal
+exit. Any other error shows a small "something broke" screen with a home button.
+
+## Voice
+
+The child cannot read, so the voice carries the game, and it is the least reliable part of a
+device: speech engines on tablets sometimes go silent without sending any event. The one promise
+[`src/engine/voice.js`](../src/engine/voice.js) makes is that `say` always resolves. A phrase that
+has not started within 3 seconds is given up on, and every phrase has an upper time limit that
+grows with its length.
+
+Other things it handles:
+
+- **Missing voices.** For each language the device has a voice, has none, or cannot tell yet. When
+  there is none, the menu marks the flag and a lesson shows what the voice would have asked for
+  next to the speaker button, so the lesson stays playable in silence.
+- **Offline.** Among several voices for a language it prefers one stored on the device.
+- **English.** It looks for a British voice first and an American one second.
+- **The first touch.** Phones keep a page silent until it is touched; the first touch wakes both
+  speech and sound effects.
+- **Recordings.** A phrase is cut into pieces: the fixed words and the changing ones ("Find number"
+  + "seven"). When a recording exists for every piece, the recordings are played instead of the
+  synthesiser; a half-recorded phrase is synthesised whole, so the voice never changes in the
+  middle of a sentence. There are no recordings in the repository yet.
+
+Sound effects are synthesised by ZzFX and the Web Audio API, so there are no sound files either.
+
+## What to ask next
+
+[`src/engine/picker.js`](../src/engine/picker.js) chooses the next item. Each item has a weight:
+
+```
+weight = base * (1 + 3 * errorRate) + min(2, misses in this session)
+```
+
+`base` is 1 unless the level says otherwise, and `errorRate` is the share of wrong first attempts
+at this item in earlier sessions in this language. So what was hard comes back more often, every
+item still comes up, and the same item is never asked twice in a row.
+
+Wrong answers shown next to the right one can be picked "near": first the items the content set
+lists as look-alikes of the answer (6 and 9), then its neighbours, then the rest.
+
+## Progress
+
+[`src/engine/progress.js`](../src/engine/progress.js) keeps stars, levels and answer history in
+`localStorage`, separately for every language: knowing "six" in Ukrainian says nothing about
+"šest". A session cannot be lost; one star is the floor. Two three-star sessions on a level open
+the next one. The format is in [kit-reference.md](kit-reference.md#saved-data).
+
+## Touch
+
+The app is made for small hands and has no hover, no drag and no gesture.
+[`src/engine/dom.js`](../src/engine/dom.js) provides the tap handling every button uses: the press
+shows at once, the action runs on release, one button at a time, and a palm resting on the screen
+does not block the other hand. The same file switches off what a child triggers by accident: pinch
+and double-tap zoom, the long-press menu, text selection and image dragging.
+
+The parent corner is behind a two-second hold on the gear: a child taps, an adult holds.
+
+## Layout and motion
+
+A lesson screen is a scene and a board: scene on top in portrait, on the left in landscape. Only
+[`src/app/styles/stage.css`](../src/app/styles/stage.css) knows about orientation; everything inside
+sizes itself from its own box with container units, so a theme draws one scene that fits a phone
+and a tablet both ways up. Nothing to tap sits at the bottom edge, where the system's own gestures
+live.
+
+Motion is split in two. A chain of moments that must happen one after another and be cancelled as
+one (the tile pops, the lock clicks, the chest opens) is a GSAP timeline, played through
+[`src/kit/anim.js`](../src/kit/anim.js). Plain states (pressed, glowing, idle bobbing) are CSS.
+Both animate only `transform` and `opacity`.
+
+## Offline and updates
+
+The build is a PWA: a service worker caches every file of the app on the first visit, and after
+that the app starts and plays without a network. At play time it makes no network requests at all.
+
+A new version is downloaded in the background, but applying it reloads the page, and a reload in
+the middle of a lesson would throw the child out of the game. So
+[`src/engine/pwa.js`](../src/engine/pwa.js) applies an update only while the menu is on screen.
+
+## Privacy
+
+The site and the repository are public, and the app is used by a child. It has no accounts, no
+analytics and no third-party requests; fonts and icons are bundled. Progress never leaves the
+device. The page asks search engines not to index it.

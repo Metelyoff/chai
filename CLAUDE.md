@@ -34,6 +34,10 @@ Reply to the user in Ukrainian.
 
 `?test=1` puts the expected answer in `data-expected` on the stage and speeds animations up.
 
+Documentation for people is `README.md` and `docs/`. When behaviour, a setting, a command or a lesson
+changes, update the page that owns it; `tests/unit/docs.test.js` fails on a dead link or path and on a
+lesson, mechanic or theme that is not described.
+
 ## Which skill when
 
 Call the skill before starting that kind of work. If a skill is not loaded in the session, say so and

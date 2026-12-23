@@ -1,0 +1,232 @@
+# Adding lessons and themes
+
+Two worked examples: a new lesson made of parts that already exist, and a new theme. Read
+[architecture.md](architecture.md) first if "mechanic × theme × content" is new to you;
+[kit-reference.md](kit-reference.md) has every setting and contract used below.
+
+This page shows the path once. The complete step lists, including a new content set and a new
+mechanic, are in the project's
+[`new-lesson` skill](../.claude/skills/new-lesson/SKILL.md), and the rules a lesson for a
+five-year-old has to keep are in the
+[`kids-lesson-design` skill](../.claude/skills/kids-lesson-design/SKILL.md). Both are plain
+Markdown. Read the second one before designing anything: most of what makes a lesson work for a
+child who cannot read is written there, not in the code.
+
+## Which of the four are you adding?
+
+| You want | You add | Work |
+|---|---|---|
+| a new game from what exists | a lesson | one short file |
+| a new world: dinosaurs, a farm | a theme | a folder of three files; it then works with every mechanic |
+| something new to learn: letters, colours | a content set | one file, and maybe a menu section |
+| a new thing for the child to do | a mechanic | one file; only when no existing mechanic can express the activity |
+
+Most ideas are just a lesson.
+
+## Example 1: a lesson from existing parts
+
+The showcase already has counting in space: stars to count into a crate. Publishing it as a lesson
+takes one file.
+
+**1. Try the combination.** Start `npm run dev`, open `#/dev` and play the row `count` / `space` /
+`numbers`.
+
+**2. Generate the file.** The id starts with the topic:
+
+```bash
+npm run new:lesson -- numbers-stars --mechanic count --theme space --content numbers
+```
+
+This creates the file `numbers-stars.js` in `src/lessons/`, placed last in its menu section. The generator
+refuses an id that exists and names the mechanics, themes and content sets there are when one is
+misspelt.
+
+**3. Write the title and the levels.** The settings a level may change are listed at the top of
+the mechanic's file and in [kit-reference.md](kit-reference.md#count).
+
+```js
+import { defineLesson } from '../kit/define-lesson.js'
+
+/**
+ * Count the stars into the crate and tap how many there are; the rocket takes them along.
+ * Trains the link between a quantity and its numeral, 1-10.
+ */
+export default defineLesson({
+  id: 'numbers-stars',
+  topic: 'numbers',
+  order: 4,
+  title: { uk: 'Зірки для ракети', en: 'Stars for the rocket', cs: 'Hvězdy pro raketu' },
+  mechanic: 'count',
+  theme: 'space',
+  content: 'numbers',
+  levels: [
+    // Up to five: a pile small enough to count without losing track.
+    { min: 1, max: 5 },
+    // Up to ten, and the wrong answers are the neighbours and the look-alikes.
+    { min: 1, max: 10, distractors: 'near' },
+  ],
+})
+```
+
+Level 1 lets the child succeed at once; each next level adds exactly one new thing.
+
+**4. Play it.** The lesson is on the menu as a new porthole, and at `#/lesson/numbers-stars`. Play
+every level on a phone-sized screen, upright and sideways; once with deliberate mistakes to hear
+the hints; once with sound switched off in the parent corner. `#/lesson/numbers-stars/1` opens the
+second level directly.
+
+**5. Describe it.** Add the lesson to the table in [`README.md`](../README.md) and to
+[parents-guide.md](parents-guide.md). `npm run test` fails until both name the lesson by its
+English title.
+
+**6. Run the checks.**
+
+```bash
+npm run typecheck && npm run test && npm run build && npm run e2e
+```
+
+No test has to be written: the contract tests and the play-through test pick the new file up by
+themselves.
+
+To take a lesson away again, delete its file and its description. Stars saved for it stay on the
+device, unused.
+
+## Example 2: a new theme
+
+**1. Generate it.**
+
+```bash
+npm run new:theme -- farm
+```
+
+This creates the folder `farm/` in `src/kit/themes/` with three files. The result is plain but complete: open
+`#/dev` and the theme is there, playable with every mechanic.
+
+| File | Holds |
+|---|---|
+| `theme.js` | the id, the phrases, what to count, and the timelines |
+| `scene.js` | the scene and the picture for the menu card |
+| `theme.css` | the look of the scene and of the answer tiles |
+
+**2. Decide the world in one sentence**: who lives there, what the goal of a stage is, and what
+"one step closer" looks like. In the three themes there are, a stage is a chest to unlock, a
+rocket to fuel and a meal for a monkey.
+
+**3. Write the phrases** in `theme.js`, in all three languages. No phrase may need a number to
+agree with a noun.
+
+```js
+phrases: {
+  intro: { uk: 'Нагодуй курчат!', en: 'Feed the chicks!', cs: 'Nakrm kuřátka!' },
+  groupDone: { uk: 'Курча наїлось!', en: 'The chick is full!', cs: 'Kuřátko se najedlo!' },
+  win: { uk: 'Усі курчата ситі!', en: 'All the chicks are fed!', cs: 'Všechna kuřátka jsou sytá!' },
+},
+```
+
+**4. Draw the scene** in `scene.js` and `theme.css`. Pictures come from Fluent Emoji, imported as
+SVG strings, and from your own flat SVG in the same style; characters are original, never copied
+from a cartoon or a game.
+
+```js
+import chickIcon from '~icons/fluent-emoji-flat/hatching-chick'
+```
+
+Sizes inside the scene use container units (`cqw`, `cqh`, `cqmin`): the scene is a wide strip on an
+upright phone and a tall panel on a tablet lying on its side, and has to look right in both. Keep
+the top corners free; the home and speaker buttons sit there.
+
+**5. Skin the tiles** in `theme.css`. Check the contrast of the digit against the tile.
+
+```css
+.theme-farm {
+  --tile-bg: #fff3c4;
+  --tile-fg: #5b3a1e;
+  --tile-lip: #d9b65c;
+  --board-bg: #6aa84f;
+}
+```
+
+**6. Animate the moments.** A theme animates `correct`, `wrong`, `progress` and `win`, and usually
+`enter`. `progress` is where the world moves: a step moves it a little, and `groupDone` is the big
+moment of the stage. A stage may have 2 steps or 10, so whatever shows the steps must fit both.
+
+```js
+progress(refs, { step, groupDone }, ctx) {
+  const mark = refs.steps.children[step - 1]
+  const timeline = gsap.timeline()
+  if (mark) {
+    timeline
+      .call(() => {
+        mark.dataset.lit = ''
+        ctx.sfx.play('pop')
+      })
+      .fromTo(mark, { scale: 1.6 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' })
+  }
+  if (!groupDone) return timeline
+  return timeline.call(() => ctx.sfx.fanfare()).to(refs.hero, { y: '-30%', duration: 0.3, yoyo: true, repeat: 1 })
+},
+```
+
+Timelines move only `transform` and `opacity`, and stay short: the child is waiting to go on.
+
+**7. Choose what is counted.** `countable` in `theme.js` names the thing the `count` mechanic puts
+on the board and where counted things go: coins and a money bag, stars and a crate, bananas and a
+basket.
+
+**8. Play the theme with every mechanic** in `#/dev`, not only the one you had in mind.
+
+**9. Describe it and run the checks.** Add the theme to the table of themes in
+[kit-reference.md](kit-reference.md#the-themes), then run `npm run typecheck && npm run test`. The
+documentation test fails until the page names the theme's id.
+
+A theme alone changes nothing on the menu; it gets there through a lesson, as in example 1.
+
+## Two traps with GSAP
+
+Both cost an afternoon the first time.
+
+**GSAP switches off the CSS properties `translate`, `rotate` and `scale` on what it animates.** It
+writes `translate: none; rotate: none; scale: none` inline on every element it touches. An element
+that is placed or flipped with one of those properties in CSS loses that the first time GSAP
+animates it. Give such an element a wrapper and let GSAP move the wrapper, or put the CSS on a
+child.
+
+```css
+/* The tile itself is animated by GSAP, so the smaller size goes on its face. */
+.tile[data-done] .tile__face {
+  scale: 0.8;
+}
+```
+
+**`from` and `fromTo` placed later in a timeline jump to their start state at once.** GSAP renders
+their starting values the moment the timeline is built, not when their turn comes. A mark that is
+meant to pop in at the end of a stage shows up enlarged from the start. Give them
+`immediateRender: false`.
+
+```js
+timeline.fromTo(
+  flower,
+  { scale: 1.7, rotation: -30 },
+  { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(3)', immediateRender: false },
+)
+```
+
+## A new content set or a new mechanic
+
+Both are described step by step in the
+[`new-lesson` skill](../.claude/skills/new-lesson/SKILL.md). In short:
+
+- A **content set** is a copy of [`src/kit/content/numbers.js`](../src/kit/content/numbers.js) with
+  its own items. `ordered` and `countable` decide which mechanics will accept it. Read every spoken
+  phrase in [`src/strings.js`](../src/strings.js) with a few of the new names in place of `{name}`,
+  in all three languages; a phrase that sounds wrong needs rewording for everybody. A new menu
+  section is one more entry in [`src/topics.js`](../src/topics.js).
+- A **mechanic** builds its tiles and calls the session: `session.start`, then for every stage
+  `session.beginGroup` and one `session.ask` per step. Speaking, hints, the pause after a mistake,
+  statistics and the theme's animations all happen inside `ask`; a mechanic does not redo them.
+
+## Before calling it done
+
+The checks are green, the lesson was played by hand both ways up, with mistakes and without sound,
+and the list "Before calling a lesson done" in the
+[`kids-lesson-design` skill](../.claude/skills/kids-lesson-design/SKILL.md) holds.
