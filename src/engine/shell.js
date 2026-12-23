@@ -1,0 +1,199 @@
+import homeIcon from '~icons/fluent-emoji-flat/house'
+import gsap from 'gsap'
+import { showMenu } from '../app/menu.js'
+import { runLesson } from '../kit/run-lesson.js'
+import { STRINGS } from '../strings.js'
+import { installAudioUnlock } from './audio-unlock.js'
+import { h, icon, installGuards, onTap } from './dom.js'
+import { createI18n, detectLang, isLang } from './i18n.js'
+import { createProgress } from './progress.js'
+import { createUpdater } from './pwa.js'
+import { contents, lessons, mechanics, problems, themes } from './registry.js'
+import { createRng } from './rng.js'
+import { createRouter } from './router.js'
+import { createSfx } from './sfx.js'
+import { createVoice } from './voice.js'
+
+// Recordings dropped into src/assets/audio/<lang>/<key>.m4a are found at build time,
+// take priority over the synthesiser, and end up in the offline cache with everything else.
+const clipFiles = /** @type {Record<string, string>} */ (
+  import.meta.glob('../assets/audio/*/*.m4a', { eager: true, query: '?url', import: 'default' })
+)
+
+/** A storage that never throws, for browsers that forbid localStorage. */
+function safeStorage() {
+  try {
+    const probe = '__chai__'
+    localStorage.setItem(probe, '1')
+    localStorage.removeItem(probe)
+    return localStorage
+  } catch {
+    /** @type {Map<string, string>} */
+    const memory = new Map()
+    return {
+      getItem: (/** @type {string} */ key) => memory.get(key) ?? null,
+      setItem: (/** @type {string} */ key, /** @type {string} */ value) => void memory.set(key, value),
+      removeItem: (/** @type {string} */ key) => void memory.delete(key),
+    }
+  }
+}
+
+/**
+ * Start the app: create the services, wire the routes, show the first screen.
+ * @param {HTMLElement} root
+ */
+export function startApp(root) {
+  const params = new URLSearchParams(location.search)
+  // ?test=1 exposes the expected answer to the tests and speeds everything up; ?speed=1 keeps real time.
+  const isTest = params.has('test')
+  const speed = isTest ? Number(params.get('speed')) || 20 : 1
+  gsap.globalTimeline.timeScale(speed)
+
+  if (problems.length > 0) console.error(`Catalogue problems:\n${problems.join('\n')}`)
+
+  const progress = createProgress(safeStorage())
+  const saved = progress.settings().lang
+  const i18n = createI18n({
+    strings: STRINGS,
+    initial: isLang(saved) ? saved : detectLang(navigator.languages ?? [navigator.language]),
+  })
+  const soundOn = () => progress.settings().sound
+  const clips = Object.fromEntries(
+    Object.entries(clipFiles).map(([path, url]) => [path.split('/').slice(-2).join('/').replace(/\.m4a$/, ''), url]),
+  )
+  const voice = createVoice({
+    synth: window.speechSynthesis,
+    Utterance: window.SpeechSynthesisUtterance,
+    enabled: soundOn,
+    clips,
+    speed,
+  })
+  voice.watch()
+  const sfx = createSfx({ enabled: soundOn })
+
+  /** @type {import('../kit/types.js').Services} */
+  const ctx = { i18n, voice, sfx, progress, rng: createRng(), isTest, speed }
+
+  installGuards()
+  installAudioUnlock({ sfx, voice })
+  const updater = createUpdater({ enabled: !isTest && import.meta.env.PROD })
+
+  /** @param {unknown} error */
+  function showOops(error) {
+    console.error(error)
+    const home = h('button', { class: 'hud-btn', attrs: { type: 'button', 'aria-label': i18n.t('home') } }, icon(homeIcon))
+    onTap(home, () => {
+      location.hash = '/'
+      location.reload()
+    })
+    root.replaceChildren(h('div', { class: 'oops' }, h('p', { text: i18n.t('oops') }), home))
+  }
+
+  /**
+   * @param {{ lessonId?: string, mechanicId: string, themeId: string, contentId: string, levelIndex?: number, back: string }} what
+   * @returns {(() => void) | void}
+   */
+  function openLesson({ lessonId, mechanicId, themeId, contentId, levelIndex, back }) {
+    const lesson = lessonId ? lessons.get(lessonId) : undefined
+    const mechanic = mechanics.get(mechanicId)
+    const theme = themes.get(themeId)
+    const content = contents.get(contentId)
+    if (!theme || !content || (!mechanic && !lesson?.mount)) return router.go(back)
+
+    // Levels for a showcase combination come from a lesson with the same mechanic and content.
+    const levels =
+      lesson?.levels ??
+      [...lessons.values()].find((entry) => entry.mechanic === mechanicId && entry.content === contentId)?.levels ?? [{}]
+    const savedLevel = lesson ? progress.lesson(i18n.lang, lesson.id).level : 0
+    const index = Math.min(levels.length - 1, Math.max(0, levelIndex ?? savedLevel))
+
+    return runLesson(root, {
+      lesson,
+      mechanic,
+      theme,
+      content,
+      level: levels[index],
+      levelIndex: index,
+      ctx,
+      onHome: () => router.go(back),
+      onAgain: () => router.go(router.path()),
+      onError: showOops,
+    })
+  }
+
+  /** @type {[RegExp, import('./router.js').Enter][]} */
+  const routes = [
+    [
+      /^\/$/,
+      () => {
+        const leave = showMenu(root, { ctx, router })
+        updater.setSafe(true)
+        return () => {
+          updater.setSafe(false)
+          leave()
+        }
+      },
+    ],
+    [
+      // The level in the address is for tests and for the showcase; the menu opens the saved level.
+      /^\/lesson\/([a-z0-9-]+)(?:\/(\d+))?$/,
+      (match) => {
+        const lesson = lessons.get(match[1])
+        if (!lesson) return router.go('/')
+        return openLesson({
+          lessonId: lesson.id,
+          mechanicId: lesson.mechanic,
+          themeId: lesson.theme,
+          contentId: lesson.content,
+          levelIndex: match[2] === undefined ? undefined : Number(match[2]),
+          back: '/',
+        })
+      },
+    ],
+  ]
+
+  // The showcase lists every mechanic × theme × content; it is left out of the published build.
+  if (import.meta.env.DEV || isTest) {
+    routes.push(
+      [
+        /^\/dev$/,
+        () => {
+          let cancelled = false
+          /** @type {(() => void) | undefined} */
+          let leave
+          import('../app/dev-showcase.js').then((module) => {
+            if (!cancelled) leave = module.showShowcase(root)
+          })
+          return () => {
+            cancelled = true
+            leave?.()
+          }
+        },
+      ],
+      [
+        /^\/dev\/([a-z0-9-]+)\/([a-z0-9-]+)\/([a-z0-9-]+)\/(\d+)$/,
+        (match) =>
+          openLesson({
+            mechanicId: match[1],
+            themeId: match[2],
+            contentId: match[3],
+            levelIndex: Number(match[4]),
+            back: '/dev',
+          }),
+      ],
+    )
+  }
+
+  const router = createRouter({ routes, onError: showOops })
+
+  if (isTest) {
+    Object.assign(window, {
+      __chai: {
+        lessons: [...lessons.values()].map((lesson) => ({ id: lesson.id, levels: lesson.levels.length })),
+        problems,
+      },
+    })
+  }
+
+  router.start()
+}

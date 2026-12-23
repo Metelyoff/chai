@@ -1,0 +1,145 @@
+/*
+ * Tokens and the page itself. The app is a little submarine: deep-sea teal, submarine yellow,
+ * coral for the one thing that matters on a screen.
+ */
+
+:root {
+  --sea-900: #063747;
+  --sea-700: #0a5068;
+  --sea-500: #1486a8;
+  --sea-300: #53c0dc;
+  --foam: #f4fbff;
+  --ink: #12314a;
+  --sun: #ffc93c;
+  --sun-deep: #e3a11a;
+  --coral: #ff6b5e;
+  --mint: #3bc6a8;
+
+  --font: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* The smallest thing a child is asked to hit; it grows with the screen. */
+  --tap: clamp(64px, 9vmin, 92px);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  color-scheme: only light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--sea-700);
+  color: var(--foam);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  /* A child's long press must not select text, open a menu or flash a grey box. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 4px solid var(--sun);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  display: block;
+}
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Round control used in lessons and in the menu bar. */
+.hud-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--foam);
+  box-shadow: 0 5px 0 rgb(6 55 71 / 0.4);
+}
+.hud-btn .icon {
+  width: 58%;
+  height: 58%;
+}
+.hud-btn__picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.hud-btn[data-pressed] {
+  translate: 0 3px;
+  box-shadow: 0 2px 0 rgb(6 55 71 / 0.4);
+}
+
+.oops {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.oops .hud-btn {
+  width: 96px;
+  height: 96px;
+}
+
+/* Looping decoration stops for people who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient {
+    animation: none !important;
+  }
+}

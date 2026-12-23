@@ -1,0 +1,374 @@
+/* Pirate cove. Tiles are gold doubloons. */
+
+.theme-pirate {
+  --tile-bg: #ffd166;
+  --tile-fg: #5b3210;
+  --tile-lip: #d99a1c;
+  --tile-ring: #fff1c2;
+  --board-bg: #0a5068;
+}
+
+.theme-pirate .tile__face {
+  /* A coin: as big a circle as the cell allows. */
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.07em var(--tile-ring),
+    0 0.09em 0 var(--tile-lip);
+}
+
+/* ── the scene ─────────────────────────────────────────────────────── */
+
+.scene--pirate {
+  background: linear-gradient(#27a9cb, #0f7699 55%, #0a5a78);
+}
+
+.scene--pirate .ray {
+  position: absolute;
+  top: -10%;
+  width: 22%;
+  height: 120%;
+  background: #fff;
+  opacity: 0.07;
+  transform: skewX(-18deg);
+}
+.scene--pirate .ray--1 {
+  left: 18%;
+}
+.scene--pirate .ray--2 {
+  left: 58%;
+  width: 12%;
+}
+
+.scene--pirate .sand {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24%;
+}
+.scene--pirate .sand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene--pirate .weed {
+  position: absolute;
+  bottom: 10%;
+  width: min(13cqw, 16cqh);
+  transform-origin: 50% 100%;
+  animation: weed-sway 5s ease-in-out infinite alternate;
+}
+.scene--pirate .weed svg {
+  display: block;
+  width: 100%;
+}
+.scene--pirate .weed--left {
+  left: 2%;
+}
+.scene--pirate .weed--right {
+  right: 26%;
+  width: min(9cqw, 11cqh);
+  animation-duration: 6.5s;
+}
+
+@keyframes weed-sway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+.scene--pirate .prop {
+  position: absolute;
+  bottom: 5%;
+}
+.scene--pirate .prop--coral {
+  left: 16%;
+  width: min(12cqw, 15cqh);
+  height: min(12cqw, 15cqh);
+}
+.scene--pirate .prop--shell {
+  right: 31%;
+  bottom: 3%;
+  width: min(8cqw, 10cqh);
+  height: min(8cqw, 10cqh);
+}
+
+.scene--pirate .bubbles {
+  position: absolute;
+  inset: 0;
+}
+.scene--pirate .bubble {
+  position: absolute;
+  bottom: -8%;
+  width: min(3.4cqw, 4cqh);
+  aspect-ratio: 1;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: bubble-rise 9s linear infinite;
+}
+.scene--pirate .bubble:nth-child(1) {
+  left: 9%;
+  animation-delay: 0s;
+}
+.scene--pirate .bubble:nth-child(2) {
+  left: 31%;
+  animation-delay: 3.2s;
+  animation-duration: 11s;
+}
+.scene--pirate .bubble:nth-child(3) {
+  left: 47%;
+  animation-delay: 6s;
+}
+.scene--pirate .bubble:nth-child(4) {
+  left: 72%;
+  animation-delay: 1.6s;
+  animation-duration: 12s;
+}
+.scene--pirate .bubble:nth-child(5) {
+  left: 90%;
+  animation-delay: 4.6s;
+  animation-duration: 10s;
+}
+
+@keyframes bubble-rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  100% {
+    translate: 0 -115cqh;
+    opacity: 0;
+  }
+}
+
+/* Loot: one gem per chest, dim until the chest is opened. */
+.scene--pirate .loot {
+  position: absolute;
+  top: calc(var(--safe-t) + 14px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: min(2.5cqw, 12px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(7 59 79 / 0.45);
+}
+.scene--pirate .loot__slot {
+  width: clamp(28px, 9cqmin, 52px);
+  aspect-ratio: 1;
+  opacity: 0.3;
+  scale: 0.8;
+}
+.scene--pirate .loot__slot[data-lit] {
+  opacity: 1;
+  scale: 1;
+}
+.scene--pirate .loot__slot .icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── the chest ─────────────────────────────────────────────────────── */
+
+.scene--pirate .chest-box {
+  position: absolute;
+  left: 44%;
+  bottom: 11%;
+  width: min(50cqw, 62cqh);
+  translate: -50% 0;
+}
+
+.chest {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 200 / 170;
+  opacity: 0;
+}
+.chest svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chest__lid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 49.4%;
+  transform-origin: 5% 96%;
+}
+.chest__body {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 56.5%;
+}
+.chest__glow {
+  position: absolute;
+  left: 8%;
+  top: 4%;
+  width: 84%;
+  aspect-ratio: 1.5;
+  border-radius: 50%;
+  background: #ffe58a;
+  opacity: 0;
+}
+.chest__treasure {
+  position: absolute;
+  left: 18%;
+  top: 44%;
+  width: 64%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  opacity: 0;
+}
+.chest__treasure .icon {
+  width: 34%;
+  aspect-ratio: 1;
+}
+.chest__treasure .icon:nth-child(2) {
+  width: 42%;
+  margin: 0 -6%;
+  translate: 0 -18%;
+}
+
+/* The lock: a dark plate whose slots fill with what was found. */
+.chest__lock {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4%;
+  width: 62%;
+  padding: 4% 5%;
+  border-radius: 12% / 26%;
+  background: #4a2a12;
+  container-type: inline-size;
+}
+.lock__slot {
+  display: grid;
+  place-items: center;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: #2f1a0a;
+  color: #ffd166;
+  font-weight: 900;
+  font-size: 22cqw;
+  line-height: 1;
+}
+.lock__slot[data-set] {
+  background: #6b3f1a;
+}
+.chest__lock[data-compact] .lock__slot {
+  width: 14%;
+  border-radius: 50%;
+}
+.chest__lock[data-compact] .lock__slot[data-set] {
+  background: #ffd166;
+}
+
+.scene--pirate .coin-burst {
+  position: absolute;
+  left: 44%;
+  bottom: 38%;
+  width: 0;
+  height: 0;
+}
+.scene--pirate .coin-burst__coin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(8cqw, 10cqh);
+  height: min(8cqw, 10cqh);
+  margin: calc(min(8cqw, 10cqh) / -2);
+  opacity: 0;
+}
+
+.scene--pirate .flying-gem {
+  position: absolute;
+  left: 44%;
+  bottom: 40%;
+  width: min(13cqw, 16cqh);
+  aspect-ratio: 1;
+  margin-left: calc(min(13cqw, 16cqh) / -2);
+  opacity: 0;
+  pointer-events: none;
+}
+.scene--pirate .flying-gem .icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── the octopus ───────────────────────────────────────────────────── */
+
+.scene--pirate .mascot-box {
+  position: absolute;
+  right: 3%;
+  bottom: 9%;
+  width: min(24cqw, 30cqh);
+}
+
+.mascot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.mascot__body {
+  position: absolute;
+  inset: 0;
+  animation: mascot-bob 2.6s ease-in-out infinite alternate;
+}
+.mascot__animal {
+  width: 100%;
+  height: 100%;
+}
+.mascot__hat {
+  position: absolute;
+  left: 17%;
+  top: -13%;
+  width: 66%;
+  rotate: -6deg;
+}
+
+@keyframes mascot-bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -5%;
+  }
+}
+
+/* ── the menu card ─────────────────────────────────────────────────── */
+
+.cover--pirate {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#27a9cb, #0f7699 60%, #f2d7a0 60%);
+}
+.cover--pirate .chest {
+  position: absolute;
+  left: 12%;
+  bottom: 14%;
+  width: 56%;
+  opacity: 1;
+}
+.cover--pirate .mascot {
+  position: absolute;
+  right: 6%;
+  bottom: 18%;
+  width: 36%;
+}
+.cover--pirate .mascot__body {
+  animation: none;
+}
