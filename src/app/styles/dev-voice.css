@@ -1,0 +1,146 @@
+/* The listening page, #/dev/voice. Loaded by the page itself, so it never reaches the published build. */
+
+.voice {
+  container-type: inline-size;
+  padding: 0 calc(var(--safe-r) + 16px) calc(var(--safe-b) + 40px) calc(var(--safe-l) + 16px);
+  scroll-padding-block: 200px 40px;
+}
+.voice__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: calc(var(--safe-t) + 12px) 0 8px;
+  border-bottom: 2px solid #cfe3ec;
+  background: var(--foam);
+}
+.voice__title,
+.voice__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.voice__title {
+  justify-content: space-between;
+}
+.voice__bar {
+  margin-top: 8px;
+}
+.voice__btn,
+.voice__tab,
+.voice__play {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #dbeef6;
+  font-weight: 800;
+}
+.voice__tab[aria-pressed='true'] {
+  background: var(--sun);
+}
+.voice__btn:disabled,
+.voice__play:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.voice [data-pressed] {
+  scale: 0.96;
+}
+.voice :focus-visible {
+  outline-color: var(--sea-500);
+}
+.voice__status {
+  min-height: 1.35em;
+  margin: 8px 0 0;
+}
+.voice__output,
+.voice__note {
+  border: 2px solid #cfe3ec;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.voice__output {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+}
+.voice__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voice__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid #cfe3ec;
+}
+.voice__row[data-current] {
+  background: #ffefc2;
+}
+.voice__play {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.voice__text {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  text-align: start;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.voice__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+}
+.voice__row[data-state='none'] .voice__state {
+  color: #a3261b;
+  font-weight: 800;
+}
+.voice__id {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.voice__review {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.voice__flag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.voice__flag input {
+  width: 24px;
+  height: 24px;
+}
+.voice__note {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px; /* smaller makes iOS zoom into the field */
+}
+@container (min-width: 700px) {
+  .voice__row {
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .voice__review {
+    grid-column: 3;
+  }
+}

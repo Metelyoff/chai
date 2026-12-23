@@ -148,6 +148,21 @@ export default {
         .set(refs.treasure, { opacity: 0 })
     },
 
+    /** The last part of the lock springs back out: its slot is empty again. */
+    regress(refs, { step }, ctx) {
+      const slot = /** @type {HTMLElement | undefined} */ (refs.lock.children[step])
+      const timeline = gsap.timeline()
+      if (!slot) return timeline
+      return timeline
+        .to(slot, { scale: 0.5, duration: 0.12, ease: 'power2.in' })
+        .call(() => {
+          slot.textContent = ''
+          delete slot.dataset.set
+          ctx.sfx.play('pop')
+        })
+        .to(slot, { scale: 1, duration: 0.16, ease: 'power2.out' })
+    },
+
     win(refs, ctx) {
       return gsap
         .timeline()

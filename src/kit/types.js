@@ -58,7 +58,8 @@
  */
 
 /**
- * The four moments every theme must animate, plus an optional entrance for a new stage.
+ * The four moments every theme must animate, plus an optional entrance for a new stage
+ * and an optional step back.
  * Each returns a GSAP timeline; the kit plays it and waits for it.
  * @typedef {object} Timelines
  * @property {(refs: SceneRefs, tile: HTMLElement, ctx: Services) => gsap.core.Timeline} correct
@@ -66,6 +67,8 @@
  * @property {(refs: SceneRefs, info: ProgressInfo, ctx: Services) => gsap.core.Timeline} progress
  * @property {(refs: SceneRefs, ctx: Services) => gsap.core.Timeline} win
  * @property {(refs: SceneRefs, info: { group: number, groups: number, steps: number }, ctx: Services) => gsap.core.Timeline} [enter]
+ * @property {(refs: SceneRefs, info: { group: number, groups: number, step: number, steps: number }, ctx: Services) => gsap.core.Timeline} [regress]
+ *   the stage lost one step (a mechanic where a mistake costs one); `step` is how many are left
  */
 
 /**

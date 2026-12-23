@@ -3,6 +3,8 @@
  *
  * Spoken phrases must work with any number name in the nominative, so no phrase may need a number
  * to agree with a noun ("Знайди число сім" is fine, "сім бананів" is not).
+ * A spoken phrase is recorded sentence by sentence, so one sentence holds at most one changing word:
+ * "Це {got}. А шукаємо {want}." is fine, "Це {got}, а шукаємо {want}." is not.
  * Apostrophes are plain ' because speech engines read it more reliably than ʼ.
  *
  * @satisfies {Record<string, import('./engine/i18n.js').PhraseOrList>}
@@ -10,10 +12,11 @@
 export const STRINGS = {
   // ── spoken in lessons ───────────────────────────────────────────────
   find: { uk: 'Знайди число {name}', en: 'Find number {name}', cs: 'Najdi číslo {name}' },
+  found: { uk: 'Так, {name}!', en: 'Yes, {name}!', cs: 'Ano, {name}!' },
   wrongHint: {
-    uk: 'Це {got}. Шукай {want}.',
-    en: 'This is {got}. Look for {want}.',
-    cs: 'To je {got}. Hledej číslo {want}.',
+    uk: 'Це {got}. А шукаємо {want}.',
+    en: "This is {got}. Let's find {want}.",
+    cs: 'To je {got}. Hledáme číslo {want}.',
   },
   countUp: {
     uk: 'Рахуй по порядку. Перше число — {name}.',
@@ -26,6 +29,8 @@ export const STRINGS = {
     cs: 'Počítej pozpátku. První číslo je {name}.',
   },
   nextIs: { uk: 'Тепер {name}.', en: 'Now {name}.', cs: 'Teď {name}.' },
+  // A mistake that costs one step. What is due now is said after it with `nextIs`.
+  stepBack: { uk: 'Це {got}. Крок назад.', en: 'This is {got}. One step back.', cs: 'To je {got}. Krok zpět.' },
   missing: { uk: 'Яке число загубилось?', en: 'Which number is missing?', cs: 'Které číslo se ztratilo?' },
   howMany: { uk: 'Порахуй. Скільки тут?', en: 'Count them. How many are there?', cs: 'Spočítej. Kolik jich tu je?' },
   countAgain: {
@@ -34,10 +39,12 @@ export const STRINGS = {
     cs: 'To je {got}. Spočítej to znovu.',
   },
   countTogether: { uk: 'Порахуймо разом.', en: "Let's count together.", cs: 'Spočítáme to spolu.' },
+  // Said after the line of a finished stage ("Мавпочка наїлась! Ура!"): a cheer for what happened,
+  // so nothing that confirms an answer ("Правильно!").
   praise: {
-    uk: ['Чудово!', 'Молодець!', 'Супер!', 'Так тримати!'],
-    en: ['Great!', 'Well done!', 'Super!', 'Keep it up!'],
-    cs: ['Skvěle!', 'Výborně!', 'Super!', 'Jen tak dál!'],
+    uk: ['Чудово!', 'Молодець!', 'Супер!', 'Так тримати!', 'Ура!', 'Клас!', 'Оце так!', 'Вийшло!'],
+    en: ['Great!', 'Well done!', 'Super!', 'Keep it up!', 'Hooray!', 'Awesome!', 'Wow!', 'You did it!'],
+    cs: ['Skvěle!', 'Výborně!', 'Super!', 'Jen tak dál!', 'Hurá!', 'Paráda!', 'Páni!', 'Povedlo se!'],
   },
   win: { uk: 'Чудова робота!', en: 'Great job!', cs: 'Skvělá práce!' },
   levelUp: { uk: 'Новий рівень!', en: 'New level!', cs: 'Nová úroveň!' },
@@ -92,4 +99,42 @@ export const STRINGS = {
   resetDone: { uk: 'Прогрес стерто', en: 'Progress erased', cs: 'Postup vymazán' },
   build: { uk: 'Збірка від {date}', en: 'Build of {date}', cs: 'Sestavení z {date}' },
   oops: { uk: 'Ой! Щось зламалось.', en: 'Oops! Something broke.', cs: 'Jejda! Něco se pokazilo.' },
+}
+
+/**
+ * How a recorded sentence should sound. The recording script turns a tone into directions for the
+ * narrator; the game itself only plays the result.
+ *
+ * - `task`    a task: unhurried, clear, friendly
+ * - `count`   the bare name of an item, as said while counting
+ * - `found`   a glad "yes" after a right answer
+ * - `hint`    after a mistake: gentle and encouraging, never a reproach
+ * - `cheer`   praise and wins: delighted
+ * - `invite`  the opening line of a world or a topic: playful
+ *
+ * @typedef {'task' | 'count' | 'found' | 'hint' | 'cheer' | 'invite'} Tone
+ */
+
+/**
+ * The phrases of `STRINGS` the game says aloud, each with its tone. A phrase that is spoken but
+ * missing here gets no recording, so the device's synthesiser says it in another voice.
+ *
+ * @satisfies {Partial<Record<keyof typeof STRINGS, Tone>>}
+ */
+export const SPOKEN = {
+  find: 'task',
+  countUp: 'task',
+  countDown: 'task',
+  nextIs: 'task',
+  missing: 'task',
+  howMany: 'task',
+  found: 'found',
+  wrongHint: 'hint',
+  countAgain: 'hint',
+  countTogether: 'hint',
+  stepBack: 'hint',
+  praise: 'cheer',
+  win: 'cheer',
+  levelUp: 'cheer',
+  topicNumbers: 'invite',
 }

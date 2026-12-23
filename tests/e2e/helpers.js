@@ -90,6 +90,11 @@ export function spoken(page) {
   return page.evaluate(() => /** @type {any} */ (window).__spoken)
 }
 
+/** The texts of everything the app said so far. @param {import('@playwright/test').Page} page */
+export async function spokenTexts(page) {
+  return (await spoken(page)).map((phrase) => phrase.text)
+}
+
 /**
  * Collect what must never happen: script errors and console errors.
  * @param {import('@playwright/test').Page} page

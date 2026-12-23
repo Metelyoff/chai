@@ -73,7 +73,7 @@ export function runLesson(root, run) {
 
     ctx.sfx.fanfare(true)
     const speech = ctx.voice.say(lang, [
-      ...ctx.i18n.phraseParts(`${theme.id}-win`, theme.phrases.win),
+      ...ctx.i18n.phraseParts(theme.phrases.win),
       { text: ' ' },
       ...ctx.i18n.parts(result.levelUp ? 'levelUp' : 'win'),
     ])

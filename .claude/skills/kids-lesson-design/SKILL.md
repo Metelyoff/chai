@@ -38,13 +38,15 @@ him less. When a rule does not fit a new idea, keep the reason and find another 
 
 ## What happens after an answer
 
-Right answer: a bright sound, the tile reacts, the voice names what he found ("Сім!"), and the
-scene moves one step toward its goal. Naming the item again ties the symbol to the word.
+Right answer: a bright sound, the tile reacts, the voice confirms what he found by name ("Так,
+сім!"), and the scene moves one step toward its goal. Naming the item again ties the symbol to
+the word. While he counts a row in order only the name is said ("один, два, три"): a "yes" before
+every number would break the rhythm of counting.
 
 Wrong answer: never a buzzer, never "no". The hint ladder, one step per mistake:
 
 1. The tile wobbles, a soft low sound, and the voice says what he tapped and what to look for:
-   "Це шість. Шукай дев'ять." This turns the mistake into the lesson he needs: he just heard the
+   "Це шість. А шукаємо дев'ять." This turns the mistake into the lesson he needs: he just heard the
    name of the look-alike he chose.
 2. On the second mistake the right answer starts to glow. He still has to tap it himself.
 
@@ -54,6 +56,14 @@ the objects aloud one by one - not the answer's name.
 
 After an answer that needed the glow, ask the same item again soon (the picker does this: missed
 items come back more often, and never twice in a row).
+
+A mistake may also cost one step back, when the story is built on it (a gear that slips), within
+three limits: one step at a time, once per task, and never from the first step. After that the
+ladder goes on one rung sooner: the step he makes again and the task he missed both glow at the
+next mistake. Without the limits a child who is guessing slides further back with every tap,
+which is losing under another name; with them the worst case is a short detour and the run still
+ends in a win. The voice says what happened and what is due now ("Це п'ять. Крок назад. Тепер
+два."), and the step made a second time stays out of the statistics: it was counted once already.
 
 Only the first attempt at each question goes into the statistics, with the pair "asked X, tapped
 Y". That table is what tells a parent which numbers are really confused.
@@ -98,6 +108,15 @@ a count of mistakes, never take a star away, never compare runs.
   2-4 and for 5+ in Ukrainian and Czech.
 - Short, concrete, one instruction per phrase. Praise is brief and about the act ("Чудово!").
 - No gendered forms for the child ("ти знайшов" - no; "Знайдено!" or "Чудово!" - yes).
+- One changing word per sentence. The game speaks with recordings made one sentence at a time,
+  so "Це шість. А шукаємо дев'ять." is two recordings, while "Це шість, а шукаємо дев'ять" would
+  need one for every pair of numbers. Two things to name means two sentences.
+- Every spoken phrase in `src/strings.js` has a tone in `SPOKEN`: `task`, `count`, `found`, `hint`,
+  `cheer` or `invite` (a theme's phrases get theirs from their role). The narrator reads a hint
+  gently and a cheer gladly, so pick the tone by what he should feel at that moment.
+- A sentence with no recording is said by the device's synthesiser, in another and poorer voice.
+  A new or reworded sentence is not done until it is recorded in all three languages and the
+  user has listened to it (the `new-lesson` skill has the steps).
 
 ## Looks and motion
 

@@ -58,7 +58,8 @@ so and go on with `kids-lesson-design` alone.
    missing is your own flat SVG, or the child's drawing traced with the `drawing-to-svg` skill.
    Original characters only. Size with container units and keep the top corners free for the two
    round buttons. `frontend-ui-engineering` for layout and motion.
-4. `theme.js`: the three phrases in three languages; the timelines `correct`, `wrong`, `progress`,
+4. `theme.js`: the three phrases in three languages, each a whole sentence with nothing changing
+   in it (they get recorded, see "Recording what the game says"); the timelines `correct`, `wrong`, `progress`,
    `win` and usually `enter`. `progress` gets `{ group, groups, step, steps, glyph, groupDone }`:
    a step moves the scene a little, `groupDone` is the big moment. A stage may have 2 steps or 10,
    so the progress display must fit both. Sounds: `ctx.sfx.play(name)`, `ctx.sfx.note(n)`,
@@ -78,7 +79,8 @@ so and go on with `kids-lesson-design` alone.
    decide which mechanics will accept the set. `confusables` lists what gets mixed up.
 2. Names are in the dictionary form. Read every spoken phrase in `src/strings.js` with a few of
    the new names in place of `{name}`, in all three languages. If one sounds wrong, the phrase
-   needs rewording for everybody, not a special case.
+   needs rewording for everybody, not a special case. Every name is then recorded on its own and
+   inside every sentence that names an item: about seven recordings for each item and language.
 3. Add the topic to `src/topics.js` (and its title to `src/strings.js`) if it is a new menu section.
 4. The contract tests check the rest.
 
@@ -96,10 +98,34 @@ Only when no existing mechanic can express the activity.
 5. Add the grid shape for new tile counts in `src/app/styles/stage.css` if needed.
 6. Test-drive any pure logic (`superpowers:test-driven-development`), then publish one lesson with it.
 
+## Recording what the game says
+
+The game speaks with recordings: one MP3 for every sentence and language, in `src/assets/audio/`.
+A sentence that has none is said by the device's synthesiser, in another and poorer voice, in the
+middle of a game that otherwise sounds alive. So `npm run test` fails
+(`tests/unit/voice-clips.test.js`) until everything the game can say is recorded. A lesson made of
+existing parts usually adds nothing; a theme adds its three phrases; a content set adds the most;
+a reworded phrase adds itself, in three languages.
+
+1. `npm run voice -- --todo` lists what is missing. Settle the wording with the user before
+   recording anything: a sentence that changes afterwards is recorded again.
+2. Recording spends credits of the user's voice service. `npm run voice -- --batches` writes the
+   tasks and prints how many sentences and about how many credits they take: tell the user both
+   numbers and go on when they agree.
+3. Run the batches as `--batches` prints them, then `npm run voice -- --collect <folder>` and
+   `npm run voice -- --ingest`. `docs/development.md` describes each step. Run every batch once:
+   a generation is charged each time, also when its file never arrived. When `--collect` lists
+   something as missing, run `--collect` again (that is free) before thinking of a new batch.
+4. You cannot hear the result; the user can. They listen on `#/dev/voice` (`npm run dev`) and flag
+   what sounds wrong; the page copies the flagged lines. A mispronounced word gets a replacement
+   under `say` in `scripts/voice/config.json`. Save the copied lines to a file and record only
+   those again: `npm run voice -- --batches --redo <file>`, then collect and ingest as before.
+
 ## Done means
 
 - `npm run typecheck`, `npm run test`, `npm run build`, `npm run e2e` are green.
 - Played by hand in `#/dev`: both orientations, with mistakes, without sound.
+- Every sentence it can say is recorded, and the user has listened to the new ones on `#/dev/voice`.
 - The `kids-lesson-design` checklist "Before calling a lesson done" holds.
 - It is described for people: a lesson in `README.md` and `docs/parents-guide.md` (parents choose
   lessons from there), a mechanic or a theme in `docs/kit-reference.md`. `npm run test` looks for the

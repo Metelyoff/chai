@@ -8,3 +8,5 @@ blob-report/
 .DS_Store
 .drawings/
 *.log
+# raw takes from the voice service and audition pages: never published
+voice-work/

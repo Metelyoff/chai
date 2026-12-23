@@ -11,6 +11,8 @@ const IDLE_MS = 8000
 const MAX_REPEATS = 3
 /** Taps are ignored this long after a mistake, so tapping everything does not solve the task. */
 const LOCK_MS = 800
+/** How many taps ahead are kept: more than a row has, less than a child mashing for a minute makes. */
+const MAX_AHEAD = 12
 
 /**
  * @typedef {object} Ask
@@ -20,10 +22,19 @@ const LOCK_MS = 800
  * @property {Part[]} [reprompt] what to say on a repeat (default: the prompt)
  * @property {string} [visual] shown next to the speaker when the device cannot speak
  * @property {boolean} [silent] do not say the prompt now (it was said for the whole stage)
- * @property {boolean} [announce] name the answer when it is found (default true)
+ * @property {boolean | 'found' | 'name'} [announce] how to name the answer when it is found: `'found'` or true is
+ *   a glad sentence ("Так, сім!", the default), `'name'` the bare name, for counting; false says nothing
  * @property {(got: ItemId, mistakes: number) => Part[]} [hint] what to say after a mistake
  * @property {() => void} [onCorrect] replaces the usual "right" sound, and runs before the scene moves
  * @property {(mistakes: number) => void | Promise<void>} [onMistake] extra help from the mechanic
+ * @property {boolean} [oneTry] a wrong tap ends the question too, after the usual reaction; it is then not solved,
+ *   and the mechanic decides what comes next
+ * @property {number} [glowAfter] mistakes before the right answer glows (default 2)
+ * @property {boolean} [record] false keeps the answer out of the statistics (default true): a repeat with help
+ *   says nothing about what he knows
+ * @property {boolean} [ahead] the row is known (the next answer follows from the last): taps that come while the
+ *   scene is still answering are kept and answer the next questions in turn. Only taps that turn out right are
+ *   taken; the first one that does not empties the queue without a word, so tapping everything is worth nothing
  */
 
 /**
@@ -52,6 +63,43 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
   let intro = []
   /** Starts the silence of the question in play over. */
   let restartIdle = () => {}
+  /** Taps that came while the scene was still answering the last one. @type {{ id: ItemId, tile: HTMLElement }[]} */
+  const early = []
+  /** Stops listening for them. */
+  let stopEarly = () => {}
+
+  function dropEarly() {
+    for (const { tile } of early) delete tile.dataset.ahead
+    early.length = 0
+  }
+
+  /**
+   * A child who knows the row taps faster than the story moves: keep his taps, and show each as taken.
+   * @param {Map<ItemId, HTMLElement>} tiles @param {HTMLElement} answered just tapped: a second tap on it means nothing
+   */
+  function listenAhead(tiles, answered) {
+    stopEarly()
+    /** @type {(() => void)[]} */
+    const offs = []
+    for (const [id, tile] of tiles) {
+      if (tile === answered) continue
+      offs.push(
+        onTap(tile, () => {
+          if (early.length >= MAX_AHEAD || early.some((tap) => tap.tile === tile)) return
+          tile.dataset.ahead = ''
+          early.push({ id, tile })
+        }),
+      )
+    }
+    stopEarly = () => {
+      offs.forEach((off) => off())
+      stopEarly = () => {}
+    }
+  }
+  scope.add(() => {
+    stopEarly()
+    dropEarly()
+  })
 
   const lang = () => ctx.i18n.lang
 
@@ -60,7 +108,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
 
   /** The name of an item as a piece of a spoken phrase. @param {ItemId} id @returns {Part} */
   function itemPart(id) {
-    return { key: `${content.id}-${id}`, text: item(id)?.names[lang()] ?? String(id) }
+    return { text: item(id)?.names[lang()] ?? String(id) }
   }
 
   /** @param {Part[]} parts @returns {Promise<boolean>} */
@@ -87,7 +135,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
     /** @param {{ groups: number }} plan how many stages the session has */
     start(plan) {
       groups = plan.groups
-      intro = ctx.i18n.phraseParts(`${theme.id}-intro`, theme.phrases.intro)
+      intro = ctx.i18n.phraseParts(theme.phrases.intro)
       stage.dataset.groups = String(groups)
     },
 
@@ -101,20 +149,41 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
     },
 
     /**
-     * Ask one question and resolve when it was answered right.
+     * The stage loses the step made last (a mechanic where a mistake costs one), and the scene
+     * shows it. Resolves when the scene is still again.
+     */
+    async stepBack() {
+      step = Math.max(0, step - 1)
+      await play(scope, theme.timelines.regress?.(refs, { group, groups, step, steps }, ctx))
+    },
+
+    /**
+     * Ask one question and resolve when it was answered right, or with `oneTry` when it was answered at all.
      * @param {Ask} ask
-     * @returns {Promise<{ mistakes: number }>}
+     * @returns {Promise<{ mistakes: number, solved: boolean }>}
      */
     ask(ask) {
       return scope.wait(
         new Promise((resolve, reject) => {
-          const question = createQuestion(ask.expected)
+          const question = createQuestion(ask.expected, { highlightAfter: ask.glowAfter })
           const reprompt = ask.reprompt ?? ask.prompt
           let locked = false
+          /** The question ended, solved or not: nothing of it may speak again. */
+          let over = false
           let repeats = 0
           let cancelIdle = () => {}
           /** @type {(() => void)[]} */
           const offs = []
+
+          // A tap ahead answers this question if it is the right one; any other ends the run of them.
+          stopEarly()
+          const tapped = ask.ahead ? early.shift() : undefined
+          if (tapped) delete tapped.tile.dataset.ahead
+          const ahead =
+            tapped && String(tapped.id) === String(ask.expected) && ask.tiles.get(tapped.id) === tapped.tile
+              ? tapped
+              : undefined
+          if (!ahead) dropEarly()
 
           questions += 1
           step += 1
@@ -135,12 +204,13 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
           function speak(parts) {
             cancelIdle()
             return say(parts).then((spoken) => {
-              if (!question.solved) armIdle()
+              if (!over) armIdle()
               return spoken
             })
           }
 
           function cleanup() {
+            over = true
             cancelIdle()
             restartIdle = () => {}
             offs.forEach((off) => off())
@@ -154,7 +224,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
             const verdict = question.answer(id)
             if (!verdict) return
             repeats = 0
-            if (verdict.first) ctx.progress.recordAnswer(lang(), content.id, ask.expected, id)
+            if (verdict.first && ask.record !== false) ctx.progress.recordAnswer(lang(), content.id, ask.expected, id)
 
             if (!verdict.correct) {
               mistakes += 1
@@ -172,22 +242,34 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
               await Promise.all([play(scope, theme.timelines.wrong(refs, tile, ctx)), scope.delay(LOCK_MS)])
               delete tile.dataset.wrong
               await ask.onMistake?.(verdict.mistakes)
+              if (ask.oneTry) {
+                cleanup()
+                step -= 1
+                resolve({ mistakes: question.mistakes, solved: false })
+                return
+              }
               locked = false
               return
             }
 
             locked = true
             cleanup()
+            if (ask.ahead) listenAhead(ask.tiles, tile)
             if (ask.onCorrect) ask.onCorrect()
             else ctx.sfx.play('correct')
             const groupDone = step >= steps
             // Naming what was found ties the symbol to the word once more.
-            let speech = ask.announce === false ? Promise.resolve(false) : say([itemPart(ask.expected)])
+            const name = itemPart(ask.expected)
+            const announce = ask.announce ?? 'found'
+            let speech =
+              announce === false
+                ? Promise.resolve(false)
+                : say(announce === 'name' ? [name] : ctx.i18n.parts('found', { name }))
             if (groupDone && group < groups - 1) {
               const praise = ctx.i18n.list('praise')
               speech = speech.then(() =>
                 say([
-                  ...ctx.i18n.phraseParts(`${theme.id}-groupDone`, theme.phrases.groupDone),
+                  ...ctx.i18n.phraseParts(theme.phrases.groupDone),
                   { text: ' ' },
                   ...ctx.i18n.parts('praise', {}, ctx.rng.int(praise.length)),
                 ]),
@@ -196,7 +278,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
             await play(scope, theme.timelines.correct(refs, tile, ctx))
             const info = { group, groups, step, steps, glyph: item(ask.expected)?.glyph, groupDone }
             await Promise.all([play(scope, theme.timelines.progress(refs, info, ctx)), scope.wait(speech)])
-            resolve({ mistakes: question.mistakes })
+            resolve({ mistakes: question.mistakes, solved: true })
           }
 
           for (const [id, tile] of ask.tiles) {
@@ -204,14 +286,15 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
           }
           scope.add(cleanup)
           restartIdle = () => {
-            if (!locked && !question.solved) armIdle()
+            if (!locked && !over) armIdle()
           }
           prompt.set({ visual: ask.visual, onRepeat: () => void speak(reprompt) })
 
           const opening = [...intro, ...(intro.length ? [{ text: ' ' }] : []), ...ask.prompt]
           const hasIntro = intro.length > 0
           intro = []
-          if (ask.silent && !hasIntro) armIdle()
+          if (ahead) void onAnswer(ahead.id, ahead.tile).catch(reject)
+          else if (ask.silent && !hasIntro) armIdle()
           else speak(opening)
         }),
       )

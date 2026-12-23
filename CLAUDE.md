@@ -12,6 +12,10 @@ Reply to the user in Ukrainian.
   taught in `src/kit/content`. A theme never knows which mechanic or content it is paired with.
 - **The child cannot read.** Everything is voice and pictures. Every phrase exists in `uk`, `en`, `cs`.
   Phrases never need a number to agree with a noun (say "Знайди сім", not "сім бананів").
+- **The game speaks with recordings**, one MP3 per sentence in `src/assets/audio/<lang>/`; the
+  device's synthesiser is only the spare. A sentence has at most one changing word. A new or
+  reworded sentence is recorded with `npm run voice` (steps in the `new-lesson` skill). Recording
+  spends the user's ElevenLabs credits: say how many sentences and credits, and ask first.
 - **Kid rules are not optional.** Read the `kids-lesson-design` skill before touching a lesson, a
   mechanic, a theme or the menu.
 - **Animate only `transform` and `opacity`.** No SVG filters, no layout animation.
@@ -31,6 +35,7 @@ Reply to the user in Ukrainian.
 | `npm run test` | Vitest: engine logic and contract tests |
 | `npm run build && npm run e2e` | Playwright against the built app (Pixel 7, iPhone 13, iPad) |
 | `npm run new:lesson`, `npm run new:theme` | generators; run without arguments for usage |
+| `npm run voice` | recordings: `-- --todo` lists the sentences without one; run without arguments for usage |
 
 `?test=1` puts the expected answer in `data-expected` on the stage and speeds animations up.
 

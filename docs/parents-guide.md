@@ -40,25 +40,22 @@ bottom of the [parent corner](#the-parent-corner).
 ## Language and voice
 
 The three flags at the top of the menu switch between Ukrainian, English and Czech. Tapping a flag
-changes the language of the voice and of the screen, and says the name of the section aloud, so you
-hear at once whether the device can speak that language. The choice is remembered. On the very
+changes the language of the voice and of the screen, and says the name of the section aloud. The choice is remembered. On the very
 first visit the app takes the language of the device if it is one of the three, and Ukrainian
 otherwise.
 
-The voice is the text-to-speech voice of your device; the app has no voice of its own. That has
-two consequences.
+The game has its own recorded voice in all three languages. It is the same on every device and
+works without the internet, so there is nothing to install.
 
-**A language may have no voice on your device.** Then its flag carries a crossed-out speaker, and
-next to the speaker button a lesson shows what the voice would have asked for: the number to find,
-or the first and the last number of a row. The lesson can still be played, but the child reads the
-number instead of listening for it, which is a different and easier task. Installing a voice fixes
-it. *(device)*
+The text-to-speech voice of your device is only a spare, used when a recording cannot be played.
+If that happens and the device has no voice for the language either, its flag carries a
+crossed-out speaker, and next to the speaker button a lesson shows what the voice would have asked
+for: the number to find, or the first and the last number of a row. The lesson can still be played,
+but the child reads the number instead of listening for it, which is a different and easier task.
+A spare voice can be installed. *(device)*
 
 - **iPhone or iPad:** Settings → Accessibility → Spoken Content → Voices.
 - **Android:** Settings → search for "Text-to-speech" → install the voice data for the language.
-
-**The voice sounds the way the device makes it sound.** Its quality differs between devices and
-between languages.
 
 Stars, levels and the record of mistakes are kept separately for each language: knowing "six" in
 one language says nothing about another.
@@ -67,7 +64,7 @@ If you hear nothing at all, see [If something is wrong](#if-something-is-wrong).
 
 ## The menu
 
-![The menu: three flags, the gear, and the section Numbers with three lessons](images/menu.png)
+![The menu: three flags, the gear, and the section Numbers with four lessons](images/menu.png)
 
 Each round window is a lesson. A tap starts it; there is nothing to read and nothing to confirm.
 The stars under a window show the best result so far in the chosen language. The dots under the
@@ -78,8 +75,8 @@ The gear in the corner is for you: see [The parent corner](#the-parent-corner).
 
 ## The lessons
 
-There is one section so far, Numbers, with three lessons. Each trains a different thing, and each
-has two levels.
+There is one section so far, Numbers, with four lessons. Three of them have two levels; the Elf sled
+race has four.
 
 ### Treasure lock
 
@@ -124,6 +121,39 @@ counting is taught with real things. The last number said is the answer, and the
 | 1 | One to five bananas; the wrong numbers are any others. |
 | 2 | One to ten bananas; the wrong numbers are the neighbours of the right one and the digits that look like it. |
 
+### Elf sled race
+
+![Elf sled race: elves racing on sleds in the snow and a gear lever with numbers](images/elf-race.png)
+
+**What the child does.** Elves race motor-sleds on a snowy New Year's night, and the child shifts the
+gears. The board is a gear lever with numbered slots on both sides of a rail; the numbers stand in
+their natural order and do not move during a race. The child taps the gears in order. Each right
+gear clicks and plays its own note, higher going up and lower going down, and the sled surges ahead
+and gains on the rival elf; halfway through a race it passes him. The strip under the road shows how
+far the finish flag is. The last gear is the finish: a present lands under the tree, and the row at
+the top counts the races won. When every race is won, the tree lights up.
+
+On a phone held sideways the lever stands in a narrow column on the right, so that the race has
+most of the screen.
+
+**A wrong gear costs one gear.** The lever drops one gear back, and the voice says what happened and
+which gear is next: "This is five. One step back. Now two." The same gear is never lost to a mistake
+twice: the next mistake there costs nothing, and the right slot glows at once. At the first gear of a
+race there is nothing to lose, so the voice just says what was tapped and what to look for. The rival
+never finishes first, and there is no timer.
+
+A child who already knows the row may tap faster than the sled moves. Those taps are not lost: the
+slots stay pressed in and the lever goes through them one after another.
+
+**What it trains.** The order of the numbers 1 to 10: up from one, on from any number, and down.
+
+| Level | What changes |
+|---|---|
+| 1 | Three short races from one: 1 to 3, 1 to 4, 1 to 5. |
+| 2 | Long races from one: 1 to 6, then 1 to 10. |
+| 3 | Starting from the middle: 3 to 7, 5 to 9, 6 to 10. |
+| 4 | Braking, with the numbers backwards: 5 to 1, 8 to 4, 10 to 6. |
+
 ## How a session goes
 
 Every lesson follows the same pattern, so a child who knows one lesson knows how the next one
@@ -135,17 +165,22 @@ speaker, top right, says the task again.
 **The voice says the task.** If nothing happens for 8 seconds, it says the task again by itself. It
 does so three times and then waits quietly.
 
-**After a right answer** the voice names the number once more, the tile bounces, and the story
-moves a step: a part of the lock clicks, the rocket gets fuel, the monkey gets a banana.
+**After a right answer** the voice confirms it gladly, with the number ("Yes, seven!"), the tile
+bounces, and the story moves a step: a part of the lock clicks, the rocket gets fuel, the monkey
+gets a banana, the sled pulls ahead. While numbers are tapped in order the voice says just the
+number, so the counting keeps its rhythm.
 
-**After a wrong answer** nothing is taken away. There is a soft low sound, the tile shakes, and the
-voice says what was tapped and what to look for: "This is six. Look for nine." For a little under a
-second taps are ignored, so tapping everything quickly does not solve the task.
+**After a wrong answer** there is a soft low sound, the tile shakes, and the voice says what was
+tapped and what to look for: "This is six. Let's find nine." For a little under a second taps are
+ignored, so tapping everything quickly does not solve the task. Nothing is taken away, with one
+exception: in the [Elf sled race](#elf-sled-race) a wrong gear costs one gear, once for the same
+gear, and the voice says so instead.
 
 **After the second mistake on the same question** the right answer starts to glow. The child still
 taps it himself. The counting lesson adds help with the counting itself: after the first mistake
 the bananas come back to be counted again, and after the second the game counts them aloud, one at
-a time, and the child may answer as soon as he sees it.
+a time, and the child may answer as soon as he sees it. In the sled race, the gear that was lost and
+the gear that was missed glow already at the first mistake.
 
 **There is no way to lose.** No timer, no lives, no "wrong" screen. Every session ends with stars
 and two buttons: play again, or home. A session is short, between 6 and 23 answers depending on the
@@ -159,8 +194,8 @@ lesson and the level. A session left half-way gives no stars.
 | two to four | 2 |
 | five or more | 1 |
 
-The menu keeps the best result. The second level of a lesson opens by itself after two three-star
-sessions on the first, and the voice announces it. You can also choose the level by hand in the
+The menu keeps the best result. The next level of a lesson opens by itself after two three-star
+sessions on the current one, and the voice announces it. You can also choose the level by hand in the
 parent corner, in either direction. The dots under a lesson's stars on the menu show which level it
 is on.
 
@@ -174,8 +209,8 @@ the sheet. It is written in the language chosen with the flags.
 
 | Part | What it does |
 |---|---|
-| **Sound and voice** | A switch for all sound and speech. With sound off, a lesson shows the number to find on the screen, as it does when the device has no voice. |
-| **Progress in** | Three languages; tap one to see and to change its stars, levels and mix-ups. This does not change the language of the game: the flags of the menu do that. A crossed-out speaker marks a language the device cannot speak, and a line under the three buttons says so. |
+| **Sound and voice** | A switch for all sound and speech. With sound off, a lesson shows the number to find on the screen, as it does when nothing can speak. |
+| **Progress in** | Three languages; tap one to see and to change its stars, levels and mix-ups. This does not change the language of the game: the flags of the menu do that. A crossed-out speaker marks a language that cannot be spoken on this device, and a line under the three buttons says so. |
 | **The lessons** | In the order of the menu. For each: the best stars, a button for every level, and a line that says what the chosen level is. A tap on a number sets the level, for the language chosen above. |
 | **Mix-ups** | What gets confused in the language chosen above. "6 → 9 ×3" means: 6 was asked for and 9 was tapped instead, three times. Most frequent first; only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
 | **Reset progress** | Erases stars, levels and the record of mistakes, in all three languages. It asks first, and "Cancel" leaves everything as it was. The language and the sound setting stay. |
@@ -196,16 +231,13 @@ erases the progress.
 | What you see | What to check |
 |---|---|
 | No sound at all | The volume of the device, and on an iPhone the silent switch *(device)*. Then the parent corner: "Sound and voice" must be on. |
-| Sounds play but nobody speaks | The parent corner, "Progress in": a language the device cannot speak carries a crossed-out speaker. A missing voice has to be installed in the settings of the device; see [Language and voice](#language-and-voice). |
-| A number is shown next to the speaker button | The device cannot speak the chosen language, or sound is switched off. |
-| A flag has a crossed-out speaker | The device has no voice for that language. |
+| Sounds play but nobody speaks | Close the app and open it again, once with the internet on. The parent corner, "Progress in": a crossed-out speaker means that neither the recordings nor a voice of the device could be used; see [Language and voice](#language-and-voice). |
+| The voice suddenly sounds different | A recording could not be played and the device's spare voice answered. Open the app once with the internet on. |
+| A number is shown next to the speaker button | Sound is switched off, or the chosen language cannot be spoken: see the row above about nobody speaking. |
+| A flag has a crossed-out speaker | The recordings of that language could not be played, and the device has no voice for it. |
 | The level was changed, but the lesson looks the same | Levels are kept per language: in the parent corner, the language chosen under "Progress in" must be the one the child plays in. The dots under the lesson on the menu show its level. In Treasure lock the second level has the same ten digits, only in a random order. |
 | The gear does not open | Hold it for two full seconds, until the yellow fills it; a short tap only shows a reminder. |
 | The stars are gone | Stars are kept per language: tap the flag you used before. Otherwise the app was opened in another browser, or from the home screen icon instead of the browser, or the browser's data was cleared. |
 | It does not open without the internet | It has to be opened once online first, until the menu appears. |
 | It looks like an old version | Open it online and go to the menu; the update is applied there. Compare the date in the parent corner. |
 | "Oops! Something broke." | Tap the house. If it comes back, close the app and open it again. |
-
-The device voice can be replaced by recordings, for example of your own voice. That needs a new
-build of the app; the file names are listed in
-[the note on recordings](../src/assets/audio/README.md).

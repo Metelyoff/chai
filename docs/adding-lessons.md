@@ -56,7 +56,7 @@ import { defineLesson } from '../kit/define-lesson.js'
 export default defineLesson({
   id: 'numbers-stars',
   topic: 'numbers',
-  order: 4,
+  order: 5,
   title: { uk: 'Зірки для ракети', en: 'Stars for the rocket', cs: 'Hvězdy pro raketu' },
   mechanic: 'count',
   theme: 'space',
@@ -124,8 +124,8 @@ This creates the folder `farm/` in `src/kit/themes/` with three files. The resul
 | `theme.css` | the look of the scene and of the answer tiles |
 
 **2. Decide the world in one sentence**: who lives there, what the goal of a stage is, and what
-"one step closer" looks like. In the three themes there are, a stage is a chest to unlock, a
-rocket to fuel and a meal for a monkey.
+"one step closer" looks like. In the four themes there are, a stage is a chest to unlock, a
+rocket to fuel, a meal for a monkey and a sled race to win.
 
 **3. Write the phrases** in `theme.js`, in all three languages. No phrase may need a number to
 agree with a noun.
@@ -167,6 +167,8 @@ the top corners free; the home and speaker buttons sit there.
 **6. Animate the moments.** A theme animates `correct`, `wrong`, `progress` and `win`, and usually
 `enter`. `progress` is where the world moves: a step moves it a little, and `groupDone` is the big
 moment of the stage. A stage may have 2 steps or 10, so whatever shows the steps must fit both.
+The optional `regress` undoes the last step, for a mechanic where a mistake costs one (`shift`); the
+generated theme already has it.
 
 ```js
 progress(refs, { step, groupDone }, ctx) {
@@ -243,8 +245,16 @@ Both are described step by step in the
   `session.beginGroup` and one `session.ask` per step. Speaking, hints, the pause after a mistake,
   statistics and the theme's animations all happen inside `ask`; a mechanic does not redo them.
 
+## Recordings for what is new
+
+The game speaks with recordings, one per sentence and language, and `npm run test` fails while a
+sentence it can say has none. A lesson made of existing parts usually adds no sentence. A theme
+adds its three phrases, a content set adds about seven sentences for each item, and a reworded
+phrase adds itself, each in three languages. How they are made, and what it takes, is in
+[Recorded voice](development.md#recorded-voice).
+
 ## Before calling it done
 
 The checks are green, the lesson was played by hand both ways up, with mistakes and without sound,
-and the list "Before calling a lesson done" in the
+every new sentence is recorded and was listened to, and the list "Before calling a lesson done" in the
 [`kids-lesson-design` skill](../.claude/skills/kids-lesson-design/SKILL.md) holds.

@@ -25,6 +25,8 @@ for (const id of lessonIds) {
     await page.goto('./?test=1#/')
     const info = await page.evaluate(() => /** @type {any} */ (window).__chai)
     const levels = info.lessons.find((/** @type {{ id: string }} */ lesson) => lesson.id === id).levels
+    // The work grows with the levels: WebKit needs up to 13 seconds for a long one.
+    test.setTimeout(levels * 20_000)
 
     for (let level = 0; level < levels; level++) {
       await test.step(`level ${level + 1}`, async () => {

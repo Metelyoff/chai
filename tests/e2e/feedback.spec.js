@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { answerRight, playToWin, spoken, stubSpeech, useLang } from './helpers.js'
+import numbers from '../../src/kit/content/numbers.js'
+import { answerRight, playToWin, spoken, spokenTexts, stubSpeech, useLang } from './helpers.js'
 
 /** A tile that is not the answer. @param {import('@playwright/test').Page} page @param {number} [nth] */
 async function wrongTile(page, nth = 0) {
@@ -21,7 +22,7 @@ test.describe('after a mistake', () => {
     const expected = await stage.getAttribute('data-expected')
     await (await wrongTile(page)).click()
 
-    await expect.poll(async () => (await spoken(page)).at(-1)?.text).toMatch(/^Це .+\. Шукай .+\.$/)
+    await expect.poll(async () => (await spoken(page)).at(-1)?.text).toMatch(/^Це .+\. А шукаємо .+\.$/)
     // Still the same question: a mistake never moves the lesson on or back.
     await expect(stage).toHaveAttribute('data-expected', String(expected))
     await expect(stage).toHaveAttribute('data-q', '1')
@@ -59,6 +60,33 @@ test.describe('after a mistake', () => {
     await expect(page.locator('.tile[data-hint]')).toHaveCount(0)
   })
 })
+
+/** What is said after a mistake and after the right answer, in every language. */
+const FEEDBACK = /** @type {const} */ ({
+  uk: { hint: 'Це {got}. А шукаємо {want}.', found: 'Так, {want}!' },
+  en: { hint: "This is {got}. Let's find {want}.", found: 'Yes, {want}!' },
+  cs: { hint: 'To je {got}. Hledáme číslo {want}.', found: 'Ano, {want}!' },
+})
+
+for (const lang of /** @type {const} */ (['uk', 'en', 'cs'])) {
+  test(`a mistake and a right answer are both named in a whole sentence (${lang})`, async ({ page }) => {
+    await stubSpeech(page)
+    await useLang(page, lang)
+    await page.goto('./?test=1#/lesson/numbers-lock/0')
+    await expect(page.locator('.stage')).toHaveAttribute('data-expected', /.+/)
+    /** @param {string | null} value */
+    const nameOf = (value) => numbers.items.find((item) => String(item.id) === value)?.names[lang] ?? 'unknown'
+    const want = nameOf(await page.locator('.stage').getAttribute('data-expected'))
+    const wrong = await wrongTile(page)
+    const got = nameOf(await wrong.getAttribute('data-value'))
+
+    await wrong.click()
+    await expect.poll(() => spokenTexts(page)).toContain(FEEDBACK[lang].hint.replace('{got}', got).replace('{want}', want))
+    await page.waitForTimeout(150)
+    await answerRight(page)
+    expect(await spokenTexts(page)).toContain(FEEDBACK[lang].found.replace('{want}', want))
+  })
+}
 
 /**
  * A pointer event in the middle of an element, as a finger would send it.

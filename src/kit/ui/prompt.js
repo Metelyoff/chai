@@ -32,6 +32,8 @@ export function createPrompt({ ctx, scope, onHome }) {
     speakerPicture.replaceChildren(icon(canSpeak ? speakerIcon : mutedIcon))
     element.dataset.voice = canSpeak ? 'on' : 'off'
     target.textContent = visual ?? ''
+    // More than a glyph or two ("1 → 10"): the stylesheet lets it shrink in a narrow scene.
+    target.toggleAttribute('data-long', (visual ?? '').length > 2)
     target.hidden = canSpeak || !visual
   }
 

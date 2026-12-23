@@ -95,6 +95,20 @@ export default {
       return timeline.to({}, { duration: 0.2 })
     },
 
+    /** One cell of fuel is lost. */
+    regress(refs, { step }, ctx) {
+      const cell = /** @type {HTMLElement | undefined} */ (refs.gauge.children[step])
+      const timeline = gsap.timeline()
+      if (!cell) return timeline
+      return timeline
+        .to(cell, { scaleX: 0.3, duration: 0.12, ease: 'power2.in' })
+        .call(() => {
+          delete cell.dataset.lit
+          ctx.sfx.play('pop')
+        })
+        .to(cell, { scaleX: 1, duration: 0.16, ease: 'power2.out' })
+    },
+
     win(refs, ctx) {
       return gsap
         .timeline()

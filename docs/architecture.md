@@ -14,13 +14,13 @@ A lesson is three independent parts:
 | content | What is being taught? | the numbers 0–10 |
 
 A lesson file only names one of each and lists its levels. None of the three parts knows the other
-two: a theme hears "a stage begins", "right", "wrong", "one step done", "all done" and nothing
+two: a theme hears "a stage begins", "right", "wrong", "one step done", "one step lost", "all done" and nothing
 about numbers or tiles; a mechanic asks questions and never touches the scene.
 
 That is what makes new lessons cheap. A new theme works with every mechanic the day it is drawn, a
 new content set works in every theme, and a lesson is a short config. Today there are
-three mechanics, three themes and one content set: nine combinations, of which three are published
-as lessons. The other six can be played from the showcase at `#/dev` before deciding to publish one.
+four mechanics, four themes and one content set: sixteen combinations, of which four are published
+as lessons. The other twelve can be played from the showcase at `#/dev` before deciding to publish one.
 
 ## Layers
 
@@ -112,27 +112,55 @@ exit. Any other error shows a small "something broke" screen with a home button.
 
 ## Voice
 
-The child cannot read, so the voice carries the game, and it is the least reliable part of a
-device: speech engines on tablets sometimes go silent without sending any event. The one promise
-[`src/engine/voice.js`](../src/engine/voice.js) makes is that `say` always resolves. A phrase that
-has not started within 3 seconds is given up on, and every phrase has an upper time limit that
-grows with its length.
+The child cannot read, so the voice carries the game. The game brings its own: one MP3 for every
+sentence it can say, in each language, in `src/assets/audio/<lang>/`. The device's speech
+synthesiser is the spare.
+
+How a phrase becomes sound ([`src/engine/voice.js`](../src/engine/voice.js)):
+
+1. `say` gets a phrase as pieces (the fixed words and the changing one), joins them and cuts the
+   text into sentences ([`src/engine/sentences.js`](../src/engine/sentences.js)).
+2. Each sentence is looked up by `sentenceId`, a hash of its text, which is also the name of its
+   file. Whole sentences are recorded, not words to be glued together, which is why a sentence may
+   hold only one changing word.
+3. When every sentence has a recording, all of them are loaded and then played one after another
+   through Web Audio ([`src/engine/clip-player.js`](../src/engine/clip-player.js)), on the same
+   audio context as the sound effects.
+4. When one is missing, or the recordings cannot be loaded or started in time, the synthesiser says
+   the whole phrase: two voices never meet inside one phrase.
+
+The one promise `say` makes is that it always resolves. Speech engines on tablets sometimes go
+silent without sending any event, so both ways have timers: recordings that are not ready within
+2.5 seconds lose their turn, a clip that runs well over its length is given up on, a synthesised
+phrase that has not started within 3 seconds is dropped, and every synthesised phrase has an upper
+time limit that grows with its length.
 
 Other things it handles:
 
-- **Missing voices.** For each language the device has a voice, has none, or cannot tell yet. When
-  there is none, the menu marks the flag and a lesson shows what the voice would have asked for
-  next to the speaker button, so the lesson stays playable in silence.
-- **Offline.** Among several voices for a language it prefers one stored on the device.
-- **English.** It looks for a British voice first and an American one second.
+- **Recordings that do not play.** A language with recordings counts as speaking. When its
+  recordings fail to play, or a sentence turns out to have none on a device with no voice, the
+  device's own voice answers for the language until a recording is heard again.
+- **One voice at a time.** A synthesised phrase that was given up on is taken back from the engine,
+  and whatever speaks next, or `stop`, first silences an engine that is still talking.
+- **Missing voices.** For each language the device has a voice, has none, or cannot tell yet. That
+  matters when the recordings are not in play: with no voice, the menu marks the flag and a lesson
+  shows what the voice would have asked for next to the speaker button, so the lesson stays
+  playable in silence.
+- **The choice of the spare voice.** A voice stored on the device comes before one that speaks
+  through a server, then a better voice before a compact one. It speaks at 0.85 of the normal rate.
+- **English.** Between otherwise equal voices a British one comes before an American one.
 - **The first touch.** Phones keep a page silent until it is touched; the first touch wakes both
   speech and sound effects.
-- **Recordings.** A phrase is cut into pieces: the fixed words and the changing ones ("Find number"
-  + "seven"). When a recording exists for every piece, the recordings are played instead of the
-  synthesiser; a half-recorded phrase is synthesised whole, so the voice never changes in the
-  middle of a sentence. There are no recordings in the repository yet.
+- **Offline.** The recordings are cached with the rest of the app, and the cache serves the page
+  from the first visit on, without a reload: a recording is fetched when its phrase comes up, and
+  that must not need the network.
 
-Sound effects are synthesised by ZzFX and the Web Audio API, so there are no sound files either.
+The list of every sentence the game can say is built from the same phrases, content sets and themes
+the game uses ([`src/kit/voice-lines.js`](../src/kit/voice-lines.js)), and a test fails when a
+sentence has no recording. The recordings are made on a developer's machine, ahead of time (see
+[development.md](development.md#recorded-voice)); the game itself never calls a voice service.
+
+Sound effects are synthesised by ZzFX and the Web Audio API, so there are no files for them.
 
 ## What to ask next
 

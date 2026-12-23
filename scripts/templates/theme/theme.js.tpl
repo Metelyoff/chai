@@ -77,6 +77,20 @@ export default {
         })
     },
 
+    /** A mistake cost one step (only some mechanics do that): undo what `progress` showed. */
+    regress(refs, { step }, ctx) {
+      const mark = refs.steps.children[step]
+      const timeline = gsap.timeline()
+      if (!mark) return timeline
+      return timeline
+        .to(mark, { scale: 0.5, duration: 0.12, ease: 'power2.in' })
+        .call(() => {
+          delete mark.dataset.lit
+          ctx.sfx.play('pop')
+        })
+        .to(mark, { scale: 1, duration: 0.16, ease: 'power2.out' })
+    },
+
     win(refs, ctx) {
       return gsap
         .timeline()

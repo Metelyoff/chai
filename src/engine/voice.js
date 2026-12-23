@@ -1,7 +1,8 @@
 import { LANGS } from './i18n.js'
+import { sentenceId, splitSentences } from './sentences.js'
 
 /** @typedef {import('./i18n.js').Lang} Lang */
-/** @typedef {string | { key?: string, text: string }} Part a piece of a phrase; `key` names its recorded clip */
+/** @typedef {string | import('./i18n.js').Part} Part a piece of a phrase */
 /** @typedef {'ok' | 'none' | 'unknown'} VoiceStatus */
 
 /** Errors that say nothing about whether the device can speak the language. */
@@ -10,6 +11,24 @@ const HARMLESS_ERRORS = ['interrupted', 'canceled', 'not-allowed']
 const AFTER_CANCEL_MS = 60
 /** A phrase that has not started by now is not going to. */
 const START_TIMEOUT_MS = 3000
+/** Recordings that are not ready by now lose their turn to the synthesiser. */
+const LOAD_TIMEOUT_MS = 2500
+/** The breath between two recorded sentences. */
+const BREATH_MS = 170
+/** How much longer than its length a recording may take before it counts as stuck. */
+const CLIP_GRACE_MS = 1500
+
+/** Marks in the name or the address of a voice, from the worst kind to the best; no mark is `PLAIN`. */
+const VOICE_MARKS = [
+  { quality: 0, mark: /espeak|eloquence/i },
+  { quality: 1, mark: /compact/i },
+  { quality: 3, mark: /enhanced|premium|natural|neural|siri|wavenet/i },
+]
+const PLAIN = 2
+
+/** @param {SpeechSynthesisVoice} voice */
+const qualityOf = ({ name, voiceURI }) =>
+  VOICE_MARKS.find(({ mark }) => mark.test(`${name} ${voiceURI}`))?.quality ?? PLAIN
 
 /** @param {string} tag */
 const normalise = (tag) => tag.replace('_', '-').toLowerCase()
@@ -20,27 +39,30 @@ const normalise = (tag) => tag.replace('_', '-').toLowerCase()
  * The one promise that matters: `say` always resolves, whatever the device does. Speech engines on
  * tablets go silent without any event, so a lesson must never wait for one without a timer.
  *
- * Recorded clips win over the synthesiser when every part of a phrase has one.
+ * A phrase is played from recordings when every sentence of it has one; otherwise the device's
+ * synthesiser says all of it. Two voices never meet inside one phrase.
  *
  * @param {object} deps
  * @param {SpeechSynthesis | undefined} deps.synth
  * @param {typeof SpeechSynthesisUtterance | undefined} deps.Utterance
  * @param {() => boolean} deps.enabled the parent's sound switch
- * @param {Record<string, string>} [deps.clips] `"uk/num-7"` → URL of a recording
- * @param {(url: string) => Promise<void>} [deps.playClip]
+ * @param {Record<string, string>} [deps.clips] `"<lang>/<sentenceId>"` → URL of a recording
+ * @param {import('./clip-player.js').ClipPlayer} [deps.player] plays the recordings; without it they are not used
  * @param {number} [deps.speed] above 1 shortens the safety timers (test mode)
  */
-export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, speed = 1 }) {
+export function createVoice({ synth, Utterance, enabled, clips = {}, player, speed = 1 }) {
+  /** Languages the app has recordings for. */
+  const recorded = new Set(player ? Object.keys(clips).map((key) => key.split('/')[0]) : [])
   /** Languages that turned out not to work on this device. @type {Set<Lang>} */
   const failed = new Set()
+  /** Languages whose recordings could not be played the last time they were tried. @type {Set<Lang>} */
+  const mute = new Set()
   /** @type {Set<() => void>} */
   const listeners = new Set()
   /** Stops whatever is being said now and settles its promise. @type {null | (() => void)} */
   let stopCurrent = null
   let generation = 0
   let unlocked = false
-  /** @type {HTMLAudioElement | null} */
-  let audio = null
 
   const emit = () => listeners.forEach((listener) => listener())
 
@@ -51,25 +73,57 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
     emit()
   }
 
-  /** @param {Lang} lang @returns {SpeechSynthesisVoice | undefined} */
+  /**
+   * The best voice of the device. One stored on the device comes before any that speaks through a
+   * server: nothing leaves the device at play time, and it keeps working offline. Then by quality,
+   * then by the order of the language's tags.
+   * @param {Lang} lang @returns {SpeechSynthesisVoice | undefined}
+   */
   function findVoice(lang) {
-    const voices = synth?.getVoices() ?? []
-    const tags = LANGS.find((entry) => entry.id === lang)?.tags ?? []
-    /** Voices stored on the device keep working offline. @param {SpeechSynthesisVoice[]} list */
-    const best = (list) => list.find((voice) => voice.localService) ?? list[0]
-    for (const tag of tags) {
-      const exact = best(voices.filter((voice) => normalise(voice.lang) === tag.toLowerCase()))
-      if (exact) return exact
+    const tags = (LANGS.find((entry) => entry.id === lang)?.tags ?? []).map(normalise)
+    /** @param {SpeechSynthesisVoice} voice */
+    const tagRank = (voice) => {
+      const index = tags.indexOf(normalise(voice.lang))
+      return index < 0 ? tags.length : index
     }
-    return best(voices.filter((voice) => normalise(voice.lang).split('-')[0] === lang))
+    return (synth?.getVoices() ?? [])
+      .filter((voice) => normalise(voice.lang).split('-')[0] === lang)
+      .sort(
+        (a, b) =>
+          Number(b.localService) - Number(a.localService) || qualityOf(b) - qualityOf(a) || tagRank(a) - tagRank(b),
+      )[0]
   }
 
-  /** @param {Lang} lang @returns {VoiceStatus} */
-  function status(lang) {
+  /** What the device's own synthesiser can do. @param {Lang} lang @returns {VoiceStatus} */
+  function deviceStatus(lang) {
     if (!synth || !Utterance || failed.has(lang)) return 'none'
     // Android often reports an empty list and still speaks; only a real attempt can tell.
     if (synth.getVoices().length === 0) return 'unknown'
     return findVoice(lang) ? 'ok' : 'none'
+  }
+
+  /**
+   * Recordings speak for a language while they play. When they stop playing (the files did not come,
+   * the sound of the device is asleep), the device answers for it, so a lesson shows its task on
+   * screen instead of staying silent.
+   * @param {Lang} lang @returns {VoiceStatus}
+   */
+  const status = (lang) => (recorded.has(lang) && !mute.has(lang) ? 'ok' : deviceStatus(lang))
+
+  /** @param {Lang} lang @param {boolean} played */
+  function noteRecordings(lang, played) {
+    if (mute.has(lang) !== played) return
+    if (played) mute.delete(lang)
+    else mute.add(lang)
+    emit()
+  }
+
+  /**
+   * A phrase the engine was slow with can still be in it after its promise settled, and nothing
+   * remembers it then. Whatever speaks next, or `stop`, clears it out first.
+   */
+  function hushSynth() {
+    if (synth && (synth.speaking || synth.pending)) synth.cancel()
   }
 
   /**
@@ -81,13 +135,13 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
    */
   function speak(lang, text, token, afterCancel) {
     return new Promise((resolve) => {
-      if (!synth || !Utterance) return resolve(false)
-      const wasUnknown = status(lang) === 'unknown'
+      const wasUnknown = deviceStatus(lang) === 'unknown'
+      if (!synth || !Utterance || deviceStatus(lang) === 'none') return resolve(false)
       const utterance = new Utterance(text)
       const voice = findVoice(lang)
       if (voice) utterance.voice = voice
       utterance.lang = voice?.lang.replace('_', '-') ?? LANGS.find((entry) => entry.id === lang)?.tags[0] ?? lang
-      utterance.rate = 0.9
+      utterance.rate = 0.85
       let started = false
       let settled = false
 
@@ -108,6 +162,8 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
         if (started) return
         if (wasUnknown) markFailed(lang)
         finish(false)
+        // Given up on, so it must not start a moment later over whatever is said next.
+        synth.cancel()
       }, START_TIMEOUT_MS / speed)
       const endTimer = setTimeout(() => finish(started), (4000 + text.length * 120) / speed)
 
@@ -123,8 +179,12 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
       stopCurrent = stop
       const begin = () => {
         if (settled || token !== generation) return finish(false)
-        synth.resume()
-        synth.speak(utterance)
+        try {
+          synth.resume()
+          synth.speak(utterance)
+        } catch {
+          finish(false)
+        }
       }
       if (afterCancel || synth.speaking || synth.pending) {
         synth.cancel()
@@ -135,34 +195,59 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
     })
   }
 
-  /** @param {string} url @returns {Promise<void>} */
-  function playAudio(url) {
+  /**
+   * Play the recordings of a phrase one after another. They are all loaded before the first one
+   * starts, so a missing file is known while the synthesiser can still say the whole phrase.
+   *
+   * @param {import('./clip-player.js').ClipPlayer} from
+   * @param {string[]} urls
+   * @returns {Promise<'spoken' | 'cut' | 'unplayable'>} `unplayable`: nothing was heard yet
+   */
+  function playClips(from, urls) {
     return new Promise((resolve) => {
-      const element = new Audio(url)
-      audio = element
-      element.onended = element.onerror = () => resolve()
-      element.play().catch(() => resolve())
-    })
-  }
-
-  /** @param {string[]} urls @param {number} token @returns {Promise<boolean>} */
-  async function playClips(urls, token) {
-    let stopped = false
-    stopCurrent = () => {
-      stopped = true
-      audio?.pause()
-    }
-    for (const url of urls) {
-      if (stopped || token !== generation) return false
+      let settled = false
+      let heard = false
+      let silence = () => {}
       /** @type {ReturnType<typeof setTimeout> | undefined} */
       let timer
-      const guard = new Promise((resolve) => {
-        timer = setTimeout(resolve, 8000 / speed)
-      })
-      await Promise.race([(playClip ?? playAudio)(url), guard])
-      clearTimeout(timer)
-    }
-    return !stopped && token === generation
+
+      /** @param {'spoken' | 'cut' | 'unplayable'} outcome */
+      const finish = (outcome) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        silence()
+        if (stopCurrent === stop) stopCurrent = null
+        resolve(outcome)
+      }
+      const stop = () => finish('cut')
+      const fail = () => finish(heard ? 'cut' : 'unplayable')
+
+      /** @param {import('./clip-player.js').Clip[]} clips @param {number} index */
+      const playFrom = (clips, index) => {
+        if (settled) return
+        const clip = clips[index]
+        timer = setTimeout(fail, (clip.seconds * 1000 + CLIP_GRACE_MS) / speed)
+        try {
+          silence = clip.start(() => {
+            if (settled) return
+            clearTimeout(timer)
+            if (index === clips.length - 1) finish('spoken')
+            else timer = setTimeout(() => playFrom(clips, index + 1), BREATH_MS / speed)
+          })
+          heard = true
+        } catch {
+          fail()
+        }
+      }
+
+      stopCurrent = stop
+      timer = setTimeout(fail, LOAD_TIMEOUT_MS / speed)
+      Promise.all(urls.map((url) => from.load(url))).then((clips) => {
+        clearTimeout(timer)
+        playFrom(clips, 0)
+      }, fail)
+    })
   }
 
   return {
@@ -186,25 +271,27 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
       stopCurrent = null
       if (!enabled()) return Promise.resolve(false)
 
-      const parts = (Array.isArray(phrase) ? phrase : [phrase]).map((part) =>
-        typeof part === 'string' ? { key: undefined, text: part } : part,
-      )
-      // Parts carry their own spaces ("Це " + "шість" + ". Шукай " + …), so they join as they are.
-      const text = parts
-        .map((part) => part.text)
+      // Parts carry their own spaces ("Це " + "шість" + ". А шукаємо " + …), so they join as they are.
+      const text = (Array.isArray(phrase) ? phrase : [phrase])
+        .map((part) => (typeof part === 'string' ? part : part.text))
         .join('')
         .replace(/\s+/g, ' ')
         .trim()
       if (!text) return Promise.resolve(false)
 
-      // Punctuation between two recordings needs no recording of its own.
-      const voiced = parts.filter((part) => /\p{L}|\d/u.test(part.text))
-      const urls = voiced.map((part) => (part.key ? clips[`${lang}/${part.key}`] : undefined))
-      if (urls.length > 0 && urls.every((url) => url !== undefined)) {
-        return playClips(/** @type {string[]} */ (urls), token)
+      const urls = splitSentences(text).map((sentence) => clips[`${lang}/${sentenceId(sentence)}`])
+      if (player && urls.length > 0 && urls.every(Boolean)) {
+        hushSynth()
+        return playClips(player, urls).then((outcome) => {
+          if (outcome === 'spoken') noteRecordings(lang, true)
+          if (outcome !== 'unplayable') return outcome === 'spoken'
+          noteRecordings(lang, false)
+          if (token !== generation || !enabled()) return false
+          return speak(lang, text, token, afterCancel)
+        })
       }
-
-      if (status(lang) === 'none') return Promise.resolve(false)
+      // A sentence without a recording, in a language that counts as speaking: the device has to say it.
+      if (recorded.has(lang) && deviceStatus(lang) === 'none') noteRecordings(lang, false)
       return speak(lang, text, token, afterCancel)
     },
 
@@ -212,6 +299,7 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, playClip, s
       generation++
       stopCurrent?.()
       stopCurrent = null
+      hushSynth()
     },
 
     /** iOS lets a page speak only after a first phrase started by a touch. Call from that touch. */

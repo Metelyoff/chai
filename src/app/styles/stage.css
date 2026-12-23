@@ -47,6 +47,41 @@
   }
 }
 
+/*
+ * A gearbox of ten has five rows of slots. Upright it needs the room counting needs.
+ * Held sideways the story needs the width: the gate stands as a narrow column (its rail runs down,
+ * so the slots read 1 2, 3 4 from the top, as upright) and the scene takes the rest. The column is
+ * as wide as three slots of a five-row gate and a fifth more, so a shorter gate gets bigger slots.
+ * Only a screen too low for five rows of finger-sized slots lays the gate across, and the lowest
+ * phones then give it most of the width.
+ */
+@media (orientation: portrait) {
+  .stage.mech-shift {
+    grid-template-rows: minmax(0, 34fr) minmax(0, 66fr);
+  }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .stage.mech-shift {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  }
+}
+@media (orientation: landscape) and (min-height: 346px) {
+  .stage.mech-shift {
+    --screen: 100vh;
+    /* What the board's margins leave of the height. */
+    --deep: calc(var(--screen) - var(--safe-t) - var(--safe-b) - 40px);
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(clamp(180px, 0.72 * var(--deep), 360px) + var(--safe-r) + 32px);
+  }
+  /* The height that is really on screen, where a browser can tell it from the tallest one. */
+  @supports (height: 100dvh) {
+    .stage.mech-shift {
+      --screen: 100dvh;
+    }
+  }
+}
+
 /* ── the two round buttons over the scene ──────────────────────────── */
 
 .hud {
@@ -88,7 +123,12 @@
   font-weight: 900;
   font-size: 2.2rem;
   line-height: 1;
+  white-space: nowrap;
   order: 2;
+}
+/* A row ("1 → 10") has to fit beside the home button in the narrowest scene, and in one line. */
+.hud-target[data-long] {
+  font-size: min(2.2rem, 11.5cqw);
 }
 
 /* ── answer tiles ──────────────────────────────────────────────────── */
@@ -191,8 +231,12 @@
   letter-spacing: -0.04em;
 }
 
-/* Feedback on press; the action runs on release. */
-.tile[data-pressed] .tile__face {
+/*
+ * Feedback on press; the action runs on release. A tap that came ahead of the scene and waits for its
+ * turn (`data-ahead`) stays pressed in till then, so he sees it was taken.
+ */
+.tile[data-pressed] .tile__face,
+.tile[data-ahead] .tile__face {
   translate: 0 0.05em;
   box-shadow: 0 0.03em 0 var(--tile-lip, rgb(0 0 0 / 0.25));
 }
@@ -355,6 +399,135 @@
   }
   .pile[data-rows='1'] {
     --thing: clamp(56px, min((100cqw - var(--basket) - 5 * var(--gap)) / 5, 100cqh), 116px);
+  }
+}
+
+/*
+ * A gear lever on its gate (the shift mechanic): slots in pairs on both sides of a rail.
+ * The mechanic says which pair and which track (1 slot, 2 rail, 3 slot) a thing is in; the shape of
+ * the board decides whether the rail runs down (here) or across (below).
+ */
+.gate {
+  --gap: clamp(6px, 2cqmin, 16px);
+  --cell: min((100cqw - 2 * var(--gap)) / 3, (100cqh - (var(--pairs) - 1) * var(--gap)) / var(--pairs), 150px);
+  --line: calc(var(--cell) * 0.16);
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(var(--pairs), var(--cell));
+  gap: var(--gap);
+}
+.gate > .tile,
+.gate__knob {
+  grid-area: var(--pair) / var(--track);
+}
+/*
+ * The grooves are translucent, so they only touch: a stem runs from the edge of its slot (of the
+ * smaller face it has when it is done) to the edge of the rail, never under a number.
+ */
+.gate__rail,
+.gate__stem {
+  --stem: calc(var(--cell) * 0.6 + var(--gap) - var(--line) / 2);
+  --inset: calc(var(--cell) * 0.9);
+  place-self: center;
+  background: var(--gate-line, rgb(255 255 255 / 0.28));
+  pointer-events: none;
+}
+.gate__rail {
+  grid-area: 1 / 2 / -1 / 3;
+  width: var(--line);
+  height: calc((var(--pairs) - 1) * (var(--cell) + var(--gap)) + var(--line));
+}
+.gate__stem {
+  grid-area: var(--pair) / var(--track) / auto / span 2;
+  place-self: center start;
+  width: var(--stem);
+  height: var(--line);
+  margin-left: var(--inset);
+}
+.gate__stem[data-side='1'] {
+  place-self: center end;
+  margin: 0 var(--inset) 0 0;
+}
+/* The right slot glows over its neighbours, not under the one that comes after it. */
+.gate > .tile[data-hint] {
+  z-index: 1;
+}
+/* The box holds the place in the grid; GSAP carries the mover inside it, and the ball rides on that. */
+.gate__knob {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.gate__mover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.gate__ball {
+  display: grid;
+  place-items: center;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  background: var(--knob-bg, var(--sun));
+  box-shadow: 0 calc(var(--cell) * 0.06) 0 rgb(0 0 0 / 0.3);
+  transition: scale 0.18s ease-out;
+}
+/*
+ * In neutral it is a small knob on the rail. As big as a slot and with an empty face it looked like
+ * the button to press first, and nothing answers there.
+ */
+.gate__knob[data-neutral] .gate__ball {
+  scale: 0.56;
+}
+.gate__knob[data-neutral] .gate__plate {
+  opacity: 0;
+}
+/* The number stands on its own light plate, so it reads on a knob of any colour. */
+.gate__plate {
+  display: grid;
+  place-items: center;
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  background: var(--foam);
+  color: var(--ink);
+  font-size: calc(var(--cell) * 0.5);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.gate__plate[data-wide] {
+  font-size: calc(var(--cell) * 0.4);
+  letter-spacing: -0.04em;
+}
+@container board (aspect-ratio > 1.15) {
+  .gate {
+    --cell: min((100cqw - (var(--pairs) - 1) * var(--gap)) / var(--pairs), (100cqh - 2 * var(--gap)) / 3, 150px);
+    grid-template-columns: repeat(var(--pairs), var(--cell));
+    grid-template-rows: repeat(3, var(--cell));
+  }
+  .gate > .tile,
+  .gate__knob {
+    grid-area: var(--track) / var(--pair);
+  }
+  .gate__rail {
+    grid-area: 2 / 1 / 3 / -1;
+    width: calc((var(--pairs) - 1) * (var(--cell) + var(--gap)) + var(--line));
+    height: var(--line);
+  }
+  .gate__stem {
+    grid-area: var(--track) / var(--pair) / span 2 / auto;
+    place-self: start center;
+    width: var(--line);
+    height: var(--stem);
+    margin: var(--inset) 0 0;
+  }
+  .gate__stem[data-side='1'] {
+    place-self: end center;
+    margin: 0 0 var(--inset);
   }
 }
 

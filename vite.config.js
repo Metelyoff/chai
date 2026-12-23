@@ -10,6 +10,11 @@ export default defineConfig({
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
+  build: {
+    // A one-word recording is under the 4 KB limit, and a hundred of them inside the script as base64
+    // would all be downloaded and parsed before the menu shows. Everything else keeps the default.
+    assetsInlineLimit: (file) => (file.endsWith('.mp3') ? false : undefined),
+  },
   plugins: [
     // `import svg from '~icons/fluent-emoji-flat/banana'` gives the SVG markup as a string.
     Icons({ compiler: 'raw', scale: 1 }),
@@ -35,8 +40,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,m4a}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3}'],
         cleanupOutdatedCaches: true,
+        // The very first visit is served from the cache as soon as it is filled, with no reload:
+        // recordings are fetched one by one while the child plays, and must not need the network.
+        clientsClaim: true,
         navigateFallback: 'index.html',
       },
     }),

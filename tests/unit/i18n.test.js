@@ -28,21 +28,21 @@ describe('i18n', () => {
     expect(fill('Це {got}. Шукай {want}.', { got: 'шість', want: "дев'ять" })).toBe("Це шість. Шукай дев'ять.")
   })
 
-  it('cuts a phrase into recordable pieces and keeps its spacing', () => {
-    const seven = { key: 'numbers-7', text: 'сім' }
-    expect(toParts('find', 'Знайди число {name}', { name: seven })).toEqual([
-      { key: 'find-0', text: 'Знайди число ' },
-      seven,
-    ])
-    const parts = toParts('wrongHint', 'Це {got}. Шукай {want}.', { got: 'шість', want: "дев'ять" })
-    expect(parts.map((part) => part.text).join('')).toBe("Це шість. Шукай дев'ять.")
-    expect(parts.map((part) => part.key)).toEqual(['wrongHint-0', undefined, 'wrongHint-1', undefined, undefined])
+  it('puts the changing words into a phrase and keeps its spacing', () => {
+    expect(toParts('Знайди число {name}', { name: { text: 'сім' } })).toEqual([{ text: 'Знайди число ' }, { text: 'сім' }])
+    const parts = toParts('Це {got}. А шукаємо {want}.', { got: 'шість', want: "дев'ять" })
+    expect(parts.map((part) => part.text).join('')).toBe("Це шість. А шукаємо дев'ять.")
   })
 
-  it('gives each variant of a phrase its own recording keys', () => {
+  it('gives the variant of a phrase that was asked for', () => {
     const i18n = createI18n({ strings: STRINGS, initial: 'en' })
-    expect(i18n.parts('praise')).toEqual([{ key: 'praise-0', text: 'Great!' }])
-    expect(i18n.parts('praise', {}, 2)).toEqual([{ key: 'praise.2-0', text: 'Super!' }])
+    expect(i18n.parts('praise')).toEqual([{ text: 'Great!' }])
+    expect(i18n.parts('praise', {}, 2)).toEqual([{ text: 'Super!' }])
+  })
+
+  it("turns a theme's own phrase into parts in the current language", () => {
+    const i18n = createI18n({ strings: STRINGS, initial: 'cs' })
+    expect(i18n.phraseParts({ uk: 'Привіт!', en: 'Hello!', cs: 'Ahoj!' })).toEqual([{ text: 'Ahoj!' }])
   })
 
   it('translates and switches language', () => {

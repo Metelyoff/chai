@@ -1,35 +1,30 @@
 /** @typedef {'uk' | 'en' | 'cs'} Lang */
 /** @typedef {Record<Lang, string>} Phrase */
 /** @typedef {Record<Lang, string | string[]>} PhraseOrList */
-/** @typedef {{ key?: string, text: string }} Part a piece of a spoken phrase; `key` names its recording */
-
-/** @param {string} text @param {string} key @returns {Part} */
-const fixedPart = (text, key) => (/\p{L}/u.test(text) ? { key, text } : { text })
+/** @typedef {{ text: string }} Part a piece of a spoken phrase */
 
 /**
- * Cut a phrase into the pieces a recording would be made of: the fixed words and the changing ones.
- * "Знайди число {name}" with name = { key: 'numbers-7', text: 'сім' } becomes
- * [{ key: 'find-0', text: 'Знайди число ' }, { key: 'numbers-7', text: 'сім' }].
+ * Put the changing words into a phrase. "Знайди число {name}" with name = { text: 'сім' } becomes
+ * [{ text: 'Знайди число ' }, { text: 'сім' }]. The voice joins the pieces and looks for the
+ * recording of each whole sentence, so a piece needs no name of its own.
  *
- * @param {string} key name of the phrase, used for the keys of its fixed pieces
  * @param {string} template
  * @param {Record<string, string | number | Part>} [vars]
  * @returns {Part[]}
  */
-export function toParts(key, template, vars = {}) {
+export function toParts(template, vars = {}) {
   /** @type {Part[]} */
   const parts = []
   let cursor = 0
-  let index = 0
   for (const match of template.matchAll(/\{(\w+)\}/g)) {
     const before = template.slice(cursor, match.index)
-    if (before) parts.push(fixedPart(before, `${key}-${index++}`))
+    if (before) parts.push({ text: before })
     const value = vars[match[1]]
     if (value !== undefined) parts.push(typeof value === 'object' ? value : { text: String(value) })
     cursor = match.index + match[0].length
   }
   const rest = template.slice(cursor)
-  if (rest) parts.push(fixedPart(rest, `${key}-${index}`))
+  if (rest) parts.push({ text: rest })
   return parts
 }
 
@@ -112,12 +107,11 @@ export function createI18n({ strings, initial }) {
     parts(key, vars, variant = 0) {
       const value = strings[key][lang]
       const list = Array.isArray(value) ? value : [value]
-      const index = variant % list.length
-      return toParts(index ? `${key}.${index}` : key, list[index], vars)
+      return toParts(list[variant % list.length], vars)
     },
-    /** A theme's or a lesson's own phrase, ready for `voice.say`. @param {string} key @param {Phrase} phrase */
-    phraseParts(key, phrase) {
-      return toParts(key, phrase[lang])
+    /** A theme's or a lesson's own phrase, ready for `voice.say`. @param {Phrase} phrase */
+    phraseParts(phrase) {
+      return toParts(phrase[lang])
     },
     /** @param {Phrase} phrase @param {Record<string, string | number>} [vars] */
     pick(phrase, vars) {

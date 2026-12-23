@@ -20,6 +20,12 @@ const PRESETS = {
   creak: [0.4, 0, 110, 0.03, 0.12, 0.2, 2, 0.6, 1.2, , , , , , 12],
   sparkle: [0.45, 0, 1568, 0, 0.03, 0.3, 1, 1.6, , , 784, 0.05, 0.08],
   thud: [0.6, 0, 90, 0, 0.03, 0.18, 0, 1.2, -1],
+  // A gear lever dropping into its slot: a rough clack that falls to a lower knock.
+  shift: [0.45, 0, 240, 0, 0.02, 0.05, 2, 1.8, , , -110, 0.025, , 0.2],
+  // A step back: runners sliding over snow, a soft falling hiss. Not a buzzer.
+  skid: [0.3, 0, 320, 0.03, 0.08, 0.22, 4, 1.4, -7, , , , , 0.5],
+  // Sleigh bells: two high notes shaken fast, with a little echo.
+  jingle: [0.8, 0, 2093, 0, 0.12, 0.35, 1, 1.5, , , 349, 0.03, 0.07, , , , 0.04, , , 0.5],
 }
 
 /** C major from middle C: one step per counted object, up to eleven. */

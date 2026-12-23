@@ -1,0 +1,18 @@
+{
+  "model": "eleven_v4",
+  "voices": {
+    "uk": { "id": "wSAXKktqt2eFIBBXg1Em", "name": "Nila" },
+    "en": { "id": "HIQo7B1lN83MPTdsvvSM", "name": "Gigi" },
+    "cs": { "id": "ddTFUOkzYhNsqPMyUMfA", "name": "Kristýna" }
+  },
+  "tones": {
+    "task": "[warmly]",
+    "count": "",
+    "found": "[happy]",
+    "hint": "[softly]",
+    "cheer": "[excited]",
+    "invite": "[playfully]"
+  },
+  "say": { "uk": {}, "en": {}, "cs": {} },
+  "hosts": ["elevenlabsusercontent.com"]
+}

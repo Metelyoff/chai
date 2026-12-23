@@ -112,6 +112,23 @@ export default {
       return timeline.to({}, { duration: 0.2 })
     },
 
+    /** The last banana is gone again: only its place is left. */
+    regress(refs, { step }, ctx) {
+      const snack = /** @type {HTMLElement | undefined} */ (refs.snacks.children[step])
+      const timeline = gsap.timeline()
+      if (!snack) return timeline
+      return (
+        timeline
+          .to(snack, { scale: 0.3, duration: 0.12, ease: 'power2.in' })
+          .call(() => {
+            delete snack.dataset.lit
+            ctx.sfx.play('pop')
+          })
+          // The size of an empty place: GSAP has switched off the CSS `scale` that gave it.
+          .to(snack, { scale: 0.8, duration: 0.16, ease: 'power2.out' })
+      )
+    },
+
     win(refs, ctx) {
       return gsap
         .timeline()

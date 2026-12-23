@@ -1,9 +1,11 @@
 import homeIcon from '~icons/fluent-emoji-flat/house'
 import gsap from 'gsap'
+import { ZZFX } from 'zzfx'
 import { showMenu } from '../app/menu.js'
 import { runLesson } from '../kit/run-lesson.js'
 import { STRINGS } from '../strings.js'
 import { installAudioUnlock } from './audio-unlock.js'
+import { createClipPlayer } from './clip-player.js'
 import { h, icon, installGuards, onTap } from './dom.js'
 import { createI18n, detectLang, isLang } from './i18n.js'
 import { STORAGE_KEY, createProgress } from './progress.js'
@@ -14,10 +16,10 @@ import { createRouter } from './router.js'
 import { createSfx } from './sfx.js'
 import { createVoice } from './voice.js'
 
-// Recordings dropped into src/assets/audio/<lang>/<key>.m4a are found at build time,
-// take priority over the synthesiser, and end up in the offline cache with everything else.
+// Recordings in src/assets/audio/<lang>/<id>.mp3 (one per sentence, see sentences.js) are found at
+// build time, take priority over the synthesiser, and end up in the offline cache with everything else.
 const clipFiles = /** @type {Record<string, string>} */ (
-  import.meta.glob('../assets/audio/*/*.m4a', { eager: true, query: '?url', import: 'default' })
+  import.meta.glob('../assets/audio/*/*.mp3', { eager: true, query: '?url', import: 'default' })
 )
 
 /** A storage that never throws, for browsers that forbid localStorage. */
@@ -37,6 +39,22 @@ function safeStorage() {
     }
   }
 }
+
+/**
+ * Test mode: every recording ends the moment it starts, and only its address is noted.
+ * @param {(url: string) => void} note
+ * @returns {import('./clip-player.js').ClipPlayer}
+ */
+const silentPlayer = (note) => ({
+  load: async (url) => ({
+    seconds: 0,
+    start(onEnd) {
+      note(url)
+      onEnd()
+      return () => {}
+    },
+  }),
+})
 
 /**
  * Start the app: create the services, wire the routes, show the first screen.
@@ -63,14 +81,24 @@ export function startApp(root) {
     initial: isLang(saved) ? saved : detectLang(navigator.languages ?? [navigator.language]),
   })
   const soundOn = () => progress.settings().sound
-  const clips = Object.fromEntries(
-    Object.entries(clipFiles).map(([path, url]) => [path.split('/').slice(-2).join('/').replace(/\.m4a$/, ''), url]),
-  )
+  // The tests read what was said from a pretend synthesiser; ?test=1&clips=1 brings the recordings back.
+  const clips =
+    isTest && params.get('clips') !== '1'
+      ? {}
+      : Object.fromEntries(
+          Object.entries(clipFiles).map(([path, url]) => [path.split('/').slice(-2).join('/').replace(/\.mp3$/, ''), url]),
+        )
+  /** Recordings "played" in test mode, as "<lang>/<id>". @type {string[]} */
+  const played = []
+  const player = isTest
+    ? silentPlayer((url) => played.push(Object.keys(clips).find((id) => clips[id] === url) ?? url))
+    : createClipPlayer({ context: /** @type {AudioContext} */ (ZZFX.audioContext) })
   const voice = createVoice({
     synth: window.speechSynthesis,
     Utterance: window.SpeechSynthesisUtterance,
     enabled: soundOn,
     clips,
+    player,
     speed,
   })
   voice.watch()
@@ -157,23 +185,29 @@ export function startApp(root) {
     ],
   ]
 
+  /**
+   * A development screen, loaded only when it is opened.
+   * @param {() => Promise<(root: HTMLElement) => () => void>} load
+   */
+  const lazyScreen = (load) => () => {
+    let cancelled = false
+    /** @type {(() => void) | undefined} */
+    let leave
+    load().then((show) => {
+      if (!cancelled) leave = show(root)
+    })
+    return () => {
+      cancelled = true
+      leave?.()
+    }
+  }
+
   // The showcase lists every mechanic × theme × content; it is left out of the published build.
   if (import.meta.env.DEV || isTest) {
     routes.push(
       [
         /^\/dev$/,
-        () => {
-          let cancelled = false
-          /** @type {(() => void) | undefined} */
-          let leave
-          import('../app/dev-showcase.js').then((module) => {
-            if (!cancelled) leave = module.showShowcase(root)
-          })
-          return () => {
-            cancelled = true
-            leave?.()
-          }
-        },
+        lazyScreen(() => import('../app/dev-showcase.js').then((module) => module.showShowcase)),
       ],
       [
         /^\/dev\/([a-z0-9-]+)\/([a-z0-9-]+)\/([a-z0-9-]+)\/(\d+)$/,
@@ -189,6 +223,11 @@ export function startApp(root) {
     )
   }
 
+  // Listening to the recordings is for the developer's machine only.
+  if (import.meta.env.DEV) {
+    routes.push([/^\/dev\/voice$/, lazyScreen(() => import('../app/dev-voice.js').then((module) => module.showVoiceBoard))])
+  }
+
   const router = createRouter({ routes, onError: showOops })
 
   if (isTest) {
@@ -196,6 +235,7 @@ export function startApp(root) {
       __chai: {
         lessons: [...lessons.values()].map((lesson) => ({ id: lesson.id, levels: lesson.levels.length })),
         problems,
+        played,
       },
     })
   }

@@ -13,7 +13,8 @@ for the lesson kit see [kit-reference.md](kit-reference.md) and
   npx playwright install chromium webkit
   ```
 
-There is nothing else to set up: no backend, no environment file, no account.
+There is nothing else to set up: no backend, no environment file, no account. Making new
+recordings needs two more things; see [Recorded voice](#recorded-voice).
 
 ## Quick start
 
@@ -38,6 +39,7 @@ browser switch on the device toolbar of the developer tools and pick a phone or 
 | `npm run icons` | Renders `public/icon.svg` into the PNG icons. Only after changing the icon; the PNGs are committed. |
 | `npm run new:lesson` | Creates a lesson file. Run without arguments for usage. |
 | `npm run new:theme` | Creates a theme folder. Run without arguments for usage. |
+| `npm run voice` | Makes the recordings of the spoken sentences. Run without arguments for usage; see [Recorded voice](#recorded-voice). |
 
 Before a push, run what the deployment runs:
 
@@ -61,16 +63,16 @@ src/
     define-lesson.js        defineLesson()
     types.js                the contracts, as JSDoc types
     run-lesson.js           the lesson screen from start to stars
-    flow/                   the session and the rules of one question
-    mechanics/              choose.js, sequence.js, count.js
+    flow/                   the session, the rules of one question and of a row with steps back
+    mechanics/              choose.js, sequence.js, count.js, shift.js
     themes/<id>/            theme.js, scene.js, theme.css
     content/                numbers.js
     ui/                     tiles, the two round buttons, the stars screen
   lessons/                  one config per lesson
   app/                      menu, parent corner, showcase, shared styles
-  assets/audio/             optional recordings of the phrases
+  assets/audio/             the recorded sentences, per language
 public/                     the app icons
-scripts/                    the generators and their templates
+scripts/                    the generators and their templates; voice.mjs and voice/ make the recordings
 tests/unit/                 Vitest
 tests/e2e/                  Playwright
 .github/workflows/          the deployment
@@ -88,8 +90,10 @@ The app has one page; the screen is chosen by the part of the address after `#`.
 | `#/lesson/<id>/<level>` | The same lesson at a given level, counted from 0. A level that does not exist is brought into range. |
 | `#/dev` | The showcase: every combination that can work together, with a link per level. |
 | `#/dev/<mechanic>/<theme>/<content>/<level>` | One combination from the showcase. |
+| `#/dev/voice` | Every spoken sentence and its recording. |
 
-The two `#/dev` routes exist on the dev server and in [test mode](#test-mode) only. Any other
+The two showcase routes exist on the dev server and in [test mode](#test-mode) only;
+`#/dev/voice`, the [listening page](#listening), exists on the dev server only. Any other
 address, or an unknown lesson id, leads to the menu.
 
 A showcase combination that is not published as a lesson borrows its levels from a lesson with the
@@ -108,9 +112,12 @@ http://localhost:5173/?test=1#/lesson/numbers-lock/0
   use for looking at an animation; any other number sets another factor.
 - The id of the right answer is published in `data-expected` on the lesson screen. A child never
   sees it.
-- `window.__chai` holds `{ lessons: [{ id, levels }], problems }`.
+- `window.__chai` holds `{ lessons: [{ id, levels }], problems, played }`.
 - The service worker is not registered, so a cached build never hides fresh code.
 - Confetti is not drawn.
+- The recordings are switched off, so that tests can read what the pretend synthesiser was asked to
+  say. `?test=1&clips=1` uses them with a silent stand-in player, which lists what was "played", as
+  `<lang>/<id>`, in `window.__chai.played`.
 - The showcase routes work, in a production build too.
 
 The lesson screen is the element `.stage`. Tests read its state from these attributes:
@@ -151,12 +158,17 @@ step: the browser runs what is written.
 |---|---|
 | `tests/unit/contract.test.js` | Every lesson, mechanic, theme and content set in the catalogue keeps its contract. A new part is covered the moment its file exists. |
 | `tests/unit/docs.test.js` | The documentation names only files, links and commands that exist, and describes every lesson, mechanic and theme. |
-| `tests/unit/i18n.test.js` | Every phrase exists in three languages with the same placeholders; phrases are cut into recordable pieces correctly. |
+| `tests/unit/i18n.test.js` | Every phrase exists in three languages with the same placeholders; phrases are cut into pieces correctly. |
 | `tests/unit/picker.test.js` | What is asked next, and which wrong answers are shown. |
 | `tests/unit/progress.test.js` | Stars, levels, statistics, surviving broken or unavailable storage, and reading what another tab saved. |
 | `tests/unit/define-lesson.test.js` | A lesson without a note for every level in three languages is refused; notes never reach a mechanic. |
 | `tests/unit/question.test.js` | The rules of one question and the hint ladder. |
+| `tests/unit/climb.test.js` | When a mistake costs a step, and when it brings help instead. |
 | `tests/unit/voice.test.js` | The voice never hangs, falls back between voices, and prefers recordings. |
+| `tests/unit/clip-player.test.js`, `tests/unit/sentences.test.js` | Loading and playing a recording; cutting a phrase into sentences and naming their files. |
+| `tests/unit/voice-lines.test.js` | The list of every sentence the game can say. |
+| `tests/unit/voice-clips.test.js` | Every sentence of every language has its recording, and no recording is left over. |
+| `tests/unit/voice-script.test.js`, `tests/unit/voice-run.test.js` | The decisions of `npm run voice`: what is left to record, and what a narrator run produced. |
 | `tests/unit/scope.test.js`, `tests/unit/rng.test.js` | Cancellation and the seeded random generator. |
 
 **Browser tests** live in `tests/e2e/` and play the production build.
@@ -164,10 +176,11 @@ step: the browser runs what is written.
 | File | Checks |
 |---|---|
 | `tests/e2e/lessons.spec.js` | Every level of every lesson file can be played to a three-star win with no error; every button is at least 56 px and none sits at the bottom edge. |
-| `tests/e2e/mechanics.spec.js` | What is particular to counting and to order: each tap counts one thing aloud, the countdown runs the right way, the missing number fills the gap. |
+| `tests/e2e/mechanics.spec.js` | What is particular to counting, gears and order: each tap counts one thing aloud, a wrong gear costs one gear and only once, ten gears stay big enough on small screens, the countdown runs the right way, the missing number fills the gap. |
 | `tests/e2e/feedback.spec.js` | What happens after a mistake: the hint, the pause, the glow, the statistics, and that many mistakes still end in a win. A press that never ended does not swallow the next tap, and the buttons of the win screen wait until they are on screen. |
 | `tests/e2e/menu.spec.js` | The menu, the languages, a device without a voice, the device's back button, a second tab, the parent corner. One test sends a real touch through the Chromium protocol and runs on `pixel7` only. |
-| `tests/e2e/offline.spec.js` | After one visit the app loads and plays with the network off. |
+| `tests/e2e/voice.spec.js` | Every level of every lesson, played with mistakes in each language, is spoken by recordings alone: the spare voice of the device is never needed (one browser plays these). A real recording is decoded and played to its end in every test browser. |
+| `tests/e2e/offline.spec.js` | After one visit the app loads and plays with the network off, and a recording comes out of the cache. |
 
 Every file except the last runs three times: as a Pixel 7 in Chromium, and as an iPhone 13 and an
 iPad in WebKit. The offline test runs once, in Chromium, and is the only one that lets the service
@@ -181,6 +194,53 @@ npx playwright test tests/e2e/menu.spec.js --project=pixel7
 
 A new lesson needs no new test: the contract tests and the play-through test find it by its file.
 Add a test only for behaviour that is new.
+
+## Recorded voice
+
+The game plays one MP3 per spoken sentence, `src/assets/audio/<lang>/<id>.mp3`; `lines.json` beside
+them records what each one is. What the folder holds is described in
+[its note](../src/assets/audio/README.md). `npm run test` fails while a sentence has no recording,
+and the deployment runs it, so a new lesson, phrase or content set needs its recordings before it
+can be published.
+
+The narrator is the ElevenLabs connector of Claude Code, reached through a headless `claude -p`
+run. The project holds no API key, and the game itself never talks to the service. Generating
+spends the paid credits of the account.
+
+What is needed: Claude Code with that connector, `ffmpeg` (with `ffprobe`) for `--ingest`, and a
+voice for each language in [`scripts/voice/config.json`](../scripts/voice/config.json). The same
+file holds the model, the tone tags, pronunciation replacements (`say`) and the hosts takes may be
+downloaded from.
+
+1. `npm run voice -- --todo` lists the sentences with no up-to-date recording.
+2. `npm run voice -- --batches` writes the tasks into `voice-work/runs/`, estimates the credits and
+   prints the `claude -p` command to run for each batch. A batch is run once: its command refuses to
+   start when the batch already has a transcript, and sentences of a run that is not fully collected
+   are left out of new batches, because a second generation is paid again.
+3. `npm run voice -- --collect <folder>` saves the takes the runs produced. Do it within a day: the
+   download links expire. It writes nothing off: what could not be saved is listed, and running it
+   again fetches only that.
+4. `npm run voice -- --ingest` turns the latest takes into the published clips (silence trimmed,
+   one loudness, mono MP3), moves the clips of sentences the game no longer says to
+   `voice-work/removed/`, and lists what is still missing or has a suspicious length. It never
+   writes over a clip somebody put there by hand.
+
+`--save` and `--save-list` keep a take from a file or an `https` address by hand. Raw takes stay in
+`voice-work/`, which is not in git.
+
+A sentence is due again when its text, its tone tag, its `say` replacement, the voice or the model
+changes.
+
+### Listening
+
+`#/dev/voice`, on the dev server only, lists every sentence per language with its tone, whether it
+has a recording and a play button, and can play them all in a row. Mark a line to be redone and
+write what is wrong; a button copies the marked lines.
+
+To record the marked sentences once more with the same words, save the copied lines to a file and
+run `npm run voice -- --batches --redo <file>`, then the batches, `--collect` and `--ingest` as
+above: the newest take replaces the clip. A word the narrator keeps getting wrong first gets a
+replacement under `say` in the settings file.
 
 ## Offline and updates
 

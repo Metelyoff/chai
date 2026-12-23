@@ -120,13 +120,27 @@ one for each level, when the lesson has more than one.
 
 ### The published lessons
 
-| Id | English title | Mechanic | Theme | Level 1 | Level 2 |
-|---|---|---|---|---|---|
-| `numbers-lock` | Treasure lock | `choose` | `pirate` | keypad 1–9 then 0, keys in place, 0 asked less often | the same keys, shuffled |
-| `numbers-rocket` | Rocket launch | `sequence` | `space` | order 1→5, 6→10, then 5→1 | order 1→10, 10→1, then the missing number three times |
-| `numbers-bananas` | Bananas for the monkey | `count` | `jungle` | quantities 1–5, any wrong answers | quantities 1–10, wrong answers are neighbours and look-alikes |
+| Id | English title | Mechanic | Theme |
+|---|---|---|---|
+| `numbers-lock` | Treasure lock | `choose` | `pirate` |
+| `numbers-rocket` | Rocket launch | `sequence` | `space` |
+| `numbers-bananas` | Bananas for the monkey | `count` | `jungle` |
+| `numbers-sled` | Elf sled race | `shift` | `winter` |
 
-All three teach the content set `numbers`.
+All four teach the content set `numbers`. Their levels:
+
+| Lesson | Level | What is asked |
+|---|---|---|
+| `numbers-lock` | 1 | keypad 1–9 then 0, keys in place, 0 asked less often |
+| | 2 | the same keys, shuffled |
+| `numbers-rocket` | 1 | order 1→5, 6→10, then 5→1 |
+| | 2 | order 1→10, 10→1, then the missing number three times |
+| `numbers-bananas` | 1 | quantities 1–5, any wrong answers |
+| | 2 | quantities 1–10, wrong answers are neighbours and look-alikes |
+| `numbers-sled` | 1 | gears 1→3, 1→4, 1→5 |
+| | 2 | gears 1→6, 1→10 |
+| | 3 | gears 3→7, 5→9, 6→10 |
+| | 4 | shifting down: 5→1, 8→4, 10→6 |
 
 ## Mechanics
 
@@ -216,6 +230,34 @@ tiles are in their natural order. After the first mistake the voice says `countA
 comes back; after every later one it says `countTogether` and the game counts the pile aloud
 itself, one thing at a time. The number tiles stay tappable during that count.
 
+### `shift`
+
+"Shift the gears": the items are the slots of a gear lever's gate, and the child puts the lever into
+them in their order, up or down. Every item keeps its place on the gate, so only the order is asked.
+Supports content sets with `ordered: true`.
+Source: [`src/kit/mechanics/shift.js`](../src/kit/mechanics/shift.js).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `rounds` | `[{ from: 1, to: 5 }]` | The stages of a session, one `{ from, to }` of item ids per stage: every gear from `from` to `to`. `to` before `from` shifts down. |
+| `slip` | `true` | A mistake drops the lever one gear back. `false`: a mistake never costs a gear. |
+
+The gate holds the items from the lower end of the round to the higher, in pairs on both sides of a
+rail. The task (`countUp` or `countDown`, naming the first item) is said once for the whole stage;
+after that the repeat, by the speaker button or after a silence, is `nextIs` with the item that is
+due. A right tap is named by its bare name, plays the item's own note of the scale (so shifting up
+climbs and shifting down descends) and the `shift` sound, and moves the lever into the slot. A done
+slot stays in its place but leaves the game (`data-done`). The asks are made with `ahead`, so a child
+who knows the row may tap faster than the lever moves: his taps wait their turn and none is lost.
+
+With `slip`, a mistake costs one step: the lever drops one gear back (to neutral from the first
+gear), that slot comes back into play, the hint is `stepBack` followed by `nextIs` for it, and the
+theme's `regress` timeline runs. It happens at most once for the same gear. The gear that was lost
+and the gear that was missed are then asked with help: the right slot glows at the first mistake, no
+further step is lost and the answer is not written into the statistics. The first gear of a stage
+has nothing to lose, so a mistake there gets the usual hint. The rules of the step back have no
+screen in them and are in [`src/kit/flow/climb.js`](../src/kit/flow/climb.js): `createClimb(length)`.
+
 ### Tile grids
 
 `createTiles` sets `data-count` on the grid and
@@ -246,13 +288,15 @@ statistics, move the scene. Source: [`src/kit/flow/round.js`](../src/kit/flow/ro
 |---|---|
 | `start({ groups })` | Call once: how many stages the session has. |
 | `beginGroup({ steps })` | A new stage begins. Plays the theme's `enter` timeline and resolves when it ends. |
-| `ask(ask)` | Asks one question; resolves with `{ mistakes }` once it was answered right. |
+| `ask(ask)` | Asks one question; resolves with `{ mistakes, solved }` once it was answered right, or with `oneTry` once it was answered at all. |
+| `stepBack()` | The stage loses the step made last: plays the theme's `regress` timeline and resolves when the scene is still again. |
 | `say(parts)` | Says something and waits for it, or for the screen to close. |
 | `busy()` | The child is doing something useful (counting): start the silence timer over. |
-| `itemPart(id)` | The name of an item as a piece of a spoken phrase, with the key of its recording. |
+| `itemPart(id)` | The name of an item as a piece of a spoken phrase. |
 | `mistakes` | Wrong answers in the whole session so far. |
 
-A mechanic calls `start`, then for every stage `beginGroup` and one `ask` per step.
+A mechanic calls `start`, then for every stage `beginGroup` and one `ask` per step. A mechanic where a
+mistake costs a step calls `stepBack` and asks for the lost step again.
 
 ### What `ask` takes
 
@@ -264,10 +308,14 @@ A mechanic calls `start`, then for every stage `beginGroup` and one `ask` per st
 | `reprompt` | parts, optional | What to say on a repeat. Default: the prompt. |
 | `visual` | string, optional | Shown next to the speaker when the device cannot speak. |
 | `silent` | boolean, optional | Do not say the prompt now; it was said for the whole stage. |
-| `announce` | boolean, optional | Name the answer when it is found. Default `true`. |
+| `announce` | boolean, `'found'` or `'name'`, optional | What to say when the answer is found. `'found'` (the default, same as `true`): the glad sentence of the phrase `found`. `'name'`: the bare name, as `sequence` does in an `order` round. `false`: nothing. |
 | `hint(got, mistakes)` | `=> parts`, optional | What to say after a mistake. Default: the phrase `wrongHint`. |
 | `onCorrect()` | optional | Replaces the usual "right" sound, and runs before the scene moves. |
 | `onMistake(mistakes)` | optional | Extra help from the mechanic; awaited before taps are accepted again. |
+| `oneTry` | boolean, optional | A wrong tap also ends the question, after the usual reaction. It resolves with `solved: false`, the step is not counted, and the mechanic decides what comes next. |
+| `glowAfter` | number, optional | Mistakes before the right answer glows. Default 2. |
+| `record` | boolean, optional | Default `true`. `false` keeps the answer out of the statistics: a repeat with help says nothing about what the child knows. |
+| `ahead` | boolean, optional | For a row whose next answer follows from the last. Taps that come while the scene is still answering are kept (`data-ahead` on the tile) and answer the next questions in turn. Only a tap that turns out right is taken; the first one that does not empties the queue without a word and without a record. |
 
 "Parts" is what `ctx.i18n.parts(key, vars)` returns.
 
@@ -278,13 +326,15 @@ A mechanic calls `start`, then for every stage `beginGroup` and one `ask` per st
    phrase, the task repeats itself; after 3 unanswered repeats it stays quiet.
 3. On a wrong tap: the `wrong` sound, the hint, the theme's `wrong` timeline, and taps are ignored
    for 0.8 seconds, so tapping everything does not solve the task. From the second mistake on
-   the right tile glows (`data-hint`); the child still taps it himself. Then `onMistake` runs.
-4. On the right tap: the `correct` sound or `onCorrect`, the name of the answer, the theme's
+   (`glowAfter`) the right tile glows (`data-hint`); the child still taps it himself. Then
+   `onMistake` runs, and with `oneTry` the question ends here.
+4. On the right tap: the `correct` sound or `onCorrect`, what `announce` asks for, the theme's
    `correct` timeline and then its `progress` timeline. When the answer finished a stage that is
    not the last one, the theme's `groupDone` phrase and a random praise follow.
-5. Only the first attempt at a question is written to the statistics.
+5. Only the first attempt at a question is written to the statistics, and nothing with `record: false`.
 
-There is no way to fail a question: `ask` resolves only on the right answer.
+There is no way to fail a lesson: without `oneTry`, `ask` resolves only on the right answer, and with
+it the mechanic goes on to ask again.
 
 ### After the last question
 
@@ -308,7 +358,7 @@ lesson has. It never learns which mechanic or content it is paired with.
 | `id` | string | Also the CSS class `theme-<id>` on the stage, which skins the tiles. |
 | `cover` | string | Markup of the picture on the menu card. |
 | `countable` | `{ icon, collector }` | SVG markup: the thing the `count` mechanic puts on the board, and where counted things go. |
-| `phrases` | `{ intro, groupDone, win }` | Each in `uk`, `en`, `cs`. Said at the start, after a finished stage and at the end. |
+| `phrases` | `{ intro, groupDone, win }` | Each in `uk`, `en`, `cs`. Said at the start, after a finished stage and at the end. Every sentence needs a [recording](#phrases). |
 | `build(scene, ctx)` | `=> refs` | Draws the scene once and returns whatever the timelines need. |
 | `timelines` | object | See below. |
 
@@ -320,6 +370,7 @@ Each timeline function returns a GSAP timeline; the kit plays it and waits for i
 | `correct` | `refs, tile, ctx` | The right tile was tapped. |
 | `wrong` | `refs, tile, ctx` | A wrong tile was tapped. |
 | `progress` | `refs, info, ctx` | After `correct`: the scene moves one step. |
+| `regress` (optional) | `refs, { group, groups, step, steps }, ctx` | A mistake cost a step (`session.stepBack()`): the scene undoes what `progress` showed last. `step` is how many are left. A theme without it simply does not show the step back. |
 | `win` | `refs, ctx` | The session is over. |
 
 `info` for `progress`:
@@ -345,6 +396,7 @@ corners free for the two round buttons.
 | `pirate` | An octopus in a pirate hat guards treasure chests under the sea. | A chest with a lock; the last answer opens the lid. | coin | money bag |
 | `space` | A launch site on a small moon, with a little alien as ground crew. | A rocket on the pad; each answer loads fuel, the last one launches it. | star | crate |
 | `jungle` | A clearing in the jungle and a hungry little monkey. | A meal; each answer adds a banana, a full meal gets eaten and a flower opens. | banana | basket |
+| `winter` | A snowy valley on New Year's night, where elves race motor-sleds. | A race against a rival elf; each answer is one gear up, fills the next stop on the road to the flag and gains on the rival, who is passed halfway; the last one crosses the finish and a present lands under the tree (the row at the top counts them). | wrapped present | sled |
 
 ### Tile skin
 
@@ -356,6 +408,13 @@ Set on `.theme-<id>` in the theme's `theme.css`:
 | `--tile-fg` | digit colour | `--ink` |
 | `--tile-lip` | the lower edge that makes the tile look pressable | translucent black |
 | `--board-bg` | background of the whole lesson screen | `--sea-700` |
+
+The gear lever of `shift` takes two more, both optional:
+
+| Variable | Styles | Fallback |
+|---|---|---|
+| `--knob-bg` | the knob of the lever | `--sun` |
+| `--gate-line` | the rail and the grooves of the gate | translucent white |
 
 The shape of a tile is styled on `.tile__face`, not on `.tile`: the button itself fills its grid
 cell so that the target stays big.
@@ -369,7 +428,7 @@ A content set is what is taught.
 | `id` | string | |
 | `items` | item[] | In their natural order. At least two. |
 | `confusables` | id[][] | Groups that look or sound alike; they become the hardest wrong answers. |
-| `ordered` | boolean | The items have an order worth learning. Needed by `sequence`. |
+| `ordered` | boolean | The items have an order worth learning. Needed by `sequence` and `shift`. |
 | `countable` | boolean | The items stand for quantities. Needed by `count`. |
 
 An item:
@@ -378,7 +437,7 @@ An item:
 |---|---|---|
 | `id` | string or number | Unique in the set. |
 | `glyph` | string | What a tile shows. |
-| `names` | `{ uk, en, cs }` | How it is said, in the dictionary form. |
+| `names` | `{ uk, en, cs }` | How it is said, in the dictionary form. Each name, and each sentence it is put into, needs a [recording](#phrases). |
 | `value` | number, optional | How many it stands for. Required for every item of a countable set. |
 
 The only set so far is `numbers` ([`src/kit/content/numbers.js`](../src/kit/content/numbers.js)):
@@ -407,8 +466,8 @@ part testable and swappable on its own.
 | `set(lang)` | Switch language and tell the listeners. |
 | `t(key, vars)` | A phrase of `STRINGS` as text; for a phrase with variants, the first one. |
 | `list(key)` | Every variant of a phrase. |
-| `parts(key, vars, variant)` | A phrase cut into pieces for `voice.say`. A variable may itself be a piece, such as `session.itemPart(id)`. |
-| `phraseParts(key, phrase)` | The same for a theme's or a lesson's own `{ uk, en, cs }` phrase. |
+| `parts(key, vars, variant)` | A phrase cut into pieces for `voice.say`. A piece (a `Part`) is `{ text }`; a variable may itself be a piece, such as `session.itemPart(id)`. |
+| `phraseParts(phrase)` | The same for a theme's or a lesson's own `{ uk, en, cs }` phrase. |
 | `pick(phrase, vars)` | A `{ uk, en, cs }` phrase as text in the current language. |
 | `onChange(listener)` | Returns the function that unsubscribes. |
 
@@ -418,25 +477,25 @@ part testable and swappable on its own.
 |---|---|
 | `say(lang, phrase)` | Says a phrase, cutting short whatever was being said. Resolves `true` when it was spoken to the end. Never rejects and never hangs. |
 | `stop()` | Stops speaking. |
-| `status(lang)` | `'ok'`, `'none'` (no voice for the language) or `'unknown'` (the device lists no voices at all, which some devices do and still speak; only a real attempt can tell). |
-| `canSpeak(lang)` | `false` when the child would hear nothing: no voice, or sound is off. |
-| `onChange(listener)` | Voices load late on some devices; called when what is known changes. |
+| `status(lang)` | `'ok'` (the language has recordings, or the device has a voice for it), `'none'` (nothing can speak it) or `'unknown'` (the device lists no voices at all, which some devices do and still speak; only a real attempt can tell). While recordings fail to play, the answer is about the device's own voice. |
+| `canSpeak(lang)` | `false` when the child would hear nothing: `status` is `'none'`, or sound is off. |
+| `onChange(listener)` | Called when what is known changes: voices load late on some devices, and recordings may stop or start playing. |
 | `unlock()`, `watch()` | Called by the app at start-up; a lesson does not need them. |
 
 A lesson never waits for speech without a timer: `say` has one inside. A phrase is played from
-recordings when every spoken piece of it has one, otherwise by the device's speech synthesiser at
-0.9 of the normal rate.
+recordings when every sentence of it has one and they can be played, otherwise the device's speech
+synthesiser says all of it, at 0.85 of the normal rate.
 
 ### `ctx.sfx`
 
 | Member | Meaning |
 |---|---|
-| `play(name)` | One of `tap`, `correct`, `wrong`, `pop`, `whoosh`, `click`, `creak`, `sparkle`, `thud`. An unknown name is ignored. |
+| `play(name)` | One of `tap`, `correct`, `wrong`, `pop`, `whoosh`, `click`, `creak`, `sparkle`, `thud`, `shift`, `skid`, `jingle`. An unknown name is ignored. |
 | `note(step)` | The n-th note of a C major scale, 1 to 11: counting aloud climbs a ladder of notes. |
 | `fanfare(big)` | A short rising tune for a finished stage; `big` adds the top notes for the final win. |
 | `names` | The list of names `play` knows. |
 
-All sounds are synthesised; there are no sound files. Everything is silent when the parent
+All sound effects are synthesised; there are no files for them. Everything is silent when the parent
 switched sound off.
 
 ### `ctx.progress`
@@ -484,6 +543,7 @@ never fire into a screen that is gone.
 | Helper | From | Meaning |
 |---|---|---|
 | `createTiles(items)` | [`src/kit/ui/tile.js`](../src/kit/ui/tile.js) | Returns `{ grid, tiles }`: the grid element and a `Map` from item id to its button. |
+| `createTile(item)` | the same file | One answer button, for a mechanic that lays them out itself. |
 | `h(tag, props, ...children)` | [`src/engine/dom.js`](../src/engine/dom.js) | Builds an element. `props`: `class`, `text`, `html`, `attrs`, `data`, `style`. |
 | `icon(svg, className)` | the same file | One of our SVG strings inside a box that CSS sizes. |
 | `onTap(element, handler)` | the same file | The tap handling every button uses; returns the function that stops listening. |
@@ -516,16 +576,29 @@ must not set the ones the kit owns. The attributes that only tests read are list
 | `.tile`, any `onTap` button | `data-pressed` | a finger is down on it |
 | `.tile` | `data-wrong` | during the reaction to a wrong tap |
 | `.tile` | `data-hint` | the right answer glows, from the second mistake on |
-| `.tile` | `data-done` | `sequence`: answered and out of play |
+| `.tile` | `data-ahead` | tapped ahead of the scene (an ask with `ahead`): pressed in until its turn comes |
+| `.tile` | `data-done` | `sequence`, `shift`: answered and out of play; `shift` takes it off again when a step back returns that gear |
+| `.gate__stem` | `data-side` | `shift`: 0 or 1, the side of the rail its slot is on |
+| `.gate__plate` | `data-wide` | `shift`: the number on the knob has more than one character |
+| `.gate__knob` | `data-neutral` | `shift`: the lever is in no gear; it is drawn small and without a number |
 | `.strip__cell` | `data-gap`, `data-found` | `sequence`: the hidden item, and the moment it was found |
 | `.countable` | `data-counted` | `count`: this thing was counted and moved aside |
 | `.pile` | `data-rows` | `count`: 1 or 2 rows |
 | `.hud` | `data-voice` | `on` or `off`: whether the task can be heard |
+| `.hud-target` | `data-long` | the task shown on screen is longer than two characters ("1 → 10"); it shrinks to fit a narrow scene |
 | `.win` | `data-level-up` | the session opened a new level |
 | `.win` | `data-ready` | its two buttons have arrived; until then they take no taps |
 | `.card` | `data-stars`, `data-level` | the best stars and the level, from 0, in the chosen language |
 | `.card__pip` | `data-on` | this level is reached |
 | `.win__star` | `data-lit` | this star was earned |
+
+`shift` builds its board from `.gate`: the rail `.gate__rail`, a groove `.gate__stem` to each slot, and
+the lever `.gate__knob`, in it `.gate__mover` (what GSAP carries along the gate), `.gate__ball` and the
+number plate `.gate__plate`. The rail runs down, or across on a wide board. `.stage.mech-shift` sets
+the split of the screen: upright, the board gets the room `count` gets; held sideways, the gate
+stands as a narrow column (the slots read 1 2, 3 4 from the top) and the scene takes about two
+thirds of the width. Only a screen too low for five rows of slots (under 346 px) lays the gate
+across, and one of 340 px or lower gives it most of the width.
 
 Shared custom properties from [`src/app/styles/base.css`](../src/app/styles/base.css): the colours
 `--sea-900`, `--sea-700`, `--sea-500`, `--sea-300`, `--foam`, `--ink`, `--sun`, `--sun-deep`,
@@ -536,26 +609,49 @@ insets `--safe-t`, `--safe-r`, `--safe-b`, `--safe-l`.
 
 Every phrase of the app lives in [`src/strings.js`](../src/strings.js) in `uk`, `en` and `cs`, with
 the same placeholders in each. A spoken phrase must work with any item name in its dictionary form,
-so no phrase may need a number to agree with a noun.
+so no phrase may need a number to agree with a noun. A spoken phrase is recorded sentence by
+sentence, so one sentence holds at most one changing word: "Це {got}. А шукаємо {want}." is fine,
+"Це {got}, а шукаємо {want}." is not.
+
+A phrase of `STRINGS` that is said aloud is also listed in `SPOKEN`, in the same file, with its tone,
+which tells the narrator how to read it:
+
+| Tone | For |
+|---|---|
+| `task` | a task |
+| `count` | the bare name of an item |
+| `found` | the "yes" after a right answer |
+| `hint` | after a mistake |
+| `cheer` | praise and wins |
+| `invite` | the opening line of a world or a topic |
+
+The names of content items get `count`; a theme's `intro` gets `invite`, its `groupDone` and `win`
+get `cheer`. The same sentence cannot have two tones.
 
 | Key | Placeholders | Said by |
 |---|---|---|
 | `find` | `{name}` | `choose`: the task |
+| `found` | `{name}` | after a right answer |
 | `wrongHint` | `{got}`, `{want}` | the default hint after a mistake |
-| `countUp`, `countDown` | `{name}` | `sequence`: the task of an `order` round |
-| `nextIs` | `{name}` | `sequence`: the nudge after a pause |
+| `countUp`, `countDown` | `{name}` | `sequence`: the task of an `order` round; `shift`: the task of a stage |
+| `nextIs` | `{name}` | `sequence` and `shift`: the nudge after a pause; `shift`: also after a lost step |
+| `stepBack` | `{got}` | `shift`: the hint when a mistake costs a step |
 | `missing` | | `sequence`: the task of a `missing` round |
 | `howMany` | | `count`: the task |
 | `countAgain` | `{got}` | `count`: the hint after the first mistake |
 | `countTogether` | | `count`: the hint after later mistakes |
-| `praise` | | after a finished stage that is not the last one; four variants, one picked at random |
+| `praise` | | after a finished stage that is not the last one; eight variants, one picked at random |
 | `win`, `levelUp` | | the end of a session |
+| `topicNumbers` | | the menu: the name of the section |
 
 A theme adds its own `intro`, `groupDone` and `win`. The remaining keys in the file name controls
 for screen readers and label the parent corner.
 
-A phrase can be replaced by recordings. Which file names the app looks for is described in
-[`src/assets/audio/README.md`](../src/assets/audio/README.md).
+[`src/kit/voice-lines.js`](../src/kit/voice-lines.js) builds the list of every sentence the game
+can say, in each language, from `STRINGS` and `SPOKEN`, the content sets and the themes' phrases.
+Each of them has a recording. Whoever adds or rewords a phrase, a theme or a content set makes the
+recordings before publishing: `tests/unit/voice-clips.test.js` fails while a sentence has none, or a
+recording has no sentence. How to make them is in [development.md](development.md#recorded-voice).
 
 ## Saved data
 

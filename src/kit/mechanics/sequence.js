@@ -55,6 +55,8 @@ export default {
             reprompt: index === 0 ? undefined : ctx.i18n.parts('nextIs', { name }),
             silent: index > 0,
             visual: `${items[0].glyph} → ${items[items.length - 1].glyph}`,
+            // "One, two, three" is a rhythm: a "yes" before every number would break it.
+            announce: 'name',
             onCorrect: () => ctx.sfx.note(down ? items.length - index : index + 1),
           })
           // Answered tiles stay in place, so nothing jumps, but leave the game.

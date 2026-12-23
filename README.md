@@ -6,27 +6,28 @@ first visit it works without the internet.
 
 **Play it:** <https://metelyoff.github.io/chai/>
 
-| Menu | Treasure lock | Rocket launch | Bananas for the monkey |
-|---|---|---|---|
-| ![The menu with three lessons](docs/images/menu.png) | ![A treasure chest with a digit lock](docs/images/treasure-lock.png) | ![A rocket and number tiles to tap in order](docs/images/rocket-launch.png) | ![Bananas to count and three number tiles](docs/images/bananas.png) |
+| Menu | Treasure lock | Rocket launch | Bananas for the monkey | Elf sled race |
+|---|---|---|---|---|
+| ![The menu with four lessons](docs/images/menu.png) | ![A treasure chest with a digit lock](docs/images/treasure-lock.png) | ![A rocket and number tiles to tap in order](docs/images/rocket-launch.png) | ![Bananas to count and three number tiles](docs/images/bananas.png) | ![Elves racing on sleds and a gear lever with numbers](docs/images/elf-race.png) |
 
 ## What is inside
 
-One section so far, Numbers, with three lessons of two levels each:
+One section so far, Numbers, with four lessons: three with two levels, one with four.
 
 | Lesson | What the child does | What it trains |
 |---|---|---|
 | Treasure lock | Hears a number and finds its digit on the lock of a pirate chest. | Recognising the digits 0–9 by name. |
 | Rocket launch | Taps the numbers in order to fuel a rocket, then counts down to launch it. | The order of the numbers 1–10, forwards and backwards. |
 | Bananas for the monkey | Counts bananas into a basket, one tap each, and taps how many there are. | The link between a quantity and its numeral. |
+| Elf sled race | Shifts the gears of a racing sled by tapping the numbers in order; a wrong gear costs one gear. | The order of the numbers 1–10: up from one, on from any number, and down. |
 
-- **No reading.** A voice says every task, repeats it after a pause, and helps after a mistake.
+- **No reading.** A recorded voice says every task, repeats it after a pause, and helps after a mistake.
 - **Three languages:** Ukrainian, English and Czech, for the voice and the screen. Progress is kept
   separately for each.
 - **No losing.** No timer and no lives. Every session ends with one to three stars; two three-star
   sessions open the next level.
 - **Made for small hands.** Big buttons, one finger, upright or sideways.
-- **Works offline.** Installable to the home screen as a PWA.
+- **Works offline,** voice included. Installable to the home screen as a PWA.
 - **Private.** No accounts, no analytics, no network requests while playing. Progress stays in the
   browser of the device.
 - **A corner for parents** behind a two-second hold: sound, the level of every lesson with a line on
@@ -120,6 +121,7 @@ What ships with the app:
 | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, flat set | pictures | MIT |
 | [circle-flags](https://github.com/HatScripts/circle-flags) by HatScripts | the three flags | MIT |
 | [Workbox](https://github.com/GoogleChrome/workbox) | offline cache | MIT |
+| Speech generated with [ElevenLabs](https://elevenlabs.io), voices Nila, Gigi and Kristýna | the recordings in `src/assets/audio/` | made on a paid plan, under the terms of that service |
 
 Built and tested with Vite, vite-plugin-pwa, unplugin-icons, TypeScript (as a type checker only),
 Vitest and Playwright. Exact versions are in `package.json`.
