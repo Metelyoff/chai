@@ -100,6 +100,11 @@ describe.each([...lessons.values()])('lesson $id', (lesson) => {
     expect(lesson.levels.length).toBeGreaterThan(0)
   })
 
+  it('tells a parent in three languages what each level is', () => {
+    expect(lesson.levelNotes.length).toBe(lesson.levels.length)
+    lesson.levelNotes.forEach((note, index) => expectPhrase(note, `${lesson.id}.levels[${index}].note`))
+  })
+
   it('asks only for items its content has', () => {
     const content = contents.get(lesson.content)
     const ids = content?.items.map((item) => String(item.id)) ?? []

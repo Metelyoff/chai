@@ -1,18 +1,14 @@
-import flagCz from '~icons/circle-flags/cz'
-import flagGb from '~icons/circle-flags/gb'
-import flagUa from '~icons/circle-flags/ua'
 import gearIcon from '~icons/fluent-emoji-flat/gear'
 import mutedIcon from '~icons/fluent-emoji-flat/muted-speaker'
 import starIcon from '~icons/fluent-emoji-flat/star'
 import { h, icon, onHold, onTap } from '../engine/dom.js'
-import { LANGS } from '../engine/i18n.js'
-import { lessonsOf, themes } from '../engine/registry.js'
+import { LANGS, isLang } from '../engine/i18n.js'
+import { clampLevel, lessonsOf, themes } from '../engine/registry.js'
 import { createScope } from '../engine/scope.js'
 import { TOPICS } from '../topics.js'
+import { FLAGS } from './flags.js'
 import { openParentCorner } from './parent-corner.js'
 
-/** @type {Record<string, string>} */
-const FLAGS = { ua: flagUa, gb: flagGb, cz: flagCz }
 const HOLD_MS = 2000
 
 /**
@@ -41,16 +37,14 @@ export function showMenu(root, { ctx, router }) {
 
     const langs = h('div', { class: 'langs', attrs: { role: 'group' } })
     for (const lang of LANGS) {
-      const noVoice = voice.status(lang.id) === 'none'
       const button = h(
         'button',
         {
           class: 'lang',
           attrs: { type: 'button', 'aria-label': lang.name, 'aria-pressed': String(i18n.lang === lang.id) },
-          data: { lang: lang.id, voice: voice.status(lang.id) },
+          data: { lang: lang.id },
         },
         icon(FLAGS[lang.flag], 'lang__flag'),
-        noVoice && icon(mutedIcon, 'lang__muted'),
       )
       offs.push(
         onTap(button, () => {
@@ -101,13 +95,18 @@ export function showMenu(root, { ctx, router }) {
 
       const grid = h('div', { class: 'topic__grid' })
       for (const lesson of lessons) {
-        const stars = progress.lesson(i18n.lang, lesson.id).stars
+        const saved = progress.lesson(i18n.lang, lesson.id)
+        const stars = saved.stars
+        const level = clampLevel(lesson.levels, saved.level)
+        const hasLevels = lesson.levels.length > 1
+        const name = [i18n.pick(lesson.title), i18n.t('stars', { n: stars })]
+        if (hasLevels) name.push(i18n.t('levelN', { n: level + 1 }))
         const card = h(
           'button',
           {
             class: 'card',
-            attrs: { type: 'button', 'aria-label': `${i18n.pick(lesson.title)}. ${i18n.t('stars', { n: stars })}` },
-            data: { lesson: lesson.id, stars },
+            attrs: { type: 'button', 'aria-label': name.join('. ') },
+            data: { lesson: lesson.id, stars, level },
           },
           h('span', { class: 'card__window', html: themes.get(lesson.theme)?.cover ?? '' }),
           h(
@@ -115,6 +114,15 @@ export function showMenu(root, { ctx, router }) {
             { class: 'card__stars' },
             ...[1, 2, 3].map((n) => icon(starIcon, n <= stars ? 'card__star card__star--lit' : 'card__star')),
           ),
+          // Which level the porthole opens: one dot per level, filled up to the current one.
+          hasLevels &&
+            h(
+              'span',
+              { class: 'card__level' },
+              ...lesson.levels.map((_, index) =>
+                h('span', { class: 'card__pip', data: { on: index <= level ? '' : undefined } }),
+              ),
+            ),
         )
         card.querySelectorAll('.card__star--lit').forEach((star) => star.setAttribute('data-lit', ''))
         offs.push(
@@ -130,11 +138,30 @@ export function showMenu(root, { ctx, router }) {
 
     menu.replaceChildren(h('header', { class: 'menu__bar' }, langs, gear), ...sections)
     document.documentElement.lang = i18n.lang
+    markVoices()
+  }
+
+  /**
+   * Mark the flags of the languages this device cannot speak.
+   * Done in place: a redraw would drop the buttons, and with them a press or the hold on the gear
+   * that is going on at this very moment.
+   */
+  function markVoices() {
+    for (const button of menu.querySelectorAll('.lang')) {
+      if (!(button instanceof HTMLElement) || !isLang(button.dataset.lang)) continue
+      const status = ctx.voice.status(button.dataset.lang)
+      button.dataset.voice = status
+      const mark = button.querySelector('.lang__muted')
+      if (status !== 'none') mark?.remove()
+      else if (!mark) button.append(icon(mutedIcon, 'lang__muted'))
+    }
   }
 
   scope.add(ctx.i18n.onChange(draw))
   // Voices load late on some devices; the flags learn it then.
-  scope.add(ctx.voice.onChange(draw))
+  scope.add(ctx.voice.onChange(markVoices))
+  // Another tab has saved stars or a level.
+  scope.add(ctx.progress.onChange(draw))
   scope.add(() => {
     offs.forEach((off) => off())
     closeParents?.()

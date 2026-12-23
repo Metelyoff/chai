@@ -14,8 +14,22 @@ export default defineLesson({
   content: 'numbers',
   levels: [
     // Up to five: a pile small enough to count without losing track.
-    { min: 1, max: 5, distractors: 'any' },
+    {
+      note: { uk: "До п'яти бананів", en: 'Up to five bananas', cs: 'Nejvýš pět banánů' },
+      min: 1,
+      max: 5,
+      distractors: 'any',
+    },
     // Up to ten, and the wrong answers are the neighbours and the look-alikes.
-    { min: 1, max: 10, distractors: 'near' },
+    {
+      note: {
+        uk: 'До десяти бананів; серед відповідей — сусідні й схожі числа',
+        en: 'Up to ten bananas; the wrong answers are neighbours and look-alikes',
+        cs: 'Nejvýš deset banánů; mezi odpověďmi jsou sousední a podobná čísla',
+      },
+      min: 1,
+      max: 10,
+      distractors: 'near',
+    },
   ],
 })

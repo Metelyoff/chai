@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { answerRight, spoken, stubSpeech, useLang } from './helpers.js'
+import { answerRight, playToWin, spoken, stubSpeech, useLang } from './helpers.js'
 
 /** A tile that is not the answer. @param {import('@playwright/test').Page} page @param {number} [nth] */
 async function wrongTile(page, nth = 0) {
@@ -58,6 +58,88 @@ test.describe('after a mistake', () => {
     // The glow is gone with the question.
     await expect(page.locator('.tile[data-hint]')).toHaveCount(0)
   })
+})
+
+/**
+ * A pointer event in the middle of an element, as a finger would send it.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} selector
+ * @param {'pointerdown' | 'pointerup'} type
+ * @param {number} pointerId
+ */
+async function finger(page, selector, type, pointerId) {
+  await page.locator(selector).evaluate(
+    (element, event) => {
+      const box = element.getBoundingClientRect()
+      element.dispatchEvent(
+        new PointerEvent(event.type, {
+          bubbles: true,
+          pointerId: event.pointerId,
+          pointerType: 'touch',
+          clientX: box.left + box.width / 2,
+          clientY: box.top + box.height / 2,
+        }),
+      )
+    },
+    { type, pointerId },
+  )
+}
+
+test.describe('a press that never ended', () => {
+  test.beforeEach(async ({ page }) => {
+    await stubSpeech(page)
+    await useLang(page, 'uk')
+    await page.goto('./?test=1#/lesson/numbers-lock/0')
+    await expect(page.locator('.stage')).toHaveAttribute('data-expected', /.+/)
+  })
+
+  test('a finger left lying on a button does not swallow the next tap', async ({ page }) => {
+    const stage = page.locator('.stage')
+    const answer = `.tile[data-value="${await stage.getAttribute('data-expected')}"]`
+    await finger(page, '.hud-btn--say', 'pointerdown', 1)
+    // Longer than a press is believed: the thumb is resting, not tapping.
+    await page.waitForTimeout(3100)
+
+    await finger(page, answer, 'pointerdown', 2)
+    await finger(page, answer, 'pointerup', 2)
+    await expect(stage).toHaveAttribute('data-q', '2')
+    await expect(page.locator('[data-pressed]')).toHaveCount(0)
+  })
+
+  test('a press cut short by leaving the app does not swallow the next tap', async ({ page }) => {
+    const stage = page.locator('.stage')
+    const answer = `.tile[data-value="${await stage.getAttribute('data-expected')}"]`
+    await finger(page, '.hud-btn--say', 'pointerdown', 1)
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.locator('[data-pressed]')).toHaveCount(0)
+
+    await finger(page, answer, 'pointerdown', 2)
+    await finger(page, answer, 'pointerup', 2)
+    await expect(stage).toHaveAttribute('data-q', '2')
+    await expect(page.locator('[data-pressed]')).toHaveCount(0)
+  })
+})
+
+test('the buttons of the win screen wait until they are on screen', async ({ page }) => {
+  await stubSpeech(page)
+  await useLang(page, 'uk')
+  // Real speed: the stars take over a second to arrive, and the buttons come after them.
+  await page.goto('./?test=1&speed=1#/lesson/numbers-bananas/0')
+  test.setTimeout(90_000)
+  await playToWin(page)
+
+  const home = page.locator('.big-btn--home')
+  await home.waitFor({ state: 'attached' })
+  const box = await home.boundingBox()
+  if (!box) throw new Error('no home button')
+  // A child who is still tapping where the tiles were must not close what he has not seen yet.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForTimeout(200)
+  await expect(page.locator('.win')).toBeVisible()
+
+  await expect(page.locator('.win')).toHaveAttribute('data-ready', '')
+  await home.click()
+  await expect(page.locator('.menu')).toBeVisible()
 })
 
 test('only first attempts are remembered, as "asked for X, tapped Y"', async ({ page }) => {

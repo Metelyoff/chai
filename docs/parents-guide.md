@@ -70,8 +70,9 @@ If you hear nothing at all, see [If something is wrong](#if-something-is-wrong).
 ![The menu: three flags, the gear, and the section Numbers with three lessons](images/menu.png)
 
 Each round window is a lesson. A tap starts it; there is nothing to read and nothing to confirm.
-The stars under a window show the best result so far in the chosen language. A tap on the name of
-the section says it aloud.
+The stars under a window show the best result so far in the chosen language. The dots under the
+stars show the level the window opens: one dot for each level, filled up to the current one. A tap
+on the name of the section says it aloud.
 
 The gear in the corner is for you: see [The parent corner](#the-parent-corner).
 
@@ -160,20 +161,24 @@ lesson and the level. A session left half-way gives no stars.
 
 The menu keeps the best result. The second level of a lesson opens by itself after two three-star
 sessions on the first, and the voice announces it. You can also choose the level by hand in the
-parent corner, in either direction.
+parent corner, in either direction. The dots under a lesson's stars on the menu show which level it
+is on.
 
 ## The parent corner
 
-Hold the gear at the top of the menu for two seconds. A short tap only shows a reminder; that keeps
-the child out. The corner is written in the language chosen with the flags.
+![The parent corner: the sound switch, three languages, the lessons with their levels, the mix-ups and the reset](images/parent-corner.png)
+
+Hold the gear at the top of the menu for two seconds, until the yellow fills it. A short tap only
+shows a reminder; that keeps the child out. Close the corner with the cross or with a tap beside
+the sheet. It is written in the language chosen with the flags.
 
 | Part | What it does |
 |---|---|
-| **Sound and voice** | Switches all sound and speech off or on. With sound off, a lesson shows the number to find on the screen, as it does when the device has no voice. |
-| **Voices on this device** | For each of the three languages: available, missing, or "checked while playing" when the device cannot tell in advance. |
-| **Lesson level** | The level of each lesson in the current language. Tap a number to change it. |
-| **Mix-ups** | What gets confused in the current language: which number was asked for, which one was tapped instead, and how many times, most frequent first. Only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
-| **Reset progress** | Erases stars, levels and the record of mistakes, in all three languages. It asks for a second tap first. The language and the sound setting stay. |
+| **Sound and voice** | A switch for all sound and speech. With sound off, a lesson shows the number to find on the screen, as it does when the device has no voice. |
+| **Progress in** | Three languages; tap one to see and to change its stars, levels and mix-ups. This does not change the language of the game: the flags of the menu do that. A crossed-out speaker marks a language the device cannot speak, and a line under the three buttons says so. |
+| **The lessons** | In the order of the menu. For each: the best stars, a button for every level, and a line that says what the chosen level is. A tap on a number sets the level, for the language chosen above. |
+| **Mix-ups** | What gets confused in the language chosen above. "6 → 9 ×3" means: 6 was asked for and 9 was tapped instead, three times. Most frequent first; only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
+| **Reset progress** | Erases stars, levels and the record of mistakes, in all three languages. It asks first, and "Cancel" leaves everything as it was. The language and the sound setting stay. |
 
 The date at the bottom is the date of the version on this device.
 
@@ -191,9 +196,11 @@ erases the progress.
 | What you see | What to check |
 |---|---|
 | No sound at all | The volume of the device, and on an iPhone the silent switch *(device)*. Then the parent corner: "Sound and voice" must be on. |
-| Sounds play but nobody speaks | The parent corner, "Voices on this device". A missing voice has to be installed in the settings of the device; see [Language and voice](#language-and-voice). |
+| Sounds play but nobody speaks | The parent corner, "Progress in": a language the device cannot speak carries a crossed-out speaker. A missing voice has to be installed in the settings of the device; see [Language and voice](#language-and-voice). |
 | A number is shown next to the speaker button | The device cannot speak the chosen language, or sound is switched off. |
 | A flag has a crossed-out speaker | The device has no voice for that language. |
+| The level was changed, but the lesson looks the same | Levels are kept per language: in the parent corner, the language chosen under "Progress in" must be the one the child plays in. The dots under the lesson on the menu show its level. In Treasure lock the second level has the same ten digits, only in a random order. |
+| The gear does not open | Hold it for two full seconds, until the yellow fills it; a short tap only shows a reminder. |
 | The stars are gone | Stars are kept per language: tap the flag you used before. Otherwise the app was opened in another browser, or from the home screen icon instead of the browser, or the browser's data was cleared. |
 | It does not open without the internet | It has to be opened once online first, until the menu appears. |
 | It looks like an old version | Open it online and go to the menu; the update is applied there. Compare the date in the parent corner. |

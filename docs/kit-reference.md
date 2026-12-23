@@ -61,8 +61,25 @@ export default defineLesson({
   theme: 'pirate',
   content: 'numbers',
   levels: [
-    { pool: KEYPAD, shuffle: false, weights: { 0: 0.35 } },
-    { pool: KEYPAD, shuffle: true },
+    {
+      note: {
+        uk: 'Клавіші на звичних місцях, як на телефоні',
+        en: 'Keys in their usual places, as on a phone',
+        cs: 'Klávesy na obvyklých místech, jako na telefonu',
+      },
+      pool: KEYPAD,
+      shuffle: false,
+      weights: { 0: 0.35 },
+    },
+    {
+      note: {
+        uk: 'Ті самі цифри, але перемішані',
+        en: 'The same digits, shuffled',
+        cs: 'Stejné číslice, ale zamíchané',
+      },
+      pool: KEYPAD,
+      shuffle: true,
+    },
   ],
 })
 ```
@@ -78,12 +95,14 @@ This is [`src/lessons/numbers-lock.js`](../src/lessons/numbers-lock.js) without 
 | `mechanic` | string | Id of a mechanic. |
 | `theme` | string | Id of a theme. |
 | `content` | string | Id of a content set. |
-| `levels` | object[] | From easiest to hardest, at least one. Each is laid over the mechanic's `defaults`. |
+| `levels` | object[] | From easiest to hardest, at least one. Each has a `note` for parents in `{ uk, en, cs }`; the rest is laid over the mechanic's `defaults`. |
 | `mount` | `(game) => Promise<void>`, optional | Replaces the mechanic for a one-off lesson. No lesson uses it yet. |
 
 `defineLesson` throws at start-up, naming the lesson, when `id`, `topic`, `mechanic`, `theme` or
 `content` is missing, when the id is not lowercase words joined by hyphens, when a title is missing
-in one of the three languages, or when `levels` is empty. It returns the config frozen.
+in one of the three languages, when `levels` is empty, or when a level has no `note` in one of the
+three languages. It returns the config frozen, with the notes moved out of the levels into
+`levelNotes`.
 
 ### Levels
 
@@ -91,6 +110,13 @@ The level that is played is `{ ...mechanic.defaults, ...lesson.levels[index] }`:
 a level lists only what it changes. The menu opens the level saved for the current language. The
 saved level goes up by one after two three-star sessions on it, and never past the last level; a
 parent can set it by hand in the parent corner.
+
+`note` is the one reserved key of a level: a short sentence that tells a parent what the level is,
+such as "The same digits, shuffled". The parent corner shows it under the level buttons, because a
+level that only shuffles the keys looks the same as the one before it. `defineLesson` moves the
+notes to `lesson.levelNotes`, in the order of the levels, so `lesson.levels[index]` holds settings
+only and a mechanic never sees a note. On the menu a card shows the level as dots under its stars,
+one for each level, when the lesson has more than one.
 
 ### The published lessons
 
@@ -425,6 +451,8 @@ switched sound off.
 | `confusions(lang, contentId)` | `[{ expected, chosen, count }]`, most frequent first. |
 | `settings()`, `setSetting(key, value)` | `sound` and `lang`. |
 | `reset()` | Forgets stars, levels and statistics in every language; settings stay. |
+| `reload()` | Reads the storage again and tells the listeners. The shell calls it when another tab of the app has saved. |
+| `onChange(listener)` | Called after a `reload()`; returns the function that stops listening. The menu and the parent corner redraw from it. |
 
 ### `ctx.rng`
 
@@ -467,7 +495,9 @@ never fire into a screen that is gone.
 `onTap` is made for small children: the press shows at once and the action runs on release; only
 one button can be pressed at a time, so mashing with both hands does one thing; a palm resting on
 the screen does not block the button under the other finger; lifting the finger up to 24 px outside
-the button still counts. Anything tappable uses it instead of a `click` listener.
+the button still counts. A press whose release never comes does not swallow the next tap: a thumb
+left lying on a button is given up after 3 seconds, and a press cut short by the app going to the
+background is given up at once. Anything tappable uses it instead of a `click` listener.
 
 Icons are imported as SVG strings: `import banana from '~icons/fluent-emoji-flat/banana'`.
 
@@ -492,6 +522,9 @@ must not set the ones the kit owns. The attributes that only tests read are list
 | `.pile` | `data-rows` | `count`: 1 or 2 rows |
 | `.hud` | `data-voice` | `on` or `off`: whether the task can be heard |
 | `.win` | `data-level-up` | the session opened a new level |
+| `.win` | `data-ready` | its two buttons have arrived; until then they take no taps |
+| `.card` | `data-stars`, `data-level` | the best stars and the level, from 0, in the chosen language |
+| `.card__pip` | `data-on` | this level is reached |
 | `.win__star` | `data-lit` | this star was earned |
 
 Shared custom properties from [`src/app/styles/base.css`](../src/app/styles/base.css): the colours

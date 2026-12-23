@@ -42,7 +42,9 @@ refuses an id that exists and names the mechanics, themes and content sets there
 misspelt.
 
 **3. Write the title and the levels.** The settings a level may change are listed at the top of
-the mechanic's file and in [kit-reference.md](kit-reference.md#count).
+the mechanic's file and in [kit-reference.md](kit-reference.md#count). Every level also has a
+`note`: one short sentence in three languages that tells a parent what the level is. It is shown
+in the parent corner under the level buttons, and `npm run test` fails without it.
 
 ```js
 import { defineLesson } from '../kit/define-lesson.js'
@@ -61,9 +63,22 @@ export default defineLesson({
   content: 'numbers',
   levels: [
     // Up to five: a pile small enough to count without losing track.
-    { min: 1, max: 5 },
+    {
+      note: { uk: "До п'яти зірок", en: 'Up to five stars', cs: 'Nejvýš pět hvězd' },
+      min: 1,
+      max: 5,
+    },
     // Up to ten, and the wrong answers are the neighbours and the look-alikes.
-    { min: 1, max: 10, distractors: 'near' },
+    {
+      note: {
+        uk: 'До десяти зірок; серед відповідей — сусідні й схожі числа',
+        en: 'Up to ten stars; the wrong answers are neighbours and look-alikes',
+        cs: 'Nejvýš deset hvězd; mezi odpověďmi jsou sousední a podobná čísla',
+      },
+      min: 1,
+      max: 10,
+      distractors: 'near',
+    },
   ],
 })
 ```

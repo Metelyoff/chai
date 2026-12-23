@@ -68,4 +68,7 @@ export async function showCelebration({ stage, stars, levelUp, ctx, scope, onAga
   scope.add(onTap(again, onAgain))
   scope.add(onTap(home, onHome))
   await play(scope, timeline)
+  // Until now the buttons were on their way in, and CSS kept them deaf: a child who is still
+  // tapping where the tiles were must not close a screen he has not seen yet.
+  overlay.dataset.ready = ''
 }

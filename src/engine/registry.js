@@ -70,6 +70,15 @@ export function lessonsOf(topicId) {
     .sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.id.localeCompare(b.id))
 }
 
+/**
+ * The level that is really played: a saved number may point past the levels a lesson has today.
+ * @param {readonly unknown[]} levels
+ * @param {number} saved
+ */
+export function clampLevel(levels, saved) {
+  return Math.min(levels.length - 1, Math.max(0, saved))
+}
+
 /** Every mechanic × theme × content that can work together, for the showcase. */
 export function combos() {
   const list = []

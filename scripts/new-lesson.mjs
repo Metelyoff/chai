@@ -53,7 +53,7 @@ console.log(`
   Created ${path}
 
   Next:
-    1. Write the title in uk, en and cs, and the levels.
+    1. Write the title in uk, en and cs, and the levels, each with its note for parents.
     2. npm run dev, open #/dev and play it on a phone-sized screen, both ways up.
     3. npm run typecheck && npm run test && npm run build && npm run e2e
 `)

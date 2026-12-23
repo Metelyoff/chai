@@ -35,7 +35,10 @@ so and go on with `kids-lesson-design` alone.
    from the content's id). The id starts with the topic: `numbers-rocket`, `letters-lock`.
 2. In the new file: the title in `uk`, `en`, `cs`, and the levels. The settings a level may
    change are documented at the top of the mechanic's file. Level 1 lets him succeed at once;
-   each next level adds exactly one new thing.
+   each next level adds exactly one new thing. Give every level a `note` in `uk`, `en`, `cs`:
+   one short sentence that tells a parent what the level is ("The same digits, shuffled"). The
+   parent corner shows it under the level buttons, because two levels can look alike on screen;
+   `defineLesson` refuses a level without it.
 3. `npm run dev`, open `#/dev`, play every level: phone-sized, portrait and landscape, then once
    with deliberate mistakes to hear the hints, then with sound switched off in the parent corner.
 4. `npm run typecheck && npm run test && npm run build && npm run e2e`. The contract tests and the

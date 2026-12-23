@@ -15,6 +15,9 @@ export default defineLesson({
   levels: [
     // Level 1 must let him succeed at once. Each next level adds exactly one new thing.
     // The settings a level may change are listed at the top of src/kit/mechanics/__MECHANIC__.js.
-    {},
+    {
+      // TODO: one short sentence for the parent corner - what this level is, in all three languages.
+      note: { uk: '__ID__', en: '__ID__', cs: '__ID__' },
+    },
   ],
 })

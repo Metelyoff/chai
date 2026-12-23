@@ -52,7 +52,7 @@ const SLOP = 24
 /** A press older than this is taken for a lost `pointerup` and no longer blocks new presses. */
 const STALE_MS = 3000
 
-/** The one press in progress, app-wide. @type {{ id: number, at: number } | null} */
+/** The one press in progress, app-wide, and how to let its button go. @type {{ at: number, release: () => void } | null} */
 let active = null
 
 /**
@@ -69,12 +69,21 @@ let active = null
  * @returns {() => void} stop listening
  */
 export function onTap(element, handler) {
+  /** The pointer that pressed this button. Another button's press is not ours to end. @type {number | undefined} */
+  let pressedBy
+
   /** @param {PointerEvent} event */
   function down(event) {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     const now = Date.now()
-    if (active && now - active.at < STALE_MS) return
-    active = { id: event.pointerId, at: now }
+    if (active) {
+      if (now - active.at < STALE_MS) return
+      // Its `pointerup` never came (a thumb left lying there): let that button go first,
+      // or its listener would take the release of this press for its own.
+      active.release()
+    }
+    pressedBy = event.pointerId
+    active = { at: now, release }
     element.dataset.pressed = ''
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
@@ -82,7 +91,7 @@ export function onTap(element, handler) {
 
   /** @param {PointerEvent} event */
   function up(event) {
-    if (!active || event.pointerId !== active.id) return
+    if (event.pointerId !== pressedBy) return
     release()
     if (event.type !== 'pointerup') return
     const box = element.getBoundingClientRect()
@@ -95,7 +104,8 @@ export function onTap(element, handler) {
   }
 
   function release() {
-    active = null
+    if (active?.release === release) active = null
+    pressedBy = undefined
     delete element.dataset.pressed
     window.removeEventListener('pointerup', up)
     window.removeEventListener('pointercancel', up)
@@ -109,7 +119,7 @@ export function onTap(element, handler) {
   element.addEventListener('pointerdown', down)
   element.addEventListener('click', click)
   return () => {
-    if (element.dataset.pressed !== undefined) release()
+    if (pressedBy !== undefined) release()
     element.removeEventListener('pointerdown', down)
     element.removeEventListener('click', click)
   }
@@ -178,8 +188,6 @@ export function installGuards() {
     },
     { passive: false },
   )
-  // A press must not survive the app going to the background.
-  document.addEventListener('visibilitychange', () => {
-    active = null
-  })
+  // A press must not survive the app going to the background: its `pointerup` may never arrive.
+  document.addEventListener('visibilitychange', () => active?.release())
 }

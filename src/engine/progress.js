@@ -1,4 +1,5 @@
-const KEY = 'chai:v1'
+/** Where everything is kept. Another tab of the app writes to the same place. */
+export const STORAGE_KEY = 'chai:v1'
 /** Three-star runs on a level before the next level opens. */
 const RUNS_TO_LEVEL_UP = 2
 
@@ -30,7 +31,7 @@ const isRecord = (value) => typeof value === 'object' && value !== null && !Arra
 /** @param {StorageLike} storage @returns {Data} */
 function load(storage) {
   try {
-    const raw = storage.getItem(KEY)
+    const raw = storage.getItem(STORAGE_KEY)
     if (!raw) return emptyData()
     const parsed = JSON.parse(raw)
     if (!isRecord(parsed) || parsed.v !== 1 || !isRecord(parsed.langs)) return emptyData()
@@ -58,10 +59,12 @@ function load(storage) {
  */
 export function createProgress(storage) {
   let data = load(storage)
+  /** @type {Set<() => void>} */
+  const listeners = new Set()
 
   function save() {
     try {
-      storage.setItem(KEY, JSON.stringify(data))
+      storage.setItem(STORAGE_KEY, JSON.stringify(data))
     } catch {
       // Private mode or a full disk: keep playing with what is in memory.
     }
@@ -169,6 +172,21 @@ export function createProgress(storage) {
     reset() {
       data = { ...emptyData(), settings: data.settings }
       save()
+    },
+
+    /**
+     * Read the storage again. Another tab (or the installed app next to a browser tab) may have
+     * saved since; without this, the next save here would write an old copy over it.
+     */
+    reload() {
+      data = load(storage)
+      for (const listener of listeners) listener()
+    },
+
+    /** Called after a reload: what is on screen may be out of date. @param {() => void} listener @returns {() => void} stop */
+    onChange(listener) {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
     },
   }
 }

@@ -107,11 +107,20 @@
  * @property {string} mechanic
  * @property {string} theme
  * @property {string} content
- * @property {Record<string, any>[]} levels from easiest to hardest, at least one
+ * @property {LevelConfig[]} levels from easiest to hardest, at least one
  * @property {(game: Game) => Promise<void>} [mount] replaces the mechanic for a one-off lesson
  */
 
-/** @typedef {Readonly<LessonConfig>} Lesson */
+/**
+ * One level as a lesson file writes it: what it changes in the mechanic, and a `note` that tells
+ * a parent what the level is. `note` is a reserved name; a mechanic never gets it.
+ * @typedef {{ note: Phrase } & Record<string, any>} LevelConfig
+ */
+
+/**
+ * A lesson as the app uses it: `levels` hold only the mechanic's settings, the notes stand beside them.
+ * @typedef {Readonly<Omit<LessonConfig, 'levels'> & { levels: readonly Readonly<Record<string, any>>[], levelNotes: readonly Phrase[] }>} Lesson
+ */
 
 /**
  * @typedef {object} Topic

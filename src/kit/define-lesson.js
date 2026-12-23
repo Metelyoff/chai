@@ -9,9 +9,16 @@ import { LANG_IDS } from '../engine/i18n.js'
  *   id: 'numbers-lock', topic: 'numbers',
  *   title: { uk: 'Замок від скарбу', en: 'Treasure lock', cs: 'Zámek od pokladu' },
  *   mechanic: 'choose', theme: 'pirate', content: 'numbers',
- *   levels: [{ shuffle: false }, { shuffle: true }],
+ *   levels: [
+ *     { note: { uk: 'Клавіші на місцях', en: 'Keys in place', cs: 'Klávesy na místě' }, shuffle: false },
+ *     { note: { uk: 'Перемішані', en: 'Shuffled', cs: 'Zamíchané' }, shuffle: true },
+ *   ],
  * })
  * ```
+ *
+ * Every level carries a `note`: one short sentence that tells a parent what the level is. It is
+ * taken out of the level here and returned as `levelNotes`, so `levels` holds only what the
+ * mechanic reads.
  *
  * Mistakes in the config fail here, at start-up, with a message that names the lesson.
  *
@@ -32,5 +39,14 @@ export function defineLesson(config) {
   if (!Array.isArray(config.levels) || config.levels.length === 0) {
     throw new Error(`${where}: needs at least one level`)
   }
-  return Object.freeze({ ...config, levels: config.levels.map((level) => Object.freeze({ ...level })) })
+  /** @type {import('./types.js').Phrase[]} */
+  const levelNotes = []
+  const levels = config.levels.map(({ note, ...settings }, index) => {
+    for (const lang of LANG_IDS) {
+      if (!note?.[lang]?.trim()) throw new Error(`${where}: levels[${index}].note.${lang} is missing`)
+    }
+    levelNotes.push(Object.freeze({ ...note }))
+    return Object.freeze(settings)
+  })
+  return Object.freeze({ ...config, levels, levelNotes: Object.freeze(levelNotes) })
 }

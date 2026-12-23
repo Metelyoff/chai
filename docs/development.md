@@ -126,15 +126,19 @@ The lesson screen is the element `.stage`. Tests read its state from these attri
 | `data-group`, `data-groups` | The stage in play, from 0, and how many stages the session has. |
 
 Other handles the tests use: an answer tile is `.tile[data-value="<id>"]`; a menu card is
-`.card[data-lesson="<id>"]` and carries `data-stars`; a flag is `.lang[data-lang="<lang>"]` and
-carries `data-voice`; the parents' button is `.gear`; the buttons of the parent corner carry
-`data-action` (`close`, `sound`, `reset`). The attributes that exist for styling are listed in
+`.card[data-lesson="<id>"]` and carries `data-stars` and `data-level`; a flag is
+`.lang[data-lang="<lang>"]` and carries `data-voice`; the parents' button is `.gear`. In the parent
+corner the buttons carry `data-action` (`close`, `sound`, `reset`, `reset-confirm`,
+`reset-cancel`), a language is `.ptab[data-view="<lang>"]`, a lesson is
+`.plesson[data-lesson="<id>"]` with `data-level`, and its level buttons are `.pseg`. The attributes
+that exist for styling are listed in
 [kit-reference.md](kit-reference.md#state-attributes-and-css-hooks).
 
 [`tests/e2e/helpers.js`](../tests/e2e/helpers.js) has what a browser test needs: `stubSpeech`
-replaces the speech engine with a silent one that writes down what it was asked to say, `useLang`
-starts from a clean device with a chosen language, `answerRight` taps the expected tile and waits
-for the lesson to move on, `playToWin` plays to the end.
+replaces the speech engine with a silent one that writes down what it was asked to say, `setVoices`
+lets that pretend device finish loading its voices, `useLang` starts from a clean device with a
+chosen language, `answerRight` taps the expected tile and waits for the lesson to move on,
+`playToWin` plays to the end.
 
 ## Tests
 
@@ -149,7 +153,8 @@ step: the browser runs what is written.
 | `tests/unit/docs.test.js` | The documentation names only files, links and commands that exist, and describes every lesson, mechanic and theme. |
 | `tests/unit/i18n.test.js` | Every phrase exists in three languages with the same placeholders; phrases are cut into recordable pieces correctly. |
 | `tests/unit/picker.test.js` | What is asked next, and which wrong answers are shown. |
-| `tests/unit/progress.test.js` | Stars, levels, statistics, and surviving broken or unavailable storage. |
+| `tests/unit/progress.test.js` | Stars, levels, statistics, surviving broken or unavailable storage, and reading what another tab saved. |
+| `tests/unit/define-lesson.test.js` | A lesson without a note for every level in three languages is refused; notes never reach a mechanic. |
 | `tests/unit/question.test.js` | The rules of one question and the hint ladder. |
 | `tests/unit/voice.test.js` | The voice never hangs, falls back between voices, and prefers recordings. |
 | `tests/unit/scope.test.js`, `tests/unit/rng.test.js` | Cancellation and the seeded random generator. |
@@ -160,8 +165,8 @@ step: the browser runs what is written.
 |---|---|
 | `tests/e2e/lessons.spec.js` | Every level of every lesson file can be played to a three-star win with no error; every button is at least 56 px and none sits at the bottom edge. |
 | `tests/e2e/mechanics.spec.js` | What is particular to counting and to order: each tap counts one thing aloud, the countdown runs the right way, the missing number fills the gap. |
-| `tests/e2e/feedback.spec.js` | What happens after a mistake: the hint, the pause, the glow, the statistics, and that many mistakes still end in a win. |
-| `tests/e2e/menu.spec.js` | The menu, the languages, a device without a voice, the parent corner. |
+| `tests/e2e/feedback.spec.js` | What happens after a mistake: the hint, the pause, the glow, the statistics, and that many mistakes still end in a win. A press that never ended does not swallow the next tap, and the buttons of the win screen wait until they are on screen. |
+| `tests/e2e/menu.spec.js` | The menu, the languages, a device without a voice, the device's back button, a second tab, the parent corner. One test sends a real touch through the Chromium protocol and runs on `pixel7` only. |
 | `tests/e2e/offline.spec.js` | After one visit the app loads and plays with the network off. |
 
 Every file except the last runs three times: as a Pixel 7 in Chromium, and as an iPhone 13 and an

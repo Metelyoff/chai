@@ -17,8 +17,25 @@ export default defineLesson({
   content: 'numbers',
   levels: [
     // Keys in their usual places; zero is new, so it is asked less often at first.
-    { pool: KEYPAD, shuffle: false, weights: { 0: 0.35 } },
+    {
+      note: {
+        uk: 'Клавіші на звичних місцях, як на телефоні',
+        en: 'Keys in their usual places, as on a phone',
+        cs: 'Klávesy na obvyklých místech, jako na telefonu',
+      },
+      pool: KEYPAD,
+      shuffle: false,
+      weights: { 0: 0.35 },
+    },
     // Same digits, shuffled: now only the shape of the digit helps, not its place.
-    { pool: KEYPAD, shuffle: true },
+    {
+      note: {
+        uk: 'Ті самі цифри, але перемішані',
+        en: 'The same digits, shuffled',
+        cs: 'Stejné číslice, ale zamíchané',
+      },
+      pool: KEYPAD,
+      shuffle: true,
+    },
   ],
 })

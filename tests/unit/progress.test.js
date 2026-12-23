@@ -98,6 +98,25 @@ describe('progress', () => {
     expect(progress.settings().lang).toBe('cs')
   })
 
+  it('sees what another tab saved after a reload, and no longer writes over it', () => {
+    const otherTab = createProgress(storage)
+    otherTab.setLevel('uk', 'numbers-lock', 1)
+    progress.reload()
+    expect(progress.lesson('uk', 'numbers-lock').level).toBe(1)
+    progress.recordAnswer('uk', 'numbers', 6, 6)
+    expect(createProgress(storage).lesson('uk', 'numbers-lock').level).toBe(1)
+  })
+
+  it('tells its listeners about a reload until they stop listening', () => {
+    let calls = 0
+    const stop = progress.onChange(() => calls++)
+    progress.reload()
+    expect(calls).toBe(1)
+    stop()
+    progress.reload()
+    expect(calls).toBe(1)
+  })
+
   it('starts fresh when the saved data is broken', () => {
     storage.setItem('chai:v1', '{not json')
     expect(createProgress(storage).lesson('uk', 'x').stars).toBe(0)

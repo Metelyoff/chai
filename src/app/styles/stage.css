@@ -424,6 +424,10 @@
   width: 58%;
   height: 58%;
 }
+/* Not tappable while they are still arriving (see celebration.js). */
+.win:not([data-ready]) .big-btn {
+  pointer-events: none;
+}
 .big-btn[data-pressed] {
   translate: 0 5px;
   box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);

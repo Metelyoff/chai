@@ -33,9 +33,13 @@
   background: var(--sea-900);
 }
 .lang {
+  /* On the narrowest phones three full-size flags would squeeze the gear: the padding of the menu,
+     the gear, the gaps and the pill's own padding take 140px of the width. Never under 56px. */
+  --flag: clamp(56px, calc((100vw - 140px) / 3), var(--tap));
   position: relative;
-  width: var(--tap);
-  height: var(--tap);
+  flex: none;
+  width: var(--flag);
+  height: var(--flag);
   padding: 7px;
   border-radius: 50%;
 }
@@ -70,6 +74,10 @@
 /* ── the parents' gear: a tap does nothing, a two-second hold opens it ─ */
 
 .gear {
+  flex: none;
+  /* The menu scrolls up and down, and a finger that drifts while holding would be taken for a
+     scroll: the browser would cancel the press and the corner would not open. */
+  touch-action: none;
   background: var(--sea-900);
   box-shadow: none;
 }
@@ -186,25 +194,68 @@
 .card__star[data-lit] {
   opacity: 1;
 }
+/* Which level the porthole opens: one dot per level, filled up to the current one.
+   A ring and a full dot differ in shape, not only in colour. */
+.card__level {
+  display: flex;
+  gap: 7px;
+  margin-top: -4px;
+}
+.card__pip {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--sun);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+.card__pip[data-on] {
+  background: var(--sun);
+  opacity: 1;
+}
+
+/* A phone narrower than 360px: still two portholes across, never one huge one. */
+@media (max-width: 359px) {
+  .topic__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 14px;
+  }
+}
 
 /* ── parent corner: plain, readable, for adults ────────────────────── */
 
 .parents {
+  --p-tint: #dbeef6;
+  --p-line: #cfe3ec;
+  --p-muted: #4d6a80;
+  --p-off: #6b8798;
+  --p-danger: #a3261b;
+  --p-danger-tint: #ffe1de;
+  --p-danger-solid: #c8372b;
+
   position: absolute;
   inset: 0;
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 12px);
+  padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 12px) calc(var(--safe-b) + 12px)
+    calc(var(--safe-l) + 12px);
+}
+/* Its own element under the sheet: a tap on it closes the corner. */
+.parents__backdrop {
+  position: absolute;
+  inset: 0;
   background: rgb(6 55 71 / 0.8);
 }
 .parents__sheet {
+  position: relative;
+  container-type: inline-size;
   width: min(100%, 560px);
   max-height: 100%;
   overflow: hidden auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 20px 20px 28px;
+  /* A focused button must not hide under the sticky head. */
+  scroll-padding-top: 80px;
   border-radius: 24px;
   background: var(--foam);
   color: var(--ink);
@@ -212,85 +263,348 @@
   -webkit-user-select: text;
   user-select: text;
 }
+/* Yellow on white is too pale for a focus ring, and the buttons here stand closer together. */
+.parents :focus-visible {
+  outline: 3px solid var(--sea-500);
+  outline-offset: 2px;
+}
+.parents__sheet:focus-visible {
+  outline: none;
+}
+
 .parents__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--p-line);
+  background: var(--foam);
 }
 .parents h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 900;
 }
+.parents__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--p-tint);
+}
+.parents__close .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.parents__body {
+  padding: 2px 20px 20px;
+}
+.parents__section {
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--p-line);
+}
+.parents__section:last-child {
+  padding-bottom: 0;
+}
 .parents h3 {
-  margin: 22px 0 8px;
-  font-size: 1.05rem;
+  margin: 0 0 10px;
+  font-size: 1rem;
   font-weight: 800;
 }
 .parents p {
-  margin: 6px 0;
+  margin: 0;
 }
-.parents__row {
+.parents__muted {
+  color: var(--p-muted);
+  font-size: 0.89rem;
+}
+.parents__voice {
+  margin-top: 10px;
+}
+.parents__status:empty {
+  display: none;
+}
+.parents__status,
+.parents__build {
+  margin-top: 12px;
+}
+
+/* Sound: the whole row is the switch. On and off differ by where the knob is, not only by colour. */
+.pswitch {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  font-weight: 800;
+  text-align: start;
 }
-.parents__muted {
-  color: #4d6a80;
-  font-size: 0.92rem;
+.pswitch__track {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--p-off);
+}
+.pswitch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.12s ease-out;
+}
+.pswitch[aria-checked='true'] .pswitch__track {
+  background: var(--sea-700);
+}
+.pswitch[aria-checked='true'] .pswitch__knob {
+  translate: 24px 0;
+}
+.pswitch[data-pressed] .pswitch__track {
+  scale: 0.94;
+}
+
+/* Whose progress: three languages, one chosen. */
+.ptabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ptab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: var(--p-tint);
+  font-size: 0.89rem;
+  font-weight: 800;
+}
+.ptab__flag {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.ptab__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptab[aria-pressed='true'] {
+  background: var(--sea-700);
+  color: #fff;
+}
+.ptab[aria-pressed='false'] .ptab__flag {
+  opacity: 0.75;
+  scale: 0.86;
+}
+/* The device has no voice for this language. */
+.ptab__muted {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--foam);
+}
+
+/* A lesson: its porthole, its name and stars, the level buttons and what the level is. */
+.plessons {
+  margin: 12px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.plesson {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb title title'
+    'thumb levels stars'
+    'thumb note note';
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--p-line);
+}
+/* A theme's cover fills its nearest positioned ancestor, as in a porthole of the menu. */
+.plesson__thumb {
+  position: relative;
+  grid-area: thumb;
+  align-self: start;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 3px solid var(--sun);
+  border-radius: 50%;
+}
+.plesson__title {
+  grid-area: title;
+  font-weight: 800;
+}
+.plesson__stars {
+  grid-area: stars;
+  display: flex;
+  gap: 2px;
+}
+.plesson__star {
+  width: 20px;
+  height: 20px;
+  opacity: 0.25;
+}
+.plesson__star[data-lit] {
+  opacity: 1;
+}
+.plesson__levels {
+  grid-area: levels;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pseg {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--p-tint);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pseg[aria-pressed='true'] {
+  background: var(--sea-700);
+  color: #fff;
+}
+.plesson__note {
+  grid-area: note;
+  color: var(--p-muted);
+  font-size: 0.89rem;
+}
+.plesson__note strong {
+  color: var(--ink);
+}
+
+/* With room to spare the level buttons move beside the name, and a lesson takes two lines. */
+@container (min-width: 440px) {
+  .ptab {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 52px;
+  }
+  .plesson {
+    grid-template-columns: 48px auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb title stars levels'
+      'thumb note note levels';
+  }
+  .plesson__thumb {
+    align-self: center;
+  }
+  .plesson__title,
+  .plesson__stars {
+    align-self: end;
+  }
+  .plesson__note {
+    align-self: start;
+  }
+}
+
+/* The narrowest phones: every pixel goes to the names of the languages, which must not be cut. */
+@container (max-width: 330px) {
+  .parents__body {
+    padding-inline: 14px;
+  }
+  .ptabs {
+    gap: 6px;
+  }
+  .ptab {
+    padding-inline: 3px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 359px) {
+  .parents {
+    padding-inline: calc(var(--safe-l) + 8px) calc(var(--safe-r) + 8px);
+  }
+}
+
+/* Mix-ups: "asked → tapped ×times". */
+.pmixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pmix {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--p-tint);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pmix__count {
+  color: var(--p-muted);
+  font-size: 0.89rem;
 }
 
 .pbtn {
   min-height: 48px;
   padding: 8px 18px;
   border-radius: 14px;
-  background: #dbeef6;
+  background: var(--p-tint);
   color: var(--ink);
   font-weight: 800;
 }
-.pbtn[aria-pressed='true'] {
-  background: var(--sea-700);
-  color: #fff;
-}
 .pbtn--danger {
-  background: #ffe1de;
-  color: #a3261b;
+  background: var(--p-danger-tint);
+  color: var(--p-danger);
 }
-.pbtn--danger[data-armed] {
-  background: #c8372b;
+.pbtn--erase {
+  background: var(--p-danger-solid);
   color: #fff;
 }
-.pbtn[data-pressed] {
-  scale: 0.96;
+.preset__ask {
+  font-weight: 800;
 }
-.pbtn-group {
+.preset__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 10px;
+}
+.pbtn[data-pressed],
+.pseg[data-pressed],
+.ptab[data-pressed],
+.parents__close[data-pressed] {
+  scale: 0.96;
 }
 
-.parents table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.parents th,
-.parents td {
-  padding: 6px 8px;
-  border-bottom: 1px solid #cfe3ec;
-  text-align: left;
-}
-.parents th {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #4d6a80;
-}
-.parents td:last-child,
-.parents th:last-child {
-  text-align: right;
+@media (prefers-reduced-motion: reduce) {
+  .pswitch__knob {
+    transition: none;
+  }
 }
 
 /* ── the showcase (development only) ───────────────────────────────── */

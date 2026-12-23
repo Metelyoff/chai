@@ -29,8 +29,8 @@ One section so far, Numbers, with three lessons of two levels each:
 - **Works offline.** Installable to the home screen as a PWA.
 - **Private.** No accounts, no analytics, no network requests while playing. Progress stays in the
   browser of the device.
-- **A corner for parents** behind a two-second hold: sound, levels, which numbers get mixed up, and
-  a reset.
+- **A corner for parents** behind a two-second hold: sound, the level of every lesson with a line on
+  what it changes, the progress in each language, which numbers get mixed up, and a reset.
 
 How to use it with a child is in the [guide for parents](docs/parents-guide.md).
 
@@ -71,8 +71,22 @@ export default defineLesson({
   theme: 'jungle',
   content: 'numbers',
   levels: [
-    { min: 1, max: 5, distractors: 'any' },
-    { min: 1, max: 10, distractors: 'near' },
+    {
+      note: { uk: "До п'яти бананів", en: 'Up to five bananas', cs: 'Nejvýš pět banánů' },
+      min: 1,
+      max: 5,
+      distractors: 'any',
+    },
+    {
+      note: {
+        uk: 'До десяти бананів; серед відповідей — сусідні й схожі числа',
+        en: 'Up to ten bananas; the wrong answers are neighbours and look-alikes',
+        cs: 'Nejvýš deset banánů; mezi odpověďmi jsou sousední a podobná čísla',
+      },
+      min: 1,
+      max: 10,
+      distractors: 'near',
+    },
   ],
 })
 ```

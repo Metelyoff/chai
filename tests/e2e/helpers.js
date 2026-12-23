@@ -8,9 +8,12 @@ import { expect } from '@playwright/test'
  * @param {string[]} [langs]
  */
 export async function stubSpeech(page, langs = ['uk-UA', 'en-GB', 'en-US', 'cs-CZ']) {
-  await page.addInitScript((voices) => {
+  await page.addInitScript((initial) => {
     /** @type {{ text: string, lang: string }[]} */
     const spoken = []
+    let voices = initial
+    /** @type {Set<() => void>} */
+    const listeners = new Set()
     class Utterance {
       /** @param {string} text */
       constructor(text) {
@@ -37,12 +40,35 @@ export async function stubSpeech(page, langs = ['uk-UA', 'en-GB', 'en-US', 'cs-C
       cancel() {},
       resume() {},
       pause() {},
-      addEventListener() {},
-      removeEventListener() {},
+      /** @param {string} type @param {() => void} listener */
+      addEventListener(type, listener) {
+        if (type === 'voiceschanged') listeners.add(listener)
+      },
+      /** @param {string} _type @param {() => void} listener */
+      removeEventListener(_type, listener) {
+        listeners.delete(listener)
+      },
     }
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true })
-    Object.assign(window, { SpeechSynthesisUtterance: Utterance, __spoken: spoken })
+    Object.assign(window, {
+      SpeechSynthesisUtterance: Utterance,
+      __spoken: spoken,
+      /** @param {string[]} next */
+      __setVoices(next) {
+        voices = next
+        listeners.forEach((listener) => listener())
+      },
+    })
   }, langs)
+}
+
+/**
+ * The pretend device finishes loading its voices, the way real ones do a moment after the page opens.
+ * @param {import('@playwright/test').Page} page
+ * @param {string[]} langs
+ */
+export function setVoices(page, langs) {
+  return page.evaluate((next) => /** @type {any} */ (window).__setVoices(next), langs)
 }
 
 /**

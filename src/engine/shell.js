@@ -6,9 +6,9 @@ import { STRINGS } from '../strings.js'
 import { installAudioUnlock } from './audio-unlock.js'
 import { h, icon, installGuards, onTap } from './dom.js'
 import { createI18n, detectLang, isLang } from './i18n.js'
-import { createProgress } from './progress.js'
+import { STORAGE_KEY, createProgress } from './progress.js'
 import { createUpdater } from './pwa.js'
-import { contents, lessons, mechanics, problems, themes } from './registry.js'
+import { clampLevel, contents, lessons, mechanics, problems, themes } from './registry.js'
 import { createRng } from './rng.js'
 import { createRouter } from './router.js'
 import { createSfx } from './sfx.js'
@@ -52,6 +52,11 @@ export function startApp(root) {
   if (problems.length > 0) console.error(`Catalogue problems:\n${problems.join('\n')}`)
 
   const progress = createProgress(safeStorage())
+  // Another tab of the app (or the installed app beside a browser tab) has saved something:
+  // read it, or the next save here would write an old copy over it.
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === STORAGE_KEY) progress.reload()
+  })
   const saved = progress.settings().lang
   const i18n = createI18n({
     strings: STRINGS,
@@ -105,7 +110,7 @@ export function startApp(root) {
       lesson?.levels ??
       [...lessons.values()].find((entry) => entry.mechanic === mechanicId && entry.content === contentId)?.levels ?? [{}]
     const savedLevel = lesson ? progress.lesson(i18n.lang, lesson.id).level : 0
-    const index = Math.min(levels.length - 1, Math.max(0, levelIndex ?? savedLevel))
+    const index = clampLevel(levels, levelIndex ?? savedLevel)
 
     return runLesson(root, {
       lesson,
@@ -115,7 +120,7 @@ export function startApp(root) {
       level: levels[index],
       levelIndex: index,
       ctx,
-      onHome: () => router.go(back),
+      onHome: () => router.back(back),
       onAgain: () => router.go(router.path()),
       onError: showOops,
     })

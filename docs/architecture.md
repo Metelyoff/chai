@@ -60,7 +60,10 @@ generator.
 
 1. The menu card calls `router.go('/lesson/<id>')`. The router is hash-based
    ([`src/engine/router.js`](../src/engine/router.js)): a hash survives the sub-path GitHub Pages
-   serves the site from, works offline, and lets the device's back button leave a lesson.
+   serves the site from, works offline, and lets the device's back button leave a lesson. The home
+   button of a lesson calls `router.back('/')`: a step back in history when the lesson was opened
+   from the menu, so that the device's back button on the menu never lands in the lesson again;
+   when the lesson was opened by its address, the menu takes its place in history instead.
 2. The shell looks the lesson up in the catalogue, takes the level saved for the current language
    and calls `runLesson`.
 3. [`src/kit/run-lesson.js`](../src/kit/run-lesson.js) builds the screen: a scene and a board. It
@@ -153,6 +156,11 @@ lists as look-alikes of the answer (6 and 9), then its neighbours, then the rest
 "šest". A session cannot be lost; one star is the floor. Two three-star sessions on a level open
 the next one. The format is in [kit-reference.md](kit-reference.md#saved-data).
 
+The storage is read once, at start-up. When another tab of the app saves, or the installed app
+next to a browser tab, the browser's `storage` event makes the shell call `progress.reload()`, and
+the menu and the parent corner redraw. Without it a tab would open a lesson at an old level and
+write its old copy over the newer one.
+
 ## Touch
 
 The app is made for small hands and has no hover, no drag and no gesture.
@@ -161,7 +169,12 @@ shows at once, the action runs on release, one button at a time, and a palm rest
 does not block the other hand. The same file switches off what a child triggers by accident: pinch
 and double-tap zoom, the long-press menu, text selection and image dragging.
 
-The parent corner is behind a two-second hold on the gear: a child taps, an adult holds.
+The parent corner is behind a two-second hold on the gear: a child taps, an adult holds. Two things
+keep that hold from being lost: the gear takes no part in scrolling (`touch-action: none`), so a
+finger that drifts is not taken for a scroll, and the menu marks the flags in place when the device
+finishes loading its voices instead of drawing itself again under the finger. The corner
+([`src/app/parent-corner.js`](../src/app/parent-corner.js)) is built once and updated in place for
+the same reason: a tap changes only what it is about, and the sheet does not jump to its top.
 
 ## Layout and motion
 
