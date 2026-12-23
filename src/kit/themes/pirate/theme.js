@@ -112,6 +112,8 @@ export default {
             rotation: 200,
             duration: 0.9,
             ease: 'power2.out',
+            // Otherwise the coins would show before the lid opens.
+            immediateRender: false,
           },
           0.75 + i * 0.03,
         )
@@ -138,7 +140,7 @@ export default {
             gsap.set(refs.flyingGem, { opacity: 0 })
             ctx.sfx.play('sparkle')
           })
-          .fromTo(lootSlot, { scale: 1.5 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' })
+          .fromTo(lootSlot, { scale: 1.5 }, { scale: 1, duration: 0.35, ease: 'back.out(3)', immediateRender: false })
       }
 
       return timeline

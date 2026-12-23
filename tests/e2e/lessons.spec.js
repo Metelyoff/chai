@@ -54,7 +54,7 @@ for (const id of lessonIds) {
     await page.goto(`./?test=1#/lesson/${id}/0`)
     await expect(page.locator('.stage')).toHaveAttribute('data-expected', /.+/)
     const viewport = page.viewportSize()
-    const boxes = await page.locator('.tile, .hud-btn').evaluateAll((nodes) =>
+    const boxes = await page.locator('.tile, .hud-btn, .countable').evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect()
         return { width: box.width, height: box.height, bottom: box.bottom, name: node.className }

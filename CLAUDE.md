@@ -30,6 +30,7 @@ Reply to the user in Ukrainian.
 | `npm run typecheck` | JSDoc types through `tsc --noEmit` |
 | `npm run test` | Vitest: engine logic and contract tests |
 | `npm run build && npm run e2e` | Playwright against the built app (Pixel 7, iPhone 13, iPad) |
+| `npm run new:lesson`, `npm run new:theme` | generators; run without arguments for usage |
 
 `?test=1` puts the expected answer in `data-expected` on the stage and speeds animations up.
 

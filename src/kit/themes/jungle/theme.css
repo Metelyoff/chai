@@ -1,0 +1,189 @@
+/* A clearing in the jungle. Tiles are big green leaves. */
+
+.theme-jungle {
+  --tile-bg: #a9e56e;
+  --tile-fg: #123f1f;
+  --tile-lip: #4f9a2c;
+  --board-bg: #134a2c;
+}
+
+/* A leaf: two opposite corners round, two pointed. */
+.theme-jungle .tile__face {
+  border-radius: 54% 14% 54% 14%;
+  box-shadow:
+    inset 0 0 0 0.05em #d9f8ab,
+    0 0.09em 0 var(--tile-lip);
+}
+
+/* ── the scene ─────────────────────────────────────────────────────── */
+
+.scene--jungle {
+  background: linear-gradient(#8fe3f0, #c9f5c1 70%);
+}
+
+.scene--jungle .sun {
+  position: absolute;
+  left: 16%;
+  top: 22%;
+  width: min(16cqw, 18cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe27a;
+  opacity: 0.9;
+}
+
+.scene--jungle .palm {
+  position: absolute;
+  bottom: 16%;
+  width: min(34cqw, 48cqh);
+  height: min(34cqw, 48cqh);
+}
+.scene--jungle .palm--left {
+  left: -5%;
+}
+.scene--jungle .palm--right {
+  right: -7%;
+  bottom: 20%;
+  width: min(26cqw, 38cqh);
+  height: min(26cqw, 38cqh);
+  scale: -1 1;
+}
+
+.scene--jungle .hills {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30%;
+}
+.scene--jungle .hills svg,
+.scene--jungle .leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Big leaves hang into the picture from the bottom corners and sway a little. */
+.scene--jungle .leaf {
+  position: absolute;
+  bottom: -3%;
+  width: min(30cqw, 34cqh);
+  aspect-ratio: 100 / 60;
+  transform-origin: 0 100%;
+  animation: leaf-sway 4.5s ease-in-out infinite alternate;
+}
+.scene--jungle .leaf--left {
+  left: -4%;
+}
+.scene--jungle .leaf--right {
+  right: -4%;
+  scale: -1 1;
+  transform-origin: 100% 100%;
+  animation-delay: -2s;
+}
+@keyframes leaf-sway {
+  to {
+    rotate: 5deg;
+  }
+}
+
+/* Meals eaten: one flower opens for each, between the two round buttons. */
+.scene--jungle .flowers {
+  position: absolute;
+  top: calc(var(--safe-t) + 14px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: min(2.5cqw, 12px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(19 74 44 / 0.4);
+}
+.scene--jungle .flowers .mark {
+  width: clamp(28px, 9cqmin, 52px);
+  aspect-ratio: 1;
+  opacity: 0.3;
+  scale: 0.7;
+}
+.scene--jungle .flowers .mark[data-lit] {
+  opacity: 1;
+  scale: 1;
+}
+
+.scene--jungle .monkey {
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  width: min(34cqw, 44cqh);
+  aspect-ratio: 1;
+}
+.scene--jungle .monkey__body {
+  width: 100%;
+  height: 100%;
+  animation: monkey-bob 2.2s ease-in-out infinite alternate;
+}
+@keyframes monkey-bob {
+  to {
+    translate: 0 -4%;
+  }
+}
+
+/* The meal: places for bananas in front of the monkey. More than five make two rows. */
+.scene--jungle .snacks {
+  --snack: clamp(20px, min(9cqw, 13cqh), 60px);
+  position: absolute;
+  left: 8%;
+  bottom: 8%;
+  display: grid;
+  grid-template-columns: repeat(5, var(--snack));
+  gap: clamp(2px, 1cqmin, 8px);
+}
+.scene--jungle .snacks[data-count='1'],
+.scene--jungle .snacks[data-count='2'],
+.scene--jungle .snacks[data-count='3'] {
+  --snack: clamp(28px, min(13cqw, 18cqh), 76px);
+  grid-template-columns: repeat(3, var(--snack));
+}
+.scene--jungle .snacks .mark {
+  width: var(--snack);
+  aspect-ratio: 1;
+  opacity: 0.25;
+  scale: 0.8;
+}
+.scene--jungle .snacks .mark[data-lit] {
+  opacity: 1;
+  scale: 1;
+}
+.scene--jungle .mark .icon,
+.scene--jungle .monkey .icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── the menu card ─────────────────────────────────────────────────── */
+
+.cover--jungle {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#8fe3f0, #c9f5c1 62%, #57c46a 62%);
+}
+.cover--jungle .cover__palm {
+  position: absolute;
+  left: -6%;
+  bottom: 22%;
+  width: 58%;
+  height: 58%;
+}
+.cover--jungle .cover__monkey {
+  position: absolute;
+  right: 8%;
+  bottom: 16%;
+  width: 52%;
+  height: 52%;
+}
+.cover--jungle .cover__banana {
+  position: absolute;
+  left: 22%;
+  bottom: 10%;
+  width: 26%;
+  height: 26%;
+  rotate: -20deg;
+}

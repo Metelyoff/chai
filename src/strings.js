@@ -28,6 +28,12 @@ export const STRINGS = {
   nextIs: { uk: 'Тепер {name}.', en: 'Now {name}.', cs: 'Teď {name}.' },
   missing: { uk: 'Яке число загубилось?', en: 'Which number is missing?', cs: 'Které číslo se ztratilo?' },
   howMany: { uk: 'Порахуй. Скільки тут?', en: 'Count them. How many are there?', cs: 'Spočítej. Kolik jich tu je?' },
+  countAgain: {
+    uk: 'Це {got}. Порахуй ще раз.',
+    en: 'This is {got}. Count again.',
+    cs: 'To je {got}. Spočítej to znovu.',
+  },
+  countTogether: { uk: 'Порахуймо разом.', en: "Let's count together.", cs: 'Spočítáme to spolu.' },
   praise: {
     uk: ['Чудово!', 'Молодець!', 'Супер!', 'Так тримати!'],
     en: ['Great!', 'Well done!', 'Super!', 'Keep it up!'],

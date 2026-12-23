@@ -22,6 +22,7 @@ const LOCK_MS = 800
  * @property {boolean} [silent] do not say the prompt now (it was said for the whole stage)
  * @property {boolean} [announce] name the answer when it is found (default true)
  * @property {(got: ItemId, mistakes: number) => Part[]} [hint] what to say after a mistake
+ * @property {() => void} [onCorrect] replaces the usual "right" sound, and runs before the scene moves
  * @property {(mistakes: number) => void | Promise<void>} [onMistake] extra help from the mechanic
  */
 
@@ -49,6 +50,8 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
   let questions = 0
   /** Said once, in front of the first task. @type {Part[]} */
   let intro = []
+  /** Starts the silence of the question in play over. */
+  let restartIdle = () => {}
 
   const lang = () => ctx.i18n.lang
 
@@ -74,6 +77,11 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
     /** Say something and wait for it (or for the screen to close). @param {Part[]} parts */
     say(parts) {
       return scope.wait(say(parts))
+    },
+
+    /** The child is doing something useful (counting): do not repeat the task over him. */
+    busy() {
+      restartIdle()
     },
 
     /** @param {{ groups: number }} plan how many stages the session has */
@@ -134,6 +142,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
 
           function cleanup() {
             cancelIdle()
+            restartIdle = () => {}
             offs.forEach((off) => off())
             for (const tile of ask.tiles.values()) delete tile.dataset.hint
             prompt.set({})
@@ -169,7 +178,8 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
 
             locked = true
             cleanup()
-            ctx.sfx.play('correct')
+            if (ask.onCorrect) ask.onCorrect()
+            else ctx.sfx.play('correct')
             const groupDone = step >= steps
             // Naming what was found ties the symbol to the word once more.
             let speech = ask.announce === false ? Promise.resolve(false) : say([itemPart(ask.expected)])
@@ -193,6 +203,9 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
             offs.push(onTap(tile, () => void onAnswer(id, tile).catch(reject)))
           }
           scope.add(cleanup)
+          restartIdle = () => {
+            if (!locked && !question.solved) armIdle()
+          }
           prompt.set({ visual: ask.visual, onRepeat: () => void speak(reprompt) })
 
           const opening = [...intro, ...(intro.length ? [{ text: ' ' }] : []), ...ask.prompt]

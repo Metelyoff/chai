@@ -1,0 +1,214 @@
+/* A launch site on a small moon. Tiles are the keys of the launch console. */
+
+.theme-space {
+  --tile-bg: #8ef0e0;
+  --tile-fg: #1b1464;
+  --tile-lip: #2fa99a;
+  --board-bg: #1b1464;
+}
+
+.theme-space .tile__face {
+  border-radius: 28%;
+  box-shadow:
+    inset 0 0 0 0.06em #d9fff8,
+    0 0.09em 0 var(--tile-lip);
+}
+
+/* ── the scene ─────────────────────────────────────────────────────── */
+
+.scene--space {
+  background: linear-gradient(#150f52, #2e2494 62%, #5a4fc7);
+}
+
+.scene--space .sky {
+  position: absolute;
+  inset: 0;
+}
+.scene--space .twinkle {
+  position: absolute;
+  width: clamp(3px, 1cqmin, 6px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.55;
+  animation: twinkle 2.6s ease-in-out infinite alternate;
+}
+.scene--space .twinkle--big {
+  width: clamp(5px, 1.7cqmin, 9px);
+  background: #ffe9a3;
+  animation-duration: 1.9s;
+}
+.scene--space .twinkle:nth-child(2n) {
+  animation-delay: -1.2s;
+}
+@keyframes twinkle {
+  to {
+    opacity: 1;
+  }
+}
+
+.scene--space .far-planet {
+  position: absolute;
+  right: 5%;
+  top: 26%;
+  width: min(20cqw, 22cqh);
+  height: min(20cqw, 22cqh);
+  opacity: 0.85;
+  rotate: -12deg;
+}
+
+.scene--space .ground {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 20%;
+}
+.scene--space .ground svg,
+.scene--space .pad svg,
+.ship__flame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The pad, the rocket and the fuel gauge share one measure, so they stay together at any size. */
+.scene--space {
+  --ship: min(36cqw, 44cqh);
+}
+.scene--space .pad {
+  position: absolute;
+  left: 46%;
+  bottom: 9%;
+  width: calc(var(--ship) * 0.95);
+  aspect-ratio: 120 / 26;
+  translate: -50% 0;
+}
+.scene--space .ship-box {
+  position: absolute;
+  left: 46%;
+  bottom: calc(9% + var(--ship) * 0.2);
+  width: var(--ship);
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.ship {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* The emoji rocket flies to the top right; ours stands upright. */
+.ship__body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -45deg;
+}
+.ship__flame {
+  position: absolute;
+  left: 50%;
+  top: 80%;
+  width: 26%;
+  aspect-ratio: 40 / 60;
+  margin-left: -13%;
+  opacity: 0;
+  transform-origin: 50% 0;
+}
+
+/* Fuel: fills from the bottom, one cell for each right answer, whatever their number. */
+.scene--space .gauge {
+  position: absolute;
+  left: calc(46% - var(--ship) * 0.5 - clamp(26px, 9cqmin, 46px));
+  bottom: 12%;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  width: clamp(18px, 6.5cqmin, 34px);
+  height: calc(var(--ship) * 1.05);
+  padding: 4px;
+  border-radius: 10px;
+  background: rgb(10 6 50 / 0.55);
+}
+.scene--space .gauge .mark {
+  flex: 1;
+  min-height: 0;
+  border-radius: 4px;
+  background: #fff;
+  opacity: 0.22;
+}
+.scene--space .gauge .mark[data-lit] {
+  background: var(--sun);
+  opacity: 1;
+}
+
+/* Planets reached, between the two round buttons. */
+.scene--space .planets {
+  position: absolute;
+  top: calc(var(--safe-t) + 14px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: min(2.5cqw, 12px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(10 6 50 / 0.5);
+}
+.scene--space .planets .mark {
+  width: clamp(28px, 9cqmin, 52px);
+  aspect-ratio: 1;
+  opacity: 0.3;
+  scale: 0.8;
+}
+.scene--space .planets .mark[data-lit] {
+  opacity: 1;
+  scale: 1;
+}
+.scene--space .planets .icon,
+.scene--space .buddy .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.scene--space .buddy {
+  position: absolute;
+  right: 7%;
+  bottom: 9%;
+  width: min(19cqw, 23cqh);
+  aspect-ratio: 1;
+}
+.scene--space .buddy__body {
+  width: 100%;
+  height: 100%;
+  animation: buddy-bob 2.4s ease-in-out infinite alternate;
+}
+@keyframes buddy-bob {
+  to {
+    translate: 0 -6%;
+  }
+}
+
+/* ── the menu card ─────────────────────────────────────────────────── */
+
+.cover--space {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#150f52, #2e2494 70%, #a9a3ea 70%);
+}
+.cover--space .cover__planet {
+  position: absolute;
+  right: 10%;
+  top: 14%;
+  width: 34%;
+  height: 34%;
+  rotate: -12deg;
+}
+.cover--space .ship--cover {
+  position: absolute;
+  left: 14%;
+  bottom: 22%;
+  width: 56%;
+  height: 56%;
+}
+.cover--space .ship__flame {
+  opacity: 1;
+}

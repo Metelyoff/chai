@@ -10,7 +10,9 @@
     "typecheck": "tsc -p jsconfig.json --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "new:lesson": "node scripts/new-lesson.mjs",
+    "new:theme": "node scripts/new-theme.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

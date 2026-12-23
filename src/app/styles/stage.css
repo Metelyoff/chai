@@ -40,6 +40,13 @@
   }
 }
 
+/* Counting needs room for the pile, the basket and the numbers: the story gets a narrower strip. */
+@media (orientation: portrait) {
+  .stage.mech-count {
+    grid-template-rows: minmax(0, 34fr) minmax(0, 66fr);
+  }
+}
+
 /* ── the two round buttons over the scene ──────────────────────────── */
 
 .hud {
@@ -110,7 +117,15 @@
   --cols: 3;
   --rows: 2;
 }
-.tiles[data-count='10'] {
+.tiles[data-count='7'],
+.tiles[data-count='8'],
+.tiles[data-count='9'] {
+  --cols: 3;
+  --rows: 3;
+}
+.tiles[data-count='10'],
+.tiles[data-count='11'],
+.tiles[data-count='12'] {
   --cols: 3;
   --rows: 4;
 }
@@ -128,8 +143,19 @@
     --cols: 5;
     --rows: 1;
   }
+  .tiles[data-count='7'],
+  .tiles[data-count='8'] {
+    --cols: 4;
+    --rows: 2;
+  }
+  .tiles[data-count='9'],
   .tiles[data-count='10'] {
     --cols: 5;
+    --rows: 2;
+  }
+  .tiles[data-count='11'],
+  .tiles[data-count='12'] {
+    --cols: 6;
     --rows: 2;
   }
   .tiles[data-count='10'] > :last-child {
@@ -171,10 +197,17 @@
   box-shadow: 0 0.03em 0 var(--tile-lip, rgb(0 0 0 / 0.25));
 }
 
-/* Answered and out of play (the sequence mechanic). Smaller as well as paler: not colour alone. */
+/*
+ * Answered and out of play (the sequence mechanic). Smaller as well as paler: not colour alone.
+ * The size goes on the face: GSAP has animated the tile itself, and whatever it animates gets
+ * `scale: none` written inline, which switches the CSS `scale` property off on that element.
+ */
 .tile[data-done] {
   opacity: 0.35;
-  scale: 0.86;
+  pointer-events: none;
+}
+.tile[data-done] .tile__face {
+  scale: 0.8;
 }
 
 /* Last step of the hint ladder: the right answer glows and grows. He still taps it himself. */
@@ -204,6 +237,124 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* ── a board in two parts: something to look at, and the answers ───── */
+
+.split {
+  display: grid;
+  grid-template-rows: minmax(0, 58fr) minmax(0, 42fr);
+  gap: clamp(8px, 2.5cqh, 20px);
+  width: 100cqw;
+  height: 100cqh;
+}
+.split__top {
+  display: grid;
+  place-items: center;
+  container: split-top / size;
+}
+/* The tiles size themselves from this box exactly as they do from the whole board. */
+.split__bottom {
+  display: grid;
+  place-items: center;
+  container: board / size;
+}
+
+/* A row of items with one missing (the sequence mechanic). Ten become two rows of five. */
+.strip {
+  --cols: 5;
+  --gap: clamp(4px, 1.6cqw, 12px);
+  --cell: min((100cqw - 4 * var(--gap)) / 5, (100cqh - var(--gap)) / 2, 120px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  gap: var(--gap);
+}
+.strip__cell {
+  display: grid;
+  place-items: center;
+  height: var(--cell);
+  border-radius: 22%;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: calc(var(--cell) * 0.62);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.strip__cell[data-wide] {
+  font-size: calc(var(--cell) * 0.46);
+  letter-spacing: -0.04em;
+}
+.strip__cell[data-gap] {
+  background: none;
+  box-shadow: inset 0 0 0 4px var(--sun);
+  color: var(--sun);
+  animation: gap-pulse 0.9s ease-in-out infinite alternate;
+}
+.strip__cell[data-found] {
+  background: var(--sun);
+  box-shadow: none;
+  color: var(--ink);
+  animation: none;
+}
+@keyframes gap-pulse {
+  to {
+    scale: 1.08;
+  }
+}
+
+/* Things to count and the basket they go into (the count mechanic). */
+.counting {
+  --gap: clamp(6px, 1.6cqw, 12px);
+  --basket: clamp(64px, 20cqh, 120px);
+  --thing: clamp(56px, min((100cqw - 4 * var(--gap)) / 5, (100cqh - var(--basket) - 3 * var(--gap)) / 2), 116px);
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: var(--gap);
+}
+.pile {
+  display: grid;
+  grid-template-columns: repeat(5, var(--thing));
+  justify-content: center;
+  gap: var(--gap);
+  min-height: var(--thing);
+}
+/* Up to five things: one row, so they can be bigger. */
+.pile[data-rows='1'] {
+  --thing: clamp(56px, min((100cqw - 4 * var(--gap)) / 5, 100cqh - var(--basket) - 2 * var(--gap)), 116px);
+}
+.countable {
+  width: var(--thing);
+  height: var(--thing);
+  padding: 6%;
+}
+.countable .icon,
+.basket .icon {
+  width: 100%;
+  height: 100%;
+}
+/* On the picture, not on the button: the button is moved by GSAP (see the note at `data-done`). */
+.countable[data-pressed] .icon {
+  scale: 0.88;
+}
+.countable[data-counted] {
+  pointer-events: none;
+}
+.basket {
+  width: var(--basket);
+  height: var(--basket);
+}
+/* A wide box: the basket stands beside the pile instead of under it. */
+@container split-top (aspect-ratio > 2.1) {
+  .counting {
+    --basket: clamp(64px, 46cqh, 120px);
+    --thing: clamp(56px, min((100cqw - var(--basket) - 5 * var(--gap)) / 5, (100cqh - var(--gap)) / 2), 116px);
+    grid-template-columns: auto auto;
+  }
+  .pile[data-rows='1'] {
+    --thing: clamp(56px, min((100cqw - var(--basket) - 5 * var(--gap)) / 5, 100cqh), 116px);
   }
 }
 
