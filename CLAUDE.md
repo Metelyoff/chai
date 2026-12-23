@@ -52,9 +52,16 @@ follow `kids-lesson-design` instead.
 | Layout, CSS, motion, performance | `frontend-ui-engineering` |
 | Sounds and melodies | `audiorective` |
 | Engine logic | `superpowers:test-driven-development`; on failures `superpowers:systematic-debugging` |
-| Reviewing a finished screen | `ui-design-review` |
+| Reviewing a finished screen | `impeccable` on the running app: `critique`, then `audit`; `polish` for the fixes the user picked. `visual-critique` (`critique-screen`) when there are only screenshots |
 | Before every push | `superpowers:verification-before-completion` |
-| The child's drawings → game art | SVG.new, only when the user provides drawings (they go to an external service) |
+| The child's drawings → game art | `drawing-to-svg` (local; the photo never leaves this machine or enters the repo) |
 | Writing or changing a project skill | `skill-creator` |
 
 Do not run `superpowers:writing-plans` or `superpowers:executing-plans` for small changes.
+
+`impeccable` is here to review, not to design: scenes and the menu are still designed with
+`frontend-design` and `kids-lesson-design`, and it does not get a `PRODUCT.md` or `DESIGN.md` unless
+the user asks. Its taste findings are written for adult products (on the menu it flags the sea
+background's circles as a "cyan gradient" and the chunky card shadows, both deliberate): where one
+disagrees with the kid rules, the kid rules win, and a detector rule is silenced only when the user
+says so.

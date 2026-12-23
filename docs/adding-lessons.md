@@ -125,7 +125,10 @@ phrases: {
 
 **4. Draw the scene** in `scene.js` and `theme.css`. Pictures come from Fluent Emoji, imported as
 SVG strings, and from your own flat SVG in the same style; characters are original, never copied
-from a cartoon or a game.
+from a cartoon or a game. A drawing on paper becomes such an SVG with the
+[`drawing-to-svg` skill](../.claude/skills/drawing-to-svg/SKILL.md): its script traces a photo on
+your own machine (it needs [`uv`](https://docs.astral.sh/uv/)), and the photo stays in the ignored
+`.drawings/` folder.
 
 ```js
 import chickIcon from '~icons/fluent-emoji-flat/hatching-chick'

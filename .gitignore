@@ -6,4 +6,5 @@ playwright-report/
 blob-report/
 .claude/settings.local.json
 .DS_Store
+.drawings/
 *.log

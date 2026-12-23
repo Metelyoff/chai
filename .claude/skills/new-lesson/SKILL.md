@@ -40,7 +40,10 @@ so and go on with `kids-lesson-design` alone.
    with deliberate mistakes to hear the hints, then with sound switched off in the parent corner.
 4. `npm run typecheck && npm run test && npm run build && npm run e2e`. The contract tests and the
    play-through test pick the lesson up by themselves; add a test only for behaviour that is new.
-5. Look at the finished screens with `ui-design-review` (phone and tablet).
+5. Review the finished screens, phone and tablet, with `impeccable` (`critique`, then `audit`) on
+   the running app, or with `visual-critique` (`critique-screen`) from screenshots. Both are
+   written for adult products: where a finding disagrees with `kids-lesson-design`, the kid rules
+   win.
 
 ## A new theme
 
@@ -49,8 +52,9 @@ so and go on with `kids-lesson-design` alone.
    what "one step closer" looks like. Use `frontend-design` for the look.
 3. `scene.js` and `theme.css`: draw it. Icons come from `~icons/fluent-emoji-flat/<name>`
    (check the name exists in `node_modules/@iconify-json/fluent-emoji-flat/icons.json`); anything
-   missing is your own flat SVG. Original characters only. Size with container units and keep the
-   top corners free for the two round buttons. `frontend-ui-engineering` for layout and motion.
+   missing is your own flat SVG, or the child's drawing traced with the `drawing-to-svg` skill.
+   Original characters only. Size with container units and keep the top corners free for the two
+   round buttons. `frontend-ui-engineering` for layout and motion.
 4. `theme.js`: the three phrases in three languages; the timelines `correct`, `wrong`, `progress`,
    `win` and usually `enter`. `progress` gets `{ group, groups, step, steps, glyph, groupDone }`:
    a step moves the scene a little, `groupDone` is the big moment. A stage may have 2 steps or 10,

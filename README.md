@@ -90,7 +90,8 @@ Plain JavaScript with JSDoc types, built by Vite. No framework and no backend.
 | [docs/adding-lessons.md](docs/adding-lessons.md) | developers | A worked example of a new lesson and of a new theme. |
 
 The project is developed with Claude Code. Its rules are in [CLAUDE.md](CLAUDE.md), and the design
-rules for a five-year-old and the how-to for new lessons are the two skills in `.claude/skills/`.
+rules for a five-year-old, the how-to for new lessons and the way to turn a drawing on paper into
+game art are the skills in `.claude/skills/`.
 
 ## Third-party materials
 
