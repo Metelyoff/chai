@@ -35,8 +35,15 @@ A file placed in one of four folders registers itself; there is no list to edit.
 Each file has a default export with an `id` that equals the name above. Whatever is wrong with the
 catalogue is collected in `problems` (exported by the registry): a missing default export, an id
 that differs from the file name, a lesson that names an unknown topic, theme, content or mechanic,
-and a mechanic that does not support the lesson's content. The app logs the list to the console,
-the showcase prints it, and the contract tests fail on it.
+a mechanic that cannot teach the lesson's content (`canTeach`, see [Content](#content)), a level
+that the mechanic's `check` finds wrong, and a figure that breaks a rule. The app logs the list to
+the console, the showcase prints it, and the contract tests fail on it.
+
+Figures, the pictures of points that `connect` joins, register themselves the same way from
+`src/kit/figures/<id>.js`; [`src/kit/figures.js`](../src/kit/figures.js) collects them. Their fields
+and rules are in [development.md](development.md#figures). `figures` is the map of all of them by id,
+`figuresOf({ group, min, max })` lists those that fit, smallest first (`min` and `max` count points),
+and `checkFigure(figure)` says what is wrong with one.
 
 Menu sections are listed by hand in [`src/topics.js`](../src/topics.js): `{ id, title, icon }`,
 where `title` is a key of `STRINGS` and `icon` is SVG markup. A section with no lessons is not shown.
@@ -126,8 +133,9 @@ one for each level, when the lesson has more than one.
 | `numbers-rocket` | Rocket launch | `sequence` | `space` |
 | `numbers-bananas` | Bananas for the monkey | `count` | `jungle` |
 | `numbers-sled` | Elf sled race | `shift` | `winter` |
+| `numbers-sky` | Constellations | `connect` | `night` |
 
-All four teach the content set `numbers`. Their levels:
+The first four teach the content set `numbers`, `numbers-sky` teaches `numbers-big`. Their levels:
 
 | Lesson | Level | What is asked |
 |---|---|---|
@@ -141,6 +149,9 @@ All four teach the content set `numbers`. Their levels:
 | | 2 | gears 1→6, 1→10 |
 | | 3 | gears 3→7, 5→9, 6→10 |
 | | 4 | shifting down: 5→1, 8→4, 10→6 |
+| `numbers-sky` | 1 | two figures of up to 10 points |
+| | 2 | one figure of 11–15 points; from 11 the voice says each number first |
+| | 3 | one figure of 16–20 points, the same from 11 |
 
 ## Mechanics
 
@@ -153,6 +164,14 @@ question belongs to the [session](#session).
 | `defaults` | object | Level settings a lesson may override. |
 | `supports(content)` | `=> boolean` | Can this mechanic teach this content set? |
 | `run(game)` | `=> Promise<void>` | Plays one session to its end. |
+| `long` | boolean, optional | It can teach a `long` content set: it shows a part of it at a time. |
+| `layout` | `'overlay'`, optional | Its board has no shape of its own and may lie over a scene that fills the screen. This happens only with a theme that is a `backdrop`. |
+| `speaks` | string[], optional | The phrases with a changing word that it says, those `ask` says by itself included. Only these are recorded with the names of a `long` set. Without it every such phrase is. |
+| `check(level, content)` | `=> string[]`, optional | What is wrong with a level for this content, with the defaults already under it; empty when it can be played. The catalogue asks it for every level of every lesson. |
+
+Which mechanic may teach which set is decided by `canTeach(mechanic, content)` in
+[`src/kit/pairing.js`](../src/kit/pairing.js): the mechanic must support the set, and a `long` set
+goes only to a `long` mechanic.
 
 `run` receives a `Game`:
 
@@ -247,8 +266,9 @@ rail. The task (`countUp` or `countDown`, naming the first item) is said once fo
 after that the repeat, by the speaker button or after a silence, is `nextIs` with the item that is
 due. A right tap is named by its bare name, plays the item's own note of the scale (so shifting up
 climbs and shifting down descends) and the `shift` sound, and moves the lever into the slot. A done
-slot stays in its place but leaves the game (`data-done`). The asks are made with `ahead`, so a child
-who knows the row may tap faster than the lever moves: his taps wait their turn and none is lost.
+slot stays in its place but leaves the game (`data-done`). The asks are made with `ahead` and
+`upcoming`, so a child who knows the row may tap faster than the lever moves: his taps wait their
+turn and none is lost, and a gear tapped out of turn meanwhile is not shown as taken.
 
 With `slip`, a mistake costs one step: the lever drops one gear back (to neutral from the first
 gear), that slot comes back into play, the hint is `stepBack` followed by `nextIs` for it, and the
@@ -257,6 +277,35 @@ and the gear that was missed are then asked with help: the right slot glows at t
 further step is lost and the answer is not written into the statistics. The first gear of a stage
 has nothing to lose, so a mistake there gets the usual hint. The rules of the step back have no
 screen in them and are in [`src/kit/flow/climb.js`](../src/kit/flow/climb.js): `createClimb(length)`.
+
+### `connect`
+
+"Join the stars": the points of a figure are stars with the items on them, and the child taps them in
+their order. A ray joins each star to the one before, and the finished figure turns into its picture,
+is named aloud and is kept (`progress.collect('figures', id)`). Every star keeps its place, so only
+the order is asked. Supports content sets with `ordered: true`, long ones included. It is `long`, its
+`layout` is `'overlay'`, and it `speaks` `nextIs` and `wrongHint`.
+Source: [`src/kit/mechanics/connect.js`](../src/kit/mechanics/connect.js).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `figures` | `{ max: 10 }` | Which figures may come: a list of ids, or `{ group, min, max }` where `min` and `max` count points. A figure with more points than the content has items from `from` on is left out. |
+| `pick` | `2` | How many figures a session has; each is a stage. Figures not found yet come first, then those found least often. |
+| `from` | `1` | The id of the item on the first star. |
+| `nameFrom` | `null` | From this item id on the voice says which item is next before every tap. `null`: only a silence brings a nudge. |
+| `glimpse` | `0.2` | How much of the picture shows under the stars by the time the last one is due, from 0 to 1. Nothing shows for the first third of the stars. 0 keeps the picture for the end. |
+| `album` | `true` | The figures of the album shown when the session begins (if one of them was found before) and when it ends: `true` for every figure, what `figures` takes for some of them, or `false` for no album. |
+
+The task (`joinInOrder`, then `nextIs` for the first item) is said once for the whole figure; after
+that a silence brings only `nextIs`. A right tap is named by its bare name, plays the note of the
+star's place in the figure, and the asks are made with `ahead` and `upcoming`. A star is
+`clamp(56px, 20vmin - 8px, 92px)` across: 56 px on a 320 px phone, 64 from 360, 92 on a tablet; a lit
+star leaves the tab order. `check` refuses a level for which no
+figure fits, or fewer than `pick`.
+
+The stars keep their size on screen, so a figure is shown in [frames](#frames): the camera flies to
+the next one when a frame is lit, and out to the whole figure at the end. For people who asked for
+less motion it cuts instead of flying.
 
 ### Tile grids
 
@@ -316,6 +365,7 @@ mistake costs a step calls `stepBack` and asks for the lost step again.
 | `glowAfter` | number, optional | Mistakes before the right answer glows. Default 2. |
 | `record` | boolean, optional | Default `true`. `false` keeps the answer out of the statistics: a repeat with help says nothing about what the child knows. |
 | `ahead` | boolean, optional | For a row whose next answer follows from the last. Taps that come while the scene is still answering are kept (`data-ahead` on the tile) and answer the next questions in turn. Only a tap that turns out right is taken; the first one that does not empties the queue without a word and without a record. |
+| `upcoming` | item ids, optional | With `ahead`: the answers of the questions after this one, in order. A tap ahead is then shown as taken only when it is the next of them; any other ends the tapping ahead at once and never looks taken. `shift` and `connect` give it. |
 
 "Parts" is what `ctx.i18n.parts(key, vars)` returns.
 
@@ -361,6 +411,7 @@ lesson has. It never learns which mechanic or content it is paired with.
 | `phrases` | `{ intro, groupDone, win }` | Each in `uk`, `en`, `cs`. Said at the start, after a finished stage and at the end. Every sentence needs a [recording](#phrases). |
 | `build(scene, ctx)` | `=> refs` | Draws the scene once and returns whatever the timelines need. |
 | `timelines` | object | See below. |
+| `backdrop` | boolean, optional | The scene also works as a whole screen with the board laid over it. With a mechanic whose `layout` is `'overlay'` the stage gets the class `stage--overlay`; with any other mechanic the scene has its usual part of the screen, so it must look right both ways. |
 
 Each timeline function returns a GSAP timeline; the kit plays it and waits for it.
 
@@ -380,7 +431,7 @@ Each timeline function returns a GSAP timeline; the kit plays it and waits for i
 | `group` | Stage in play, from 0. |
 | `groups` | How many stages the session has. |
 | `step` | Answers given in this stage, from 1. |
-| `steps` | Answers this stage needs. A stage may have 2 steps or 10; the display must fit both. |
+| `steps` | Answers this stage needs. A stage may have 2 steps, 20 or more; the display must fit them all. |
 | `glyph` | What was just answered. |
 | `groupDone` | This answer finished the stage: the big moment. |
 
@@ -396,6 +447,7 @@ corners free for the two round buttons.
 | `pirate` | An octopus in a pirate hat guards treasure chests under the sea. | A chest with a lock; the last answer opens the lid. | coin | money bag |
 | `space` | A launch site on a small moon, with a little alien as ground crew. | A rocket on the pad; each answer loads fuel, the last one launches it. | star | crate |
 | `jungle` | A clearing in the jungle and a hungry little monkey. | A meal; each answer adds a banana, a full meal gets eaten and a flower opens. | banana | basket |
+| `night` | A meadow at dusk by a lake, where an owlet watches the stars through a telescope. It is a `backdrop` and has depth: it leans with the device. | A constellation; each answer wakes one firefly, and after the last a shooting star crosses and a constellation mark lights at the top. | firefly | jar |
 | `winter` | A snowy valley on New Year's night, where elves race motor-sleds. | A race against a rival elf; each answer is one gear up, fills the next stop on the road to the flag and gains on the rival, who is passed halfway; the last one crosses the finish and a present lands under the tree (the row at the top counts them). | wrapped present | sled |
 
 ### Tile skin
@@ -416,6 +468,13 @@ The gear lever of `shift` takes two more, both optional:
 | `--knob-bg` | the knob of the lever | `--sun` |
 | `--gate-line` | the rail and the grooves of the gate | translucent white |
 
+Two more are read elsewhere:
+
+| Variable | Styles | Fallback |
+|---|---|---|
+| `--ray` | `connect`: the rays between the stars, and the stars and rays of the album | `--sun` |
+| `--ground` | a `backdrop` theme on `.stage--overlay`: the height at the bottom that belongs to its ground, in `vh`, from `16vh` to `24vh`; the board ends above it | `22vh` |
+
 The shape of a tile is styled on `.tile__face`, not on `.tile`: the button itself fills its grid
 cell so that the target stays big.
 
@@ -430,6 +489,7 @@ A content set is what is taught.
 | `confusables` | id[][] | Groups that look or sound alike; they become the hardest wrong answers. |
 | `ordered` | boolean | The items have an order worth learning. Needed by `sequence` and `shift`. |
 | `countable` | boolean | The items stand for quantities. Needed by `count`. |
+| `long` | boolean, optional | More items than fit a board at once. Only a `long` mechanic gets it, and its names are recorded only in the sentences such a mechanic `speaks`. |
 
 An item:
 
@@ -440,8 +500,12 @@ An item:
 | `names` | `{ uk, en, cs }` | How it is said, in the dictionary form. Each name, and each sentence it is put into, needs a [recording](#phrases). |
 | `value` | number, optional | How many it stands for. Required for every item of a countable set. |
 
-The only set so far is `numbers` ([`src/kit/content/numbers.js`](../src/kit/content/numbers.js)):
-the numbers 0–10, ordered and countable, with the look-alike pairs 6/9, 2/5, 1/7 and 3/8.
+There are two sets, both ordered and countable:
+
+| Id | Items | Look-alikes |
+|---|---|---|
+| `numbers` ([`src/kit/content/numbers.js`](../src/kit/content/numbers.js)) | the numbers 0–10 | 6/9, 2/5, 1/7 and 3/8 |
+| `numbers-big` ([`src/kit/content/numbers-big.js`](../src/kit/content/numbers-big.js)) | the numbers 1–20, `long`; the first ten are the items of `numbers` themselves | those of `numbers`, and 16/19, 12/15, 11/17, 13/18, 12/20 |
 
 ## Services
 
@@ -455,6 +519,7 @@ part testable and swappable on its own.
 | `ctx.sfx` | [`src/engine/sfx.js`](../src/engine/sfx.js) | sound effects |
 | `ctx.progress` | [`src/engine/progress.js`](../src/engine/progress.js) | stars, levels, statistics, settings |
 | `ctx.rng` | [`src/engine/rng.js`](../src/engine/rng.js) | random numbers |
+| `ctx.tilt` | [`src/engine/tilt.js`](../src/engine/tilt.js) | how the device is held |
 | `ctx.isTest` | | `true` in test mode |
 | `ctx.speed` | | 1, or the speed-up factor of test mode |
 
@@ -491,7 +556,7 @@ synthesiser says all of it, at 0.85 of the normal rate.
 | Member | Meaning |
 |---|---|
 | `play(name)` | One of `tap`, `correct`, `wrong`, `pop`, `whoosh`, `click`, `creak`, `sparkle`, `thud`, `shift`, `skid`, `jingle`. An unknown name is ignored. |
-| `note(step)` | The n-th note of a C major scale, 1 to 11: counting aloud climbs a ladder of notes. |
+| `note(step)` | The n-th note of a C major scale, from 1: counting aloud climbs a ladder of notes. It climbs for three octaves (22 notes), then goes round the top octave. The pitch alone is `noteFrequency(step)`, exported by the same file. |
 | `fanfare(big)` | A short rising tune for a finished stage; `big` adds the top notes for the final win. |
 | `names` | The list of names `play` knows. |
 
@@ -506,10 +571,12 @@ switched sound off.
 | `recordRun(lang, lessonId, { stars, levels })` | Saves a finished session; returns `{ best, levelUp, level }`. |
 | `setLevel(lang, lessonId, level)` | Sets the level by hand and starts the count toward the next one over. |
 | `recordAnswer(lang, contentId, expected, chosen)` | For the first attempt at a question only. |
+| `collect(set, id)` | Something was found and is kept: counts it and returns `true` the first time. One collection for all languages. |
+| `collection(set)` | `{ [id]: times }`. |
 | `itemStats(lang, contentId)` | `{ [id]: { seen, ok } }`, what the picker reads. |
 | `confusions(lang, contentId)` | `[{ expected, chosen, count }]`, most frequent first. |
-| `settings()`, `setSetting(key, value)` | `sound` and `lang`. |
-| `reset()` | Forgets stars, levels and statistics in every language; settings stay. |
+| `settings()`, `setSetting(key, value)` | `sound`, `lang` and `tilt`. |
+| `reset()` | Forgets stars, levels and statistics in every language, and every collection; settings stay. |
 | `reload()` | Reads the storage again and tells the listeners. The shell calls it when another tab of the app has saved. |
 | `onChange(listener)` | Called after a `reload()`; returns the function that stops listening. The menu and the parent corner redraw from it. |
 
@@ -518,6 +585,25 @@ switched sound off.
 `next()` gives a number in [0, 1), `int(bound)` an integer below the bound, `pick(items)` one item,
 `shuffle(items)` a shuffled copy, `weighted(items, weights)` one item by weight (zero means never).
 Use it instead of `Math.random`: a seeded generator makes behaviour repeatable in unit tests.
+
+### `ctx.tilt`
+
+How the device is held, and a "camera" that can look aside by itself. The two add up to one lean,
+`{ x, y }`, each from -1 to 1: `x` is positive when the right edge goes down, `y` when the top edge
+goes away. It is decoration only: nothing in a lesson may depend on it.
+
+| Member | Meaning |
+|---|---|
+| `status()` | `'on'`, `'off'` (the parent's switch), `'needs-permission'` (the device gives the sensor only after a tap on a button, iOS) or `'unsupported'` (no sensor, or the person asked for less motion). |
+| `request()` | Asks the device for its sensor. Call it straight from a `click` of a real button; resolves `true` when the sensor is read from then on. |
+| `subscribe(listener)` | Hear the lean now and whenever it changes; returns the function that stops. |
+| `sway({ x, y, duration })` | A GSAP timeline in which the camera looks aside and comes back (default 0.9 s). |
+| `set(x, y)` | Hold the camera aside for good (`?tilt=x,y`, tests). |
+
+The sensor is read only while somebody listens, the page is on screen and the switch is on. The way
+the device is held slowly becomes the new rest, so any way of holding it ends up level. A device that
+lies still costs no frames. For people who asked for less motion the sensor is not read and `sway` is
+empty; in test mode the same holds.
 
 ## Scope
 
@@ -561,6 +647,53 @@ background is given up at once. Anything tappable uses it instead of a `click` l
 
 Icons are imported as SVG strings: `import banana from '~icons/fluent-emoji-flat/banana'`.
 
+### Frames
+
+[`src/kit/flow/frames.js`](../src/kit/flow/frames.js) shows more things than a screen holds at a size
+a finger can hit: points on a 100 × 100 field are cut into runs, and each run is shown on its own.
+Pure geometry, with no DOM.
+
+| Function | Meaning |
+|---|---|
+| `frames(points, boxes, star, { max, from })` | The runs, as indexes into `points`, such that every run fits every box with stars of `star` px apart. `max` points in a run (default 8; a figure with one or two more stays whole when it fits). The cut has the fewest runs there can be, and of such cuts the one whose smallest run is the largest, so the camera does not fly for one star alone when its neighbours can share. `from`: the points before this index are done, cut only the rest. |
+| `frameView(points, run, box, star)` | The view of one run, with the point before it, which the next line starts from. |
+| `viewOf(points, box, star)` | The view `{ k, cx, cy }` that shows these points as large as the box allows. |
+| `place(point, view)` | Where a point is on screen, in px from the middle of the box. |
+| `closest(points)` | The smallest distance between any two of them. |
+
+### Album and figure pictures
+
+[`src/kit/ui/album.js`](../src/kit/ui/album.js): `createAlbum(figures, found, { scope })` returns a
+grid of small marks, with `element`, `show()`, `hide()` and `find(ids, onLand)` (figures just found
+land in their places and get `data-new`). A found figure is its picture under rays, another one only
+its faint stars; every place is a faint round window. `connect` hides the album again before the win
+screen, which has stars of its own to show.
+`figureMark(figure, found)` is one such mark as SVG, `gridFor(count, box)` the grid that gives the
+biggest squares. Nothing in an album can be tapped, and a screen reader does not see it.
+
+[`src/kit/figure-picture.js`](../src/kit/figure-picture.js): `fitArt(svg, attrs)` makes a figure's
+picture fill the 100 × 100 field inside a bigger SVG; `figurePicture(figure, options)` draws a figure
+for the `#/dev/figures` page and `npm run figure`.
+
+### Depth
+
+[`src/kit/lean.js`](../src/kit/lean.js): `attachLean(element, { ctx, scope })` writes the lean of
+`ctx.tilt` to `--lean-x` and `--lean-y`, each from −1 to 1, and only when it changes. The lesson
+screen calls it on the stage.
+
+The two numbers go on the elements that ask for them, not on the stage:
+
+| Class | The element |
+|---|---|
+| `depth` | shifts by itself, by its `--depth` of a `--lean-range` (3vmin): `0.2` a little, `1` all of it, a negative number the other way. GSAP must animate a child of it, never the element. |
+| `leans` | only knows the numbers and uses them in its own CSS. The face of every tile has it, for a theme whose tiles catch the light. |
+
+An element added later gets the lean the picture has. The numbers are not handed down to what is
+inside such an element (`@property` in [`base.css`](../src/app/styles/base.css) registers them
+so): a child or a pseudo-element that needs them asks with `--lean-x: inherit`. This is what keeps a
+leaning picture cheap. A property on the stage made the browser work out the style of the whole
+screen on every frame of a lean, about three times the work.
+
 ## State attributes and CSS hooks
 
 These attributes are set by the kit and styled in CSS. A mechanic or a theme may style them, and
@@ -577,7 +710,15 @@ must not set the ones the kit owns. The attributes that only tests read are list
 | `.tile` | `data-wrong` | during the reaction to a wrong tap |
 | `.tile` | `data-hint` | the right answer glows, from the second mistake on |
 | `.tile` | `data-ahead` | tapped ahead of the scene (an ask with `ahead`): pressed in until its turn comes |
-| `.tile` | `data-done` | `sequence`, `shift`: answered and out of play; `shift` takes it off again when a step back returns that gear |
+| `.tile` | `data-done` | `sequence`, `shift`, `connect`: answered and out of play; `shift` takes it off again when a step back returns that gear |
+| `.tile` | `data-point` | `connect`: the tile is a point of a drawing; with `data-done` a theme may dress it as a mark |
+| `.tile__face`, a theme's own elements | `leans` | the element is told the lean (`--lean-x`, `--lean-y`); see [Depth](#depth) |
+| a theme's layers, `.album` | `depth` | the element shifts as the device leans; see [Depth](#depth) |
+| `.stage` | `stage--overlay` | an `overlay` mechanic in a `backdrop` theme: the board lies over the scene |
+| `.sky` | `data-figure`, `data-joined` | `connect`: the id of the figure; the figure is closed |
+| `.sky__spot` | `data-later` | `connect`: a star the camera has not come to, out of sight |
+| `.album` | `data-shown` | the album is in sight |
+| `.album__cell` | `data-figure`, `data-found`, `data-new` | the figure, that it was found, and that it was found in this session |
 | `.gate__stem` | `data-side` | `shift`: 0 or 1, the side of the rail its slot is on |
 | `.gate__plate` | `data-wide` | `shift`: the number on the knob has more than one character |
 | `.gate__knob` | `data-neutral` | `shift`: the lever is in no gear; it is drawn small and without a number |
@@ -604,6 +745,12 @@ Shared custom properties from [`src/app/styles/base.css`](../src/app/styles/base
 `--sea-900`, `--sea-700`, `--sea-500`, `--sea-300`, `--foam`, `--ink`, `--sun`, `--sun-deep`,
 `--coral`, `--mint`; `--tap`, the size of a round button, never less than 64 px; and the safe-area
 insets `--safe-t`, `--safe-r`, `--safe-b`, `--safe-l`.
+
+Depth is the class `depth`, from the same file: a layer shifts with the lean, `--depth: 1` (the
+default) a whole `--lean-range` (default `3vmin`), a smaller number less, a negative one the other
+way. GSAP must not animate a `.depth` element itself, only a child of it: it writes `translate: none`
+inline, which switches the shift off. The `.album` block is styled in
+[`src/app/styles/stage.css`](../src/app/styles/stage.css).
 
 ## Phrases
 
@@ -634,7 +781,8 @@ get `cheer`. The same sentence cannot have two tones.
 | `found` | `{name}` | after a right answer |
 | `wrongHint` | `{got}`, `{want}` | the default hint after a mistake |
 | `countUp`, `countDown` | `{name}` | `sequence`: the task of an `order` round; `shift`: the task of a stage |
-| `nextIs` | `{name}` | `sequence` and `shift`: the nudge after a pause; `shift`: also after a lost step |
+| `nextIs` | `{name}` | `sequence`, `shift` and `connect`: the nudge after a pause; `shift`: also after a lost step; `connect`: also the first item, and every item from `nameFrom` on |
+| `joinInOrder` | | `connect`: the task of a figure |
 | `stepBack` | `{got}` | `shift`: the hint when a mistake costs a step |
 | `missing` | | `sequence`: the task of a `missing` round |
 | `howMany` | | `count`: the task |
@@ -648,7 +796,10 @@ A theme adds its own `intro`, `groupDone` and `win`. The remaining keys in the f
 for screen readers and label the parent corner.
 
 [`src/kit/voice-lines.js`](../src/kit/voice-lines.js) builds the list of every sentence the game
-can say, in each language, from `STRINGS` and `SPOKEN`, the content sets and the themes' phrases.
+can say, in each language, from `STRINGS` and `SPOKEN`, the content sets, the themes' phrases and the
+names of the figures. A `long` set is put only into the phrases that its mechanics `speaks`, so each
+new name of `numbers-big` costs four sentences in each language: the bare name, `nextIs` and the two
+sentences of `wrongHint`. Each figure costs one.
 Each of them has a recording. Whoever adds or rewords a phrase, a theme or a content set makes the
 recordings before publishing: `tests/unit/voice-clips.test.js` fails while a sentence has none, or a
 recording has no sentence. How to make them is in [development.md](development.md#recorded-voice).
@@ -661,7 +812,7 @@ leaves the device. Source: [`src/engine/progress.js`](../src/engine/progress.js)
 ```json
 {
   "v": 1,
-  "settings": { "sound": true, "lang": "uk" },
+  "settings": { "sound": true, "lang": "uk", "tilt": true },
   "langs": {
     "uk": {
       "lessons": {
@@ -673,13 +824,15 @@ leaves the device. Source: [`src/engine/progress.js`](../src/engine/progress.js)
         }
       }
     }
-  }
+  },
+  "collections": { "figures": { "fish": 2, "owl": 1 } }
 }
 ```
 
 | Field | Meaning |
 |---|---|
 | `settings.sound` | The parent's switch for sound and voice. Default `true`. |
+| `settings.tilt` | The parent's switch for the picture that leans with the device. Default `true`. |
 | `settings.lang` | The chosen language. `null` until a flag is tapped; until then the app uses the first device language it supports, and Ukrainian when none matches. |
 | `langs.<lang>` | Stars, levels and answer history are separate for every language. |
 | `lessons.<id>.stars` | The best result so far, 0 to 3. |
@@ -689,6 +842,7 @@ leaves the device. Source: [`src/engine/progress.js`](../src/engine/progress.js)
 | `items.<contentId>.<itemId>.seen` | First attempts at questions that asked for this item. |
 | `items.<contentId>.<itemId>.ok` | How many of them were right. |
 | `items.<contentId>.<itemId>.mix` | What was tapped instead, and how many times. |
+| `collections.<set>.<id>` | How many times a thing was found; `figures` is the album. Shared by all languages. |
 
 Saved data that cannot be read, or has another `v`, is ignored and the app starts fresh. When the
 browser forbids `localStorage` the app keeps everything in memory for the visit.

@@ -1,9 +1,9 @@
 ---
 name: new-lesson
-description: The step-by-step way to add something playable to this app - a new lesson, a new theme (world), a new mechanic (what the child does) or a new content set (letters, colours, shapes, animals). Use it whenever the user asks for a new lesson, game, level, topic or world, wants an existing lesson changed in how it plays, or asks to publish one of the showcase combinations, even if they only say "add something about letters" or "make a dinosaur one".
+description: The step-by-step way to add something playable to this app - a new lesson, a new theme (world), a new mechanic (what the child does), a new content set (letters, colours, shapes, animals) or a new figure to join dot to dot (a constellation, a picture made of points). Use it whenever the user asks for a new lesson, game, level, topic or world, wants an existing lesson changed in how it plays, or asks to publish one of the showcase combinations, even if they only say "add something about letters" or "make a dinosaur one".
 ---
 
-# Adding a lesson, a theme, a mechanic or a content set
+# Adding a lesson, a theme, a mechanic, a content set or a figure
 
 A lesson here is three independent parts:
 
@@ -19,7 +19,11 @@ and a new content set works in every theme. Keep it that way: when a lesson seem
 special case inside a theme or a mechanic, the special case belongs in the lesson's `levels`,
 or it is a new mechanic.
 
-First decide which of the four you are adding. Most requests are just a lesson.
+A fourth kind of part is shared by lessons instead of belonging to one: a **figure**, a picture
+made of points to join (`src/kit/figures/<id>.js`). A level asks for figures by id or by group and
+size, so a new figure joins every lesson it fits by itself.
+
+First decide which of the five you are adding. Most requests are just a lesson.
 
 ## Before anything: design it
 
@@ -58,11 +62,25 @@ so and go on with `kids-lesson-design` alone.
    missing is your own flat SVG, or the child's drawing traced with the `drawing-to-svg` skill.
    Original characters only. Size with container units and keep the top corners free for the two
    round buttons. `frontend-ui-engineering` for layout and motion.
+   - **Depth.** A layer with the class `depth` and a number `--depth` leans with the device
+     (positive with the tilt, negative against it, as water mirrors the sky). A timeline may also
+     sway the picture for a moment with `ctx.tilt.sway({ x, y, duration })`, so depth shows on a
+     device that lies on a table too. The lean uses the CSS `translate` of the layer: let GSAP
+     animate a child of it, never the layer itself. An element that wants the lean for a look of
+     its own (a glint) takes the class `leans` and reads `--lean-x` / `--lean-y`; the face of every
+     tile has it. The two numbers are set on those elements only and not handed down, because that
+     is what keeps a leaning picture cheap on an old tablet: a child or a pseudo-element asks for
+     them with `--lean-x: inherit`.
+   - **A whole-screen world.** `backdrop: true` in `theme.js` lets a mechanic lay its board over the
+     scene (`stage--overlay`) instead of under it. Set `--ground` on `.stage.theme-<id>.stage--overlay`
+     to the height the board must leave free at the bottom, keep the middle of the picture calm
+     (answers lie over it), and tell the story at the edges. The same scene still has to look right
+     as the top part of the usual split screen: other mechanics use it that way.
 4. `theme.js`: the three phrases in three languages, each a whole sentence with nothing changing
    in it (they get recorded, see "Recording what the game says"); the timelines `correct`, `wrong`, `progress`,
    `win` and usually `enter`. `progress` gets `{ group, groups, step, steps, glyph, groupDone }`:
-   a step moves the scene a little, `groupDone` is the big moment. A stage may have 2 steps or 10,
-   so the progress display must fit both. Sounds: `ctx.sfx.play(name)`, `ctx.sfx.note(n)`,
+   a step moves the scene a little, `groupDone` is the big moment. A stage may have 2 steps or 20
+   and more, so the progress display must fit any number (rows that shrink, as the generator's do). Sounds: `ctx.sfx.play(name)`, `ctx.sfx.note(n)`,
    `ctx.sfx.fanfare()`; `audiorective` when a new sound is needed.
 5. Tile skin: the `--tile-*` variables on `.theme-<id>`, and `.tile__face` for the shape.
    One trap: GSAP writes `translate: none; rotate: none; scale: none` inline on every element it
@@ -70,6 +88,9 @@ so and go on with `kids-lesson-design` alone.
    placed or flipped with them needs a wrapper (GSAP moves the inside) or goes on a child.
    A second one: `from` and `fromTo` placed later in a timeline jump to their start state the
    moment the timeline is built. Give them `immediateRender: false`.
+   A tile with `data-point` is a point of a drawing: once it is `data-done` it is a small mark on
+   the picture, and the theme may dress it (`.tile[data-point][data-done]`). `--ray` colours the
+   rays between points and the marks of an album. Style these hooks, never a mechanic's own classes.
 6. Play the theme in `#/dev` with **every** mechanic, not only the one you have in mind.
 
 ## A new content set
@@ -81,6 +102,9 @@ so and go on with `kids-lesson-design` alone.
    the new names in place of `{name}`, in all three languages. If one sounds wrong, the phrase
    needs rewording for everybody, not a special case. Every name is then recorded on its own and
    inside every sentence that names an item: about seven recordings for each item and language.
+   A set with many items is marked `long: true`. Only mechanics made for long sets (`long: true`)
+   accept it, and it is recorded only in the sentences those mechanics say (`speaks`): about four
+   recordings for each item and language. That is what keeps a set of twenty, or a hundred, affordable.
 3. Add the topic to `src/topics.js` (and its title to `src/strings.js`) if it is a new menu section.
 4. The contract tests check the rest.
 
@@ -89,14 +113,42 @@ so and go on with `kids-lesson-design` alone.
 Only when no existing mechanic can express the activity.
 
 1. Copy the closest file in `src/kit/mechanics/`. Document the level settings at its top.
-2. `supports(content)` says which content it can teach.
+2. `supports(content)` says which content it can teach. Optional fields say more, and each has its
+   reason: `long: true` when it can play a set of many items (then list in `speaks` the phrases with
+   an item's name it really says, so nothing else gets recorded for long sets); `layout: 'overlay'`
+   when its board lies over a whole-screen scene; `defaults` for level settings, so it also plays in
+   the showcase with any content; `check(level, content)` returns what is wrong with a level's
+   settings, so that a level nothing fits is caught by `npm run test` and not by the child.
 3. In `run(game)`: build the tiles with `createTiles`, call `session.start({ groups })`, and for
    every stage `session.beginGroup({ steps })` then `session.ask(...)` once per step. `ask` does
    the speaking, the hint ladder, the pause after a mistake, the statistics and the theme's
    animations - do not redo any of that in the mechanic.
 4. Anything tappable that is not an answer uses `onTap` from `src/engine/dom.js` and is at least 56 px.
 5. Add the grid shape for new tile counts in `src/app/styles/stage.css` if needed.
+   More things than a small screen holds at 56 px each: show them a few at a time with `frames`
+   from `src/kit/flow/frames.js`, as `connect` does. Something to keep between games (found
+   pictures, stickers): `ctx.progress.collect(set, id)`, shown with `createAlbum` from
+   `src/kit/ui/album.js`. Look in `docs/kit-reference.md` before writing a new part: it lists what
+   the kit already has.
 6. Test-drive any pure logic (`superpowers:test-driven-development`), then publish one lesson with it.
+
+## A new figure
+
+A figure is a picture and the points that trace its outline, on a field of 100 × 100. It must be
+recognisable from its lines, because the picture only comes out of the dark as the points are joined.
+
+1. Pick the picture: an icon from `~icons/fluent-emoji-flat/<name>`, or your own flat SVG.
+   `npm run figure -- --trace <icon> --points 12` draws a first outline to start from.
+2. Write `src/kit/figures/<id>.js` after `fish.js`: `id`, `group` (levels pick by it), `names` in
+   three languages, `closed`, `art`, `points` in the order they are joined. The name is what the
+   voice says when the figure is finished, a whole sentence ("Лисиця!"): one recording per language.
+   More points make a harder figure, so choose the number for the level it is meant for.
+3. `npm run figure -- <id>` draws it into `.figures/` and says what is wrong. Its rules are there
+   for a small phone: points far enough apart for 56 px stars, lines that do not cross, at least
+   three stars in every part the camera shows. Look at `<id>-lines.png` and ask whether a child
+   would name the animal from the lines alone; if not, move points to the features that make it
+   that animal (ears, a tail, a horn), not to more detail.
+4. `docs/development.md` ("Figures") has the fields and the tool in full.
 
 ## Recording what the game says
 

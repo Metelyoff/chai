@@ -27,12 +27,18 @@
   height: 100%;
 }
 
+/*
+ * A row of `--n` marks (set by `setMarks`). A few are as big as they like; many get smaller, and
+ * the gaps with them, so the row never leaves the scene: 92cqw less the padding is its room.
+ */
 .scene--__ID__ .marks {
+  --gap: min(2cqw, 10px, 28cqw / var(--n, 3));
+  --mark: min(clamp(14px, 5cqmin, 30px), (92cqw - 24px) / var(--n, 3) - var(--gap));
   position: absolute;
   left: 50%;
   translate: -50% 0;
   display: flex;
-  gap: min(2cqw, 10px);
+  gap: var(--gap);
   padding: 6px 12px;
   border-radius: 999px;
   background: rgb(6 55 71 / 0.4);
@@ -46,7 +52,7 @@
   bottom: 6%;
 }
 .scene--__ID__ .mark {
-  width: clamp(14px, 5cqmin, 30px);
+  width: var(--mark);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fff;

@@ -19,8 +19,9 @@ about numbers or tiles; a mechanic asks questions and never touches the scene.
 
 That is what makes new lessons cheap. A new theme works with every mechanic the day it is drawn, a
 new content set works in every theme, and a lesson is a short config. Today there are
-four mechanics, four themes and one content set: sixteen combinations, of which four are published
-as lessons. The other twelve can be played from the showcase at `#/dev` before deciding to publish one.
+five mechanics, five themes and two content sets. One set, the numbers to twenty, is `long` and goes
+only to the mechanic made for it, so there are thirty combinations, of which five are published as
+lessons. The other twenty-five can be played from the showcase at `#/dev` before deciding to publish one.
 
 ## Layers
 
@@ -44,7 +45,7 @@ index.html
 | Folder | Holds | Knows about |
 |---|---|---|
 | `src/engine/` | Services with no game in them: language, voice, sounds, progress, random numbers, router, touch handling, the catalogue, offline updates. | nothing above it, except that `shell.js` wires everything together |
-| `src/kit/` | The lesson constructor: the session every lesson shares, the mechanics, the themes, the content sets, the lesson screen. | the engine |
+| `src/kit/` | The lesson constructor: the session every lesson shares, the mechanics, the themes, the content sets, the figures, the lesson screen. | the engine |
 | `src/app/` | The menu, the parent corner, the showcase and the shared styles. | the engine and the catalogue |
 | `src/lessons/` | One config per lesson. | `defineLesson` only |
 
@@ -182,7 +183,9 @@ lists as look-alikes of the answer (6 and 9), then its neighbours, then the rest
 [`src/engine/progress.js`](../src/engine/progress.js) keeps stars, levels and answer history in
 `localStorage`, separately for every language: knowing "six" in Ukrainian says nothing about
 "šest". A session cannot be lost; one star is the floor. Two three-star sessions on a level open
-the next one. The format is in [kit-reference.md](kit-reference.md#saved-data).
+the next one. Collections (the figures found) are the exception to the split by language: they are a
+reward, not a record of what the child knows. The format is in
+[kit-reference.md](kit-reference.md#saved-data).
 
 The storage is read once, at start-up. When another tab of the app saves, or the installed app
 next to a browser tab, the browser's `storage` event makes the shell call `progress.reload()`, and
@@ -217,6 +220,16 @@ one (the tile pops, the lock clicks, the chest opens) is a GSAP timeline, played
 [`src/kit/anim.js`](../src/kit/anim.js). Plain states (pressed, glowing, idle bobbing) are CSS.
 Both animate only `transform` and `opacity`.
 
+A mechanic whose board has no shape of its own (`connect`) can have the whole screen: in a theme that
+is a `backdrop` the board is laid over the scene. A figure too large for the board is not shrunk but
+shown a part at a time ([frames](kit-reference.md#frames)).
+
+A screen can also have depth. The lean of the device, read by
+[`src/engine/tilt.js`](../src/engine/tilt.js), and the moments when the camera looks aside are written
+as two CSS properties on the layers with the class `depth`, which shift by them. It is decoration
+only: without a sensor, with the parent's switch off or with less motion asked for, the lesson is the
+same.
+
 ## Offline and updates
 
 The build is a PWA: a service worker caches every file of the app on the first visit, and after
@@ -230,4 +243,4 @@ the middle of a lesson would throw the child out of the game. So
 
 The site and the repository are public, and the app is used by a child. It has no accounts, no
 analytics and no third-party requests; fonts and icons are bundled. Progress never leaves the
-device. The page asks search engines not to index it.
+device, and the readings of the motion sensor are neither stored nor sent. The page asks search engines not to index it.

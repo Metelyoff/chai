@@ -6,13 +6,13 @@ first visit it works without the internet.
 
 **Play it:** <https://metelyoff.github.io/chai/>
 
-| Menu | Treasure lock | Rocket launch | Bananas for the monkey | Elf sled race |
-|---|---|---|---|---|
-| ![The menu with four lessons](docs/images/menu.png) | ![A treasure chest with a digit lock](docs/images/treasure-lock.png) | ![A rocket and number tiles to tap in order](docs/images/rocket-launch.png) | ![Bananas to count and three number tiles](docs/images/bananas.png) | ![Elves racing on sleds and a gear lever with numbers](docs/images/elf-race.png) |
+| Menu | Treasure lock | Rocket launch | Bananas for the monkey | Elf sled race | Constellations |
+|---|---|---|---|---|---|
+| ![The menu with its lessons](docs/images/menu.png) | ![A treasure chest with a digit lock](docs/images/treasure-lock.png) | ![A rocket and number tiles to tap in order](docs/images/rocket-launch.png) | ![Bananas to count and three number tiles](docs/images/bananas.png) | ![Elves racing on sleds and a gear lever with numbers](docs/images/elf-race.png) | ![Numbered stars joined by rays in a night sky, an animal showing faintly behind them](docs/images/constellations.png) |
 
 ## What is inside
 
-One section so far, Numbers, with four lessons: three with two levels, one with four.
+One section so far, Numbers, with five lessons: three with two levels, one with three, one with four.
 
 | Lesson | What the child does | What it trains |
 |---|---|---|
@@ -20,6 +20,7 @@ One section so far, Numbers, with four lessons: three with two levels, one with 
 | Rocket launch | Taps the numbers in order to fuel a rocket, then counts down to launch it. | The order of the numbers 1–10, forwards and backwards. |
 | Bananas for the monkey | Counts bananas into a basket, one tap each, and taps how many there are. | The link between a quantity and its numeral. |
 | Elf sled race | Shifts the gears of a racing sled by tapping the numbers in order; a wrong gear costs one gear. | The order of the numbers 1–10: up from one, on from any number, and down. |
+| Constellations | Joins numbered stars in order until an animal shows in the night sky; the animals found are kept in an album. | The order of the numbers 1–10, then up to 20. |
 
 - **No reading.** A recorded voice says every task, repeats it after a pause, and helps after a mistake.
 - **Three languages:** Ukrainian, English and Czech, for the voice and the screen. Progress is kept
@@ -31,7 +32,8 @@ One section so far, Numbers, with four lessons: three with two levels, one with 
 - **Private.** No accounts, no analytics, no network requests while playing. Progress stays in the
   browser of the device.
 - **A corner for parents** behind a two-second hold: sound, the level of every lesson with a line on
-  what it changes, the progress in each language, which numbers get mixed up, and a reset.
+  what it changes, the progress in each language, which numbers get mixed up, a switch for the
+  picture that moves when the device is tilted, and a reset.
 
 How to use it with a child is in the [guide for parents](docs/parents-guide.md).
 

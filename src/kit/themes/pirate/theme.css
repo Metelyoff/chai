@@ -269,8 +269,17 @@
 .lock__slot[data-set] {
   background: #6b3f1a;
 }
+/*
+ * Studs: `--across` of them in a row (set in `enter`). Up to fifteen they are the size they always
+ * were; a longer code makes them and the gaps between them smaller, so that a row still fits the
+ * plate. A little under the full width, or a rounding error would send the last stud to a new row.
+ */
+.chest__lock[data-compact] {
+  --between: min(4%, 30% / var(--across, 5));
+  column-gap: var(--between);
+}
 .chest__lock[data-compact] .lock__slot {
-  width: 14%;
+  width: min(14%, (99% - (var(--across, 5) - 1) * var(--between)) / var(--across, 5));
   border-radius: 50%;
 }
 .chest__lock[data-compact] .lock__slot[data-set] {

@@ -6,8 +6,9 @@ const RUNS_TO_LEVEL_UP = 2
 /** @typedef {{ stars: number, level: number, plays: number, threeStarRuns: number }} LessonProgress */
 /** @typedef {{ seen: number, ok: number, mix?: Record<string, number> }} StoredItem */
 /** @typedef {{ lessons: Record<string, LessonProgress>, items: Record<string, Record<string, StoredItem>> }} LangData */
-/** @typedef {{ sound: boolean, lang: string | null }} Settings */
-/** @typedef {{ v: 1, settings: Settings, langs: Record<string, LangData> }} Data */
+/** @typedef {{ sound: boolean, lang: string | null, tilt: boolean }} Settings `tilt`: the picture leans with the device */
+/** @typedef {Record<string, Record<string, number>>} Collections set → thing → how many times it was found */
+/** @typedef {{ v: 1, settings: Settings, langs: Record<string, LangData>, collections: Collections }} Data */
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} StorageLike */
 
 /**
@@ -22,7 +23,7 @@ export function starsFor(mistakes) {
 
 /** @returns {Data} */
 function emptyData() {
-  return { v: 1, settings: { sound: true, lang: null }, langs: {} }
+  return { v: 1, settings: { sound: true, lang: null, tilt: true }, langs: {}, collections: {} }
 }
 
 /** @param {unknown} value */
@@ -44,6 +45,11 @@ function load(storage) {
         items: isRecord(value.items) ? value.items : {},
       }
     }
+    for (const [set, things] of Object.entries(isRecord(parsed.collections) ? parsed.collections : {})) {
+      if (!isRecord(things)) continue
+      const counts = Object.entries(things).filter(([, count]) => Number.isInteger(count) && count > 0)
+      if (counts.length > 0) data.collections[set] = Object.fromEntries(counts)
+    }
     return data
   } catch {
     return emptyData()
@@ -53,7 +59,7 @@ function load(storage) {
 /**
  * Everything the app remembers, kept on the device only.
  * Stars, levels and answer history are separate for every language:
- * knowing "six" in Ukrainian says nothing about "šest".
+ * knowing "six" in Ukrainian says nothing about "šest". Collections are shared by all of them.
  *
  * @param {StorageLike} storage
  */
@@ -153,6 +159,26 @@ export function createProgress(storage) {
         .sort((a, b) => b.count - a.count)
     },
 
+    /**
+     * Something was found and is kept for good: a constellation, later a sticker or a medal.
+     * A set is one for all languages: it is a reward, not a record of what he knows.
+     * @param {string} set which collection, for example `figures`
+     * @param {string} id
+     * @returns {boolean} it was found for the first time
+     */
+    collect(set, id) {
+      const things = (data.collections[set] ??= {})
+      const isNew = !things[id]
+      things[id] = (things[id] ?? 0) + 1
+      save()
+      return isNew
+    },
+
+    /** How many times each thing of a set was found. @param {string} set @returns {Record<string, number>} */
+    collection(set) {
+      return { ...data.collections[set] }
+    },
+
     /** @returns {Settings} */
     settings() {
       return { ...data.settings }
@@ -168,7 +194,7 @@ export function createProgress(storage) {
       save()
     },
 
-    /** Forget stars, levels and answer history in every language. Settings stay. */
+    /** Forget stars, levels and answer history in every language, and every collection. Settings stay. */
     reset() {
       data = { ...emptyData(), settings: data.settings }
       save()

@@ -2,6 +2,7 @@ import homeIcon from '~icons/fluent-emoji-flat/house'
 import gsap from 'gsap'
 import { ZZFX } from 'zzfx'
 import { showMenu } from '../app/menu.js'
+import { canTeach } from '../kit/pairing.js'
 import { runLesson } from '../kit/run-lesson.js'
 import { STRINGS } from '../strings.js'
 import { installAudioUnlock } from './audio-unlock.js'
@@ -14,6 +15,7 @@ import { clampLevel, contents, lessons, mechanics, problems, themes } from './re
 import { createRng } from './rng.js'
 import { createRouter } from './router.js'
 import { createSfx } from './sfx.js'
+import { createTilt } from './tilt.js'
 import { createVoice } from './voice.js'
 
 // Recordings in src/assets/audio/<lang>/<id>.mp3 (one per sentence, see sentences.js) are found at
@@ -69,6 +71,17 @@ export function startApp(root) {
 
   if (problems.length > 0) console.error(`Catalogue problems:\n${problems.join('\n')}`)
 
+  // ?level={"figures":["fish"]} lays settings over the level of a showcase combination (#/dev/…):
+  // a way to try what a level could be before it is written into a lesson, and to pin one in a test.
+  /** @type {Record<string, any>} */
+  let tweak = {}
+  try {
+    const parsed = JSON.parse(params.get('level') ?? '{}')
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) tweak = parsed
+  } catch {
+    console.error('?level= is not JSON')
+  }
+
   const progress = createProgress(safeStorage())
   // Another tab of the app (or the installed app beside a browser tab) has saved something:
   // read it, or the next save here would write an old copy over it.
@@ -103,9 +116,13 @@ export function startApp(root) {
   })
   voice.watch()
   const sfx = createSfx({ enabled: soundOn })
+  const tilt = createTilt({ enabled: () => progress.settings().tilt, still: isTest })
+  // ?tilt=x,y holds the picture at a lean (each from -1 to 1): for screenshots and tests of the depth.
+  const held = params.get('tilt')?.split(',').map(Number) ?? []
+  if (held.length === 2 && held.every(Number.isFinite)) tilt.set(held[0], held[1])
 
   /** @type {import('../kit/types.js').Services} */
-  const ctx = { i18n, voice, sfx, progress, rng: createRng(), isTest, speed }
+  const ctx = { i18n, voice, sfx, progress, rng: createRng(), isTest, speed, tilt }
 
   installGuards()
   installAudioUnlock({ sfx, voice })
@@ -132,6 +149,9 @@ export function startApp(root) {
     const theme = themes.get(themeId)
     const content = contents.get(contentId)
     if (!theme || !content || (!mechanic && !lesson?.mount)) return router.go(back)
+    // An address typed by hand may pair a mechanic with a content set it cannot teach (twenty tiles
+    // in a grid made for four, sentences nobody recorded): the showcase never links there.
+    if (mechanic && !canTeach(mechanic, content)) return router.go(back)
 
     // Levels for a showcase combination come from a lesson with the same mechanic and content.
     const levels =
@@ -145,7 +165,7 @@ export function startApp(root) {
       mechanic,
       theme,
       content,
-      level: levels[index],
+      level: lesson ? levels[index] : { ...levels[index], ...tweak },
       levelIndex: index,
       ctx,
       onHome: () => router.back(back),
@@ -208,6 +228,10 @@ export function startApp(root) {
       [
         /^\/dev$/,
         lazyScreen(() => import('../app/dev-showcase.js').then((module) => module.showShowcase)),
+      ],
+      [
+        /^\/dev\/figures$/,
+        lazyScreen(() => import('../app/dev-figures.js').then((module) => module.showFigures)),
       ],
       [
         /^\/dev\/([a-z0-9-]+)\/([a-z0-9-]+)\/([a-z0-9-]+)\/(\d+)$/,

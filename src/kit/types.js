@@ -26,6 +26,9 @@
  * @property {ItemId[][]} confusables groups that look or sound alike
  * @property {boolean} ordered the items have an order worth learning (needed by `sequence`)
  * @property {boolean} countable the items stand for quantities (needed by `count`)
+ * @property {boolean} [long] more items than fit a board or a child's head at once (twenty numbers, later
+ *   a hundred). Only a mechanic that is `long` too gets it, and only the sentences that mechanic says
+ *   are recorded with its names (see `canTeach` in `pairing.js` and `Mechanic.speaks`)
  */
 
 /**
@@ -50,6 +53,7 @@
  * @property {import('../engine/rng.js').Rng} rng
  * @property {boolean} isTest
  * @property {number} speed above 1 in test mode
+ * @property {import('../engine/tilt.js').Tilt} tilt how the device is held; decoration only, never an answer
  */
 
 /**
@@ -79,6 +83,9 @@
  * @property {{ intro: Phrase, groupDone: Phrase, win: Phrase }} phrases
  * @property {(scene: HTMLElement, ctx: Services) => SceneRefs} build draws the scene once
  * @property {Timelines} timelines
+ * @property {boolean} [backdrop] the scene also works as a whole screen with the board laid over it. With a
+ *   mechanic whose `layout` is `'overlay'` the stage gets the class `stage--overlay`; with any other
+ *   mechanic the scene has its usual part of the screen, so it must look right both ways
  */
 
 /**
@@ -99,6 +106,32 @@
  * @property {Record<string, any>} defaults level settings a lesson may override
  * @property {(content: Content) => boolean} supports can this mechanic teach this content?
  * @property {(game: Game) => Promise<void>} run plays the session to its end
+ * @property {boolean} [long] it can teach a `long` content set: it shows a part of it at a time
+ * @property {'overlay'} [layout] its board has no shape of its own and may lie over a scene that fills the
+ *   screen. It happens only with a theme that is a `backdrop`; otherwise the board is where it always is
+ * @property {string[]} [speaks] the phrases of `STRINGS` with a changing word that it says, the ones `ask`
+ *   says by itself included (`wrongHint`, and `found` unless `announce` is `'name'` or false). Only these are
+ *   recorded with the names of a `long` content set. Without it every such phrase is
+ * @property {(level: Record<string, any>, content: Content) => string[]} [check] what is wrong with a
+ *   level's settings for this content (the defaults are already under them); empty when it can be played.
+ *   The catalogue asks it for every level of every lesson, so a level that cannot work fails the tests
+ *   instead of ending the moment a child opens it
+ */
+
+/**
+ * A picture made of points that are joined in their order: a constellation, later a letter or a map.
+ * One file per figure in `src/kit/figures/`; `npm run figure -- <id>` draws it and says what is wrong.
+ * @typedef {object} Figure
+ * @property {string} id same as the file name
+ * @property {string} group what kind of thing it is (`forest`, `sea`, `home`, `tale`), for a level that
+ *   wants figures of one kind
+ * @property {Phrase} names what the voice calls out when the figure is finished: one whole sentence
+ *   ("Лисиця!"), recorded as it is
+ * @property {[number, number][]} points where the points are, in the order they are joined, on a field of
+ *   100 × 100 with x to the right and y down. The lines must not cross
+ * @property {boolean} closed the last point is joined to the first
+ * @property {string} art SVG markup of the finished picture. It fills the whole field, and the points
+ *   lie on its outline
  */
 
 /**

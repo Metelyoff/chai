@@ -30,6 +30,9 @@ export default {
     enter(refs, { group, groups, steps }, ctx) {
       if (group === 0) setMarks(refs.planets, groups, refs.planetIcon)
       setMarks(refs.gauge, steps)
+      // A tank of more than ten cells draws them finer (see `data-long` in the style).
+      refs.gauge.style.setProperty('--n', String(steps))
+      refs.gauge.toggleAttribute('data-long', steps > 10)
       return gsap
         .timeline()
         .set(refs.flame, { opacity: 0, scaleY: 0.4 })

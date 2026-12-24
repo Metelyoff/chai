@@ -35,6 +35,10 @@ const MAX_AHEAD = 12
  * @property {boolean} [ahead] the row is known (the next answer follows from the last): taps that come while the
  *   scene is still answering are kept and answer the next questions in turn. Only taps that turn out right are
  *   taken; the first one that does not empties the queue without a word, so tapping everything is worth nothing
+ * @property {ItemId[]} [upcoming] with `ahead`: the answers of the questions after this one, in order, when the
+ *   mechanic knows them. A tap ahead is then shown as taken only when it is the next of them. Any other ends the
+ *   tapping ahead at once and is not shown as taken: a tile that sinks in and comes back without a word looks
+ *   like an answer that was accepted and then forgotten
  */
 
 /**
@@ -76,8 +80,9 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
   /**
    * A child who knows the row taps faster than the story moves: keep his taps, and show each as taken.
    * @param {Map<ItemId, HTMLElement>} tiles @param {HTMLElement} answered just tapped: a second tap on it means nothing
+   * @param {ItemId[]} [upcoming] the answers that follow, if the mechanic told them (see `upcoming` of an ask)
    */
-  function listenAhead(tiles, answered) {
+  function listenAhead(tiles, answered, upcoming) {
     stopEarly()
     /** @type {(() => void)[]} */
     const offs = []
@@ -86,6 +91,8 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
       offs.push(
         onTap(tile, () => {
           if (early.length >= MAX_AHEAD || early.some((tap) => tap.tile === tile)) return
+          // Known to be out of turn: not taken, and nothing after it is. What was taken before it stays.
+          if (upcoming && String(upcoming[early.length]) !== String(id)) return stopEarly()
           tile.dataset.ahead = ''
           early.push({ id, tile })
         }),
@@ -254,7 +261,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
 
             locked = true
             cleanup()
-            if (ask.ahead) listenAhead(ask.tiles, tile)
+            if (ask.ahead) listenAhead(ask.tiles, tile, ask.upcoming)
             if (ask.onCorrect) ask.onCorrect()
             else ctx.sfx.play('correct')
             const groupDone = step >= steps

@@ -1,0 +1,540 @@
+/*
+ * A meadow at dusk in midsummer, under a sky that takes nearly the whole picture.
+ * Tiles are plump five-pointed stars: pale while they wait, gold once they are lit.
+ */
+
+.theme-night {
+  --tile-bg: #fff1b8;
+  --tile-fg: #1c1650;
+  --tile-lip: #e0a436;
+  --board-bg: #0e2f3d;
+  /* Read by the connect mechanic: the colour of a ray between two stars. */
+  --ray: #ffe9a8;
+  /* Read by the gear-lever mechanic: a knob the colour of the owlet's scarf, on pale grooves. */
+  --knob-bg: #35c9b8;
+  --gate-line: rgb(196 204 255 / 0.3);
+
+  /*
+   * The faces of a star, as pictures: a shape with five rounded points cannot be had from a
+   * border radius, and a clip path would cut the edge under it away. Drawn by
+   * the same outline every time: the edge is that outline moved down, the lighter middle is it again, smaller.
+   */
+  --night-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpath id='s' d='M41.5 8.1Q50 -5.1 58.5 8.1L64.6 17.7Q69.3 24.9 77.6 27.1L88.6 30Q103.8 34 93.8 46.1L86.6 54.9Q81.2 61.6 81.7 70.1L82.3 81.5Q83.2 97.2 68.6 91.5L58 87.3Q50 84.2 42 87.3L31.4 91.5Q16.8 97.2 17.7 81.5L18.3 70.1Q18.8 61.6 13.4 54.9L6.2 46.1Q-3.8 34 11.4 30L22.4 27.1Q30.7 24.9 35.4 17.7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%23e0a436' transform='translate(0 5.5)'/%3E%3Cg%3E%3Cuse href='%23s' fill='%23fff1b8'/%3E%3Cuse href='%23s' fill='%23fffbe3' opacity='.75' transform='translate(15.00 15.93) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E");
+  --night-star-pressed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpath id='s' d='M41.5 8.1Q50 -5.1 58.5 8.1L64.6 17.7Q69.3 24.9 77.6 27.1L88.6 30Q103.8 34 93.8 46.1L86.6 54.9Q81.2 61.6 81.7 70.1L82.3 81.5Q83.2 97.2 68.6 91.5L58 87.3Q50 84.2 42 87.3L31.4 91.5Q16.8 97.2 17.7 81.5L18.3 70.1Q18.8 61.6 13.4 54.9L6.2 46.1Q-3.8 34 11.4 30L22.4 27.1Q30.7 24.9 35.4 17.7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%23e0a436' transform='translate(0 1.5)'/%3E%3Cg%3E%3Cuse href='%23s' fill='%23ffe58a'/%3E%3Cuse href='%23s' fill='%23fff3c0' opacity='.75' transform='translate(15.00 15.93) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E");
+  --night-star-wrong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpath id='s' d='M41.5 8.1Q50 -5.1 58.5 8.1L64.6 17.7Q69.3 24.9 77.6 27.1L88.6 30Q103.8 34 93.8 46.1L86.6 54.9Q81.2 61.6 81.7 70.1L82.3 81.5Q83.2 97.2 68.6 91.5L58 87.3Q50 84.2 42 87.3L31.4 91.5Q16.8 97.2 17.7 81.5L18.3 70.1Q18.8 61.6 13.4 54.9L6.2 46.1Q-3.8 34 11.4 30L22.4 27.1Q30.7 24.9 35.4 17.7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%238d84bd' transform='translate(0 5.5)'/%3E%3Cg%3E%3Cuse href='%23s' fill='%23dcd6f2'/%3E%3Cuse href='%23s' fill='%23eeeafb' opacity='.75' transform='translate(15.00 15.93) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E");
+  --night-star-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpath id='s' d='M41.5 8.1Q50 -5.1 58.5 8.1L64.6 17.7Q69.3 24.9 77.6 27.1L88.6 30Q103.8 34 93.8 46.1L86.6 54.9Q81.2 61.6 81.7 70.1L82.3 81.5Q83.2 97.2 68.6 91.5L58 87.3Q50 84.2 42 87.3L31.4 91.5Q16.8 97.2 17.7 81.5L18.3 70.1Q18.8 61.6 13.4 54.9L6.2 46.1Q-3.8 34 11.4 30L22.4 27.1Q30.7 24.9 35.4 17.7Z'/%3E%3C/defs%3E%3Cg transform='translate(0 -1.44)'%3E%3Cuse href='%23s' fill='%23ffcf33'/%3E%3Cuse href='%23s' fill='%23fff1a0' opacity='.75' transform='translate(15.00 15.93) scale(0.7)'/%3E%3C/g%3E%3C/svg%3E");
+  --night-fly-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='11' cy='11.5' rx='5.5' ry='3' transform='rotate(-32 11 11.5)' fill='%2393a7df'/%3E%3Cellipse cx='21' cy='11.5' rx='5.5' ry='3' transform='rotate(32 21 11.5)' fill='%2393a7df'/%3E%3Cellipse cx='16' cy='19' rx='4.2' ry='6' fill='%237287c4'/%3E%3Ccircle cx='16' cy='11.5' r='3.4' fill='%235f74ae'/%3E%3C/svg%3E");
+  --night-fly-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='14' fill='%23f4ff8a' opacity='.18'/%3E%3Ccircle cx='16' cy='18.5' r='10' fill='%23f4ff8a' opacity='.32'/%3E%3Cellipse cx='9.5' cy='10' rx='6.5' ry='3.6' transform='rotate(-32 9.5 10)' fill='%23dff3ff'/%3E%3Cellipse cx='22.5' cy='10' rx='6.5' ry='3.6' transform='rotate(32 22.5 10)' fill='%23dff3ff'/%3E%3Cellipse cx='16' cy='19.5' rx='5.4' ry='7.4' fill='%23ffe84a'/%3E%3Cellipse cx='16' cy='20.5' rx='3' ry='4.6' fill='%23fffbd0'/%3E%3Ccircle cx='16' cy='10.5' r='3.8' fill='%233a2f63'/%3E%3C/svg%3E");
+}
+
+/*
+ * How much of the bottom of a whole-screen scene is ground (see stage.css): room for the owlet
+ * above two rows of fireflies when upright, for one beside the other on the side. A phone with a
+ * bar for going home at its bottom edge gets that much more.
+ */
+.stage.theme-night.stage--overlay {
+  --ground: clamp(16vh, calc(150px + var(--safe-b)), 24vh);
+}
+@media (orientation: landscape) {
+  .stage.theme-night.stage--overlay {
+    --ground: clamp(16vh, calc(46px + 10vh), 24vh);
+  }
+}
+
+/* ── the tile: a star ──────────────────────────────────────────────── */
+
+.theme-night .tile__face {
+  position: relative;
+  /* Its own stack: the star and its glint are drawn under the number. */
+  z-index: 0;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  /* The number stands on the middle of the star, which is a little under the middle of its box. */
+  padding-top: min(4cqw, 4cqh);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  /* A star has less room inside than a square: two digits still read in one of 56 px. */
+  font-size: min(44cqw, 44cqh);
+  transition: rotate 0.15s ease-out;
+}
+.theme-night .tile[data-wide] .tile__face {
+  font-size: min(34cqw, 34cqh);
+  letter-spacing: -0.05em;
+}
+.theme-night .tile__face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--night-star) center / 100% 100% no-repeat;
+}
+/* A glint on its shoulder that slides a little as the device leans: the star is glossy. */
+.theme-night .tile__face::after {
+  content: '';
+  position: absolute;
+  left: 28.5%;
+  top: 29.5%;
+  /* Over the star and under the number: it never covers a stroke of a digit. */
+  z-index: -1;
+  width: 14%;
+  height: 7%;
+  border-radius: 50%;
+  background: #fff;
+  rotate: -36deg;
+  /* The face knows the lean (`leans`); its glint has to ask for it. */
+  --lean-x: inherit;
+  --lean-y: inherit;
+  translate: calc(var(--lean-x, 0) * min(3cqw, 3cqh)) calc(var(--lean-y, 0) * min(2.5cqw, 2.5cqh));
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Pressed, or tapped ahead and waiting for its turn: sunk onto its edge and a little smaller. */
+.theme-night .tile[data-pressed] .tile__face,
+.theme-night .tile[data-ahead] .tile__face {
+  translate: 0 min(4cqw, 4cqh);
+  scale: 0.94;
+  box-shadow: none;
+}
+.theme-night .tile[data-pressed] .tile__face::before,
+.theme-night .tile[data-ahead] .tile__face::before {
+  background-image: var(--night-star-pressed);
+}
+
+/* Not this one: it goes pale, loses its glint and hangs askew while it shakes. */
+.theme-night .tile[data-wrong] .tile__face {
+  rotate: -11deg;
+}
+.theme-night .tile[data-wrong] .tile__face::before {
+  background-image: var(--night-star-wrong);
+}
+.theme-night .tile[data-wrong] .tile__face::after {
+  opacity: 0;
+}
+
+/*
+ * A star that is a point of a drawing (`data-point`) and is lit: gold, without its edge and its
+ * number, in a warm halo that flashes once as it lights. The halo takes the place of the glint.
+ */
+.theme-night .tile[data-point][data-done] .tile__face {
+  color: transparent;
+}
+.theme-night .tile[data-point][data-done] .tile__face::before {
+  background-image: var(--night-star-lit);
+}
+.theme-night .tile[data-point][data-done] .tile__face::after {
+  left: -85%;
+  top: -85%;
+  z-index: -2;
+  width: 270%;
+  height: 270%;
+  background: radial-gradient(closest-side, rgb(255 226 130 / 0.6), rgb(255 205 100 / 0.24) 46%, rgb(255 190 90 / 0));
+  rotate: none;
+  translate: none;
+  animation: night-light-up 0.55s ease-out;
+}
+@keyframes night-light-up {
+  from {
+    scale: 2.1;
+    opacity: 0.1;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* ── the scene ─────────────────────────────────────────────────────── */
+
+/*
+ * Every measure hangs on --land, the height of the band of ground: the hills, the lake and the
+ * grass share it out, the owlet and its fireflies stand in it, and the glow of the sunset is as
+ * tall as it. The band is laid out in one of two ways:
+ * upright (this block): the fireflies lie in the grass across the whole width, and the owlet stands
+ * above them on the crest; in a wide scene (further down): the owlet stands in the corner and the
+ * fireflies beside it.
+ * The variables live on `.night`, a box that fills the scene: a size container cannot be styled by
+ * its own size, and its own container units would be the screen's.
+ */
+.night {
+  --land: min(42cqh, 62cqw);
+  /* A whole-screen scene reaches the bottom edge of a phone: keep clear of the bar that lives there. */
+  --foot: 0px;
+  /* From the sides: a margin, and as much again as the ground can slide when the device leans. */
+  --edge: calc(max(8px, 2cqw) + var(--lean-range, 3vmin) * 1.1);
+  --owl: min(var(--land) * 0.54, 40cqw);
+  --owl-foot: calc(var(--land) * 0.42);
+  --field-left: var(--edge);
+  --field-foot: calc(var(--land) * 0.05 + var(--foot));
+  --field-height: calc(var(--land) * 0.38 - var(--foot));
+  /* The disc of the moon, and how high its middle hangs: resting on the far hills. */
+  --moon: calc(var(--land) * 0.52);
+  --moon-height: calc(var(--land) * 0.98);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* From the lake up: the last of the sunset, as tall as the land, then the night. */
+  background: linear-gradient(
+    to top,
+    #ffc98a calc(var(--land) * 0.55),
+    #f78d63 calc(var(--land) * 0.9),
+    #cb4f7c calc(var(--land) * 1.22),
+    #84307f calc(var(--land) * 1.62),
+    #48216f calc(var(--land) * 2.15),
+    #1f1752 max(66%, var(--land) * 2.8),
+    #0a1030
+  );
+}
+@container scene (min-aspect-ratio: 5 / 4) {
+  .night {
+    --land: clamp(60px, 34cqh, 30cqw);
+    --owl: min(var(--land) * 0.88, 24cqw);
+    --owl-foot: calc(var(--land) * 0.07 + var(--foot));
+    --field-left: calc(var(--edge) + var(--owl) * 1.3 + 1.5cqw);
+    --field-foot: calc(var(--land) * 0.06 + var(--foot));
+    --field-height: calc(var(--land) * 0.44 - var(--foot));
+  }
+}
+/*
+ * The whole screen, with a board over the sky: the band is what the board leaves free, and the moon
+ * keeps under the board, where no star to tap can come to lie on it.
+ */
+.stage--overlay .night {
+  --land: var(--ground);
+  --foot: calc(var(--safe-b) * 0.6);
+  --moon: calc(var(--land) * 0.36);
+  --moon-height: calc(var(--land) * 0.81);
+}
+
+/* A layer of the picture. It is wider than the scene by as much as it can shift, so its edge never shows. */
+.night__layer {
+  --bleed: calc(var(--lean-range, 3vmin) * var(--reach, 1) + 1px);
+  position: absolute;
+  right: calc(var(--bleed) * -1);
+  bottom: calc(var(--bleed) * -1);
+  left: calc(var(--bleed) * -1);
+  /* Its own layer on the graphics card: leaning moves it without painting anything again. */
+  will-change: transform;
+}
+.night__layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.night__far-sky {
+  --depth: 0.1;
+  --reach: 0.1;
+  top: calc(var(--bleed) * -1);
+}
+
+/* The sparks stand at places of their own, so this layer has no edge to hide. */
+.night__sparks {
+  --depth: 0.28;
+  --reach: 0;
+  inset: 0;
+}
+.night__spark {
+  --spark: calc(clamp(8px, 2.6cqmin, 16px) * var(--size, 1));
+  position: absolute;
+  width: var(--spark);
+  height: var(--spark);
+  margin: calc(var(--spark) / -2) 0 0 calc(var(--spark) / -2);
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0.7;
+}
+.night__spark--warm {
+  background: #ffe9a8;
+}
+.night__spark.ambient {
+  animation: night-twinkle 3.4s ease-in-out var(--wait, 0s) infinite alternate;
+}
+@keyframes night-twinkle {
+  from {
+    scale: 0.6;
+    opacity: 0.25;
+  }
+  to {
+    scale: 1.1;
+    opacity: 1;
+  }
+}
+
+/* The drawing is the disc with its halo around it: the disc is six tenths of the box. */
+.night__moon {
+  --depth: 0.16;
+  --box: calc(var(--moon) / 0.6);
+  right: auto;
+  bottom: calc(var(--moon-height) - var(--box) / 2);
+  /* In a narrow scene its halo keeps off the edge. */
+  left: min(73% - var(--box) / 2, 96% - var(--box));
+  width: var(--box);
+  height: var(--box);
+}
+.night__cloud {
+  --depth: 0.36;
+  --cloud: calc(var(--land) * 0.95);
+  right: auto;
+  bottom: calc(var(--land) * 0.94);
+  left: calc(73% - var(--cloud) * 0.95);
+  width: var(--cloud);
+  height: calc(var(--cloud) * 0.2);
+  opacity: 0.85;
+}
+
+.night__far-hills {
+  --depth: 0.45;
+  --reach: 0.45;
+  height: calc(var(--land) * 0.96 + var(--bleed));
+}
+.night__mid-hills {
+  --depth: 0.7;
+  --reach: 0.7;
+  height: calc(var(--land) * 0.8 + var(--bleed));
+}
+/*
+ * The lake mirrors the sky, so it shifts against everything else: its far shore is a level line,
+ * and only the lights on the water are seen to move.
+ */
+.night__lake {
+  --depth: -0.5;
+  --reach: 0.5;
+  height: calc(var(--land) * 0.6 + var(--bleed));
+  background: linear-gradient(#f9a372, #d9607d calc(var(--land) * 0.16), #7c3a86 calc(var(--land) * 0.3));
+}
+.night__lake > svg {
+  height: calc(var(--land) * 0.15);
+}
+.night__meadow {
+  --depth: 1.1;
+  --reach: 1.1;
+  height: calc(var(--land) * 0.54 + var(--bleed));
+}
+
+/* Who stands in the meadow moves with it. Nothing here comes nearer to an edge than the layer can shift. */
+.night__cast {
+  --depth: 1.1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--land);
+}
+/*
+ * The ground is flat and near: it slides sideways under the eye, but hardly up or down. The band
+ * is short, and the fireflies at its foot must never leave the screen.
+ */
+.night .night__meadow,
+.night .night__cast {
+  translate: calc(var(--lean-x, 0) * var(--depth) * var(--lean-range, 3vmin))
+    calc(var(--lean-y, 0) * var(--depth) * var(--lean-range, 3vmin) * 0.25);
+}
+/* The owlet and its telescope on one box: 80 × 96 each, the telescope half behind the owlet. */
+.night__gazer {
+  position: absolute;
+  bottom: var(--owl-foot);
+  left: var(--edge);
+  width: calc(var(--owl) * 1.3);
+  height: var(--owl);
+}
+.night__owl,
+.night__scope {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--owl) * 0.8334);
+  height: 100%;
+}
+.night__scope {
+  left: calc(var(--owl) * 0.46);
+}
+.night__owl svg,
+.night__scope svg,
+.night__breath {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.night__breath {
+  transform-origin: 50% 100%;
+  animation: night-breathe 2.8s ease-in-out infinite alternate;
+}
+@keyframes night-breathe {
+  to {
+    scale: 1.025 0.97;
+  }
+}
+
+/*
+ * The step display: fireflies in rows of ten, with a gap after the fifth. As big as the field
+ * allows, whatever their number: two or twenty, and smaller still for more. The scene gives the
+ * number of columns, of rows and of gaps in a row (see setFlies).
+ */
+.night__field {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--field-foot);
+  left: var(--field-left);
+  display: grid;
+  place-items: center;
+  height: var(--field-height);
+}
+.night__flies {
+  --gap: clamp(3px, 1.2cqw, 10px);
+  --fly: min(
+    clamp(30px, 10cqmin, 46px),
+    (100cqw - var(--field-left) - var(--edge) - var(--gap) * var(--gaps, 1) - 1px) / var(--cols, 10),
+    var(--field-height) / var(--rows, 1)
+  );
+  display: flex;
+  flex-wrap: wrap;
+  /* A hair to spare, or a rounded-up pixel would send the tenth to the next row. */
+  width: calc(var(--fly) * var(--cols, 10) + var(--gap) * var(--gaps, 1) + 1px);
+}
+/* Asleep: a small dim beetle. Awake: bigger, bright, in its own glow; not the colour alone. */
+.night__fly {
+  width: var(--fly);
+  height: var(--fly);
+  background: var(--night-fly-off) center / 70% no-repeat;
+}
+.night__fly[data-lit] {
+  background-image: var(--night-fly-on);
+  background-size: 100%;
+}
+.night__fly:nth-child(10n + 6) {
+  margin-left: var(--gap);
+}
+/*
+ * The whole screen on its side: the field is long and low, so more than ten lie in rows of twenty,
+ * two tens with a wider gap between them, and are twice as big as they would be in rows of ten.
+ */
+@container scene (min-aspect-ratio: 5 / 4) {
+  .stage--overlay .night__flies {
+    --cols: var(--wide-cols, 10);
+    --rows: var(--wide-rows, 1);
+    --gaps: var(--wide-gaps, 1);
+  }
+  .stage--overlay .night__fly:nth-child(20n + 11) {
+    margin-left: calc(var(--gap) * 2);
+  }
+}
+
+/* A shooting star, placed by its head. Unseen until a big moment sends it across. */
+.night__comet {
+  --comet: clamp(84px, 30cqmin, 190px);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--comet);
+  height: calc(var(--comet) / 3);
+  margin: calc(var(--comet) / -6) 0 0 calc(var(--comet) / -6);
+  opacity: 0;
+  will-change: transform;
+}
+.night__comet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── constellations lit: one for each stage, between the two round buttons ── */
+
+.night__signs {
+  /* Shrinks until the row fits between the buttons, whatever the number of stages. */
+  --sign: clamp(26px, min(10cqmin, (100cqw - 2 * var(--tap) - 76px) / var(--signs, 3) - 4px), 52px);
+  position: absolute;
+  /* Level with the middle of the buttons. */
+  top: calc(var(--safe-t) + 10px + (var(--tap) - var(--sign) - 10px) / 2);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(10 12 44 / 0.55);
+}
+.night__sign {
+  width: var(--sign);
+  height: var(--sign);
+}
+.night__sign svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/*
+ * Still to light: a faint sketch in dots, and smaller. Lit: the stars and their rays. On the
+ * drawing, not on its box: GSAP moves the box (see the note in stage.css).
+ */
+.night__sign .sign__on,
+.night__sign[data-lit] .sign__off {
+  opacity: 0;
+}
+.night__sign[data-lit] .sign__on {
+  opacity: 1;
+}
+.night__sign:not([data-lit]) svg {
+  scale: 0.8;
+}
+
+/* A scene too narrow to hold the row between the buttons (a phone held sideways): under them. */
+@container scene (max-width: 310px) {
+  .night__signs {
+    --sign: clamp(24px, (100cqw - 44px) / var(--signs, 3) - 4px, 40px);
+    top: calc(var(--safe-t) + var(--tap) + 20px);
+  }
+  /* No voice: the task is shown under the speaker button, so the row keeps to the left of it. */
+  .scene--night:has(.hud[data-voice='off']) .night__signs {
+    --sign: clamp(24px, (100cqw - var(--tap) - 52px) / var(--signs, 3) - 4px, 40px);
+    left: calc(var(--safe-l) + 12px);
+    translate: none;
+  }
+}
+/*
+ * The whole screen upright, and no voice: the task is shown beside the speaker button, so the row
+ * keeps to the left of it, next to the home button, and its marks get as small as that takes.
+ */
+@media (orientation: portrait) {
+  .stage--overlay:has(> .hud[data-voice='off']) .night__signs {
+    --sign: clamp(16px, (100cqw - 3 * var(--tap) - 70px) / var(--signs, 3) - 4px, 40px);
+    left: calc(var(--safe-l) + var(--tap) + 18px);
+    translate: none;
+  }
+}
+/*
+ * The whole screen on its side: the board stands between the buttons, so the row goes down the
+ * free strip under the home button, as far as the land.
+ */
+@container scene (min-aspect-ratio: 1 / 1) {
+  .stage--overlay .night__signs {
+    --sign: clamp(
+      24px,
+      min(
+        var(--tap) - 14px,
+        (100cqh - var(--land) - var(--tap) - var(--safe-t) - 48px) / var(--signs, 3) - 4px
+      ),
+      52px
+    );
+    top: calc(var(--safe-t) + var(--tap) + 22px);
+    left: calc(var(--safe-l) + 12px + var(--tap) / 2);
+    flex-direction: column;
+    /* No plate behind them here: a dark round shape right under the home button reads as a button. */
+    padding: 0;
+    background: none;
+  }
+}
+
+/* ── the menu card ─────────────────────────────────────────────────── */
+
+.cover--night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0a1030, #2a1a5e 34%, #84307f 56%, #f78d63 78%);
+}
+.cover--night > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

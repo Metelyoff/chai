@@ -1,7 +1,7 @@
 import bananaIcon from '~icons/fluent-emoji-flat/banana'
 import basketIcon from '~icons/fluent-emoji-flat/basket'
 import { gsap, pop, wobble } from '../../anim.js'
-import { buildScene, cover, setMarks } from './scene.js'
+import { buildScene, cover, setMarks, setMeal } from './scene.js'
 import './theme.css'
 
 /**
@@ -29,7 +29,7 @@ export default {
     /** A new meal: empty places for the bananas. The monkey drops in from the trees once. */
     enter(refs, { group, groups, steps }, ctx) {
       if (group === 0) setMarks(refs.flowers, groups, refs.flowerIcon)
-      setMarks(refs.snacks, steps, refs.bananaIcon)
+      setMeal(refs.snacks, steps, refs.bananaIcon)
       const timeline = gsap.timeline()
       if (group === 0) {
         return timeline
@@ -74,6 +74,8 @@ export default {
 
       const flower = /** @type {HTMLElement | undefined} */ (refs.flowers.children[group])
       const meal = /** @type {HTMLElement[]} */ ([...refs.snacks.children])
+      // One after the other, but a long meal is gone as fast as a meal of ten: he is waiting.
+      const apart = Math.min(0.05, 0.5 / meal.length)
       timeline
         .call(() => ctx.sfx.fanfare())
         // Where the monkey is can only be measured now, with the scene on screen.
@@ -87,12 +89,12 @@ export default {
               scale: 0.3,
               opacity: 0,
               duration: 0.4,
-              delay: i * 0.05,
+              delay: i * apart,
               ease: 'power2.in',
             })
           })
         })
-        .to({}, { duration: 0.4 + meal.length * 0.05 })
+        .to({}, { duration: 0.4 + meal.length * apart })
         .to(refs.monkey, { y: '-45%', rotation: -360, duration: 0.55, ease: 'power2.out' })
         .to(refs.monkey, { y: 0, duration: 0.3, ease: 'bounce.out' })
         .set(refs.monkey, { rotation: 0 })

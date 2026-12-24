@@ -29,6 +29,8 @@ export const STRINGS = {
     cs: 'Počítej pozpátku. První číslo je {name}.',
   },
   nextIs: { uk: 'Тепер {name}.', en: 'Now {name}.', cs: 'Teď {name}.' },
+  // The task of a row that is joined (stars of a figure). The first item is said after it with `nextIs`.
+  joinInOrder: { uk: "З'єднуй по порядку.", en: 'Join them in order.', cs: 'Spojuj popořadě.' },
   // A mistake that costs one step. What is due now is said after it with `nextIs`.
   stepBack: { uk: 'Це {got}. Крок назад.', en: 'This is {got}. One step back.', cs: 'To je {got}. Krok zpět.' },
   missing: { uk: 'Яке число загубилось?', en: 'Which number is missing?', cs: 'Které číslo se ztratilo?' },
@@ -64,6 +66,18 @@ export const STRINGS = {
   holdHint: { uk: 'Утримуйте дві секунди', en: 'Hold for two seconds', cs: 'Držte dvě sekundy' },
   close: { uk: 'Закрити', en: 'Close', cs: 'Zavřít' },
   sound: { uk: 'Звук і голос', en: 'Sound and voice', cs: 'Zvuk a hlas' },
+  tilt: {
+    uk: 'Картинка рухається від нахилу',
+    en: 'The picture moves when tilted',
+    cs: 'Obrázek se hýbe při naklonění',
+  },
+  // On a device that gives its motion sensor only after a tap (iOS): the button that asks for it.
+  tiltAsk: { uk: 'Дозволити датчик руху', en: 'Allow the motion sensor', cs: 'Povolit snímač pohybu' },
+  tiltNone: {
+    uk: 'Цей пристрій не повідомляє про нахил: гра та сама, лише без руху картинки.',
+    en: 'This device does not report its tilt: the game is the same, only the picture stays still.',
+    cs: 'Toto zařízení nehlásí naklonění: hra je stejná, jen se obrázek nehýbe.',
+  },
   progressFor: { uk: 'Прогрес для мови', en: 'Progress in', cs: 'Postup pro jazyk' },
   voiceNone: {
     uk: 'На цьому пристрої немає голосу для цієї мови: завдання показується на екрані.',
@@ -90,9 +104,9 @@ export const STRINGS = {
   mixupsEmpty: { uk: 'Поки немає помилок.', en: 'No mistakes yet.', cs: 'Zatím žádné chyby.' },
   reset: { uk: 'Скинути прогрес', en: 'Reset progress', cs: 'Vymazat postup' },
   resetAsk: {
-    uk: 'Стерти зірки, рівні й статистику для всіх мов?',
-    en: 'Erase stars, levels and statistics for all languages?',
-    cs: 'Vymazat hvězdy, úrovně a statistiky pro všechny jazyky?',
+    uk: 'Стерти зірки, рівні, статистику й колекцію для всіх мов?',
+    en: 'Erase stars, levels, statistics and the collection for all languages?',
+    cs: 'Vymazat hvězdy, úrovně, statistiky a sbírku pro všechny jazyky?',
   },
   resetYes: { uk: 'Стерти', en: 'Erase', cs: 'Vymazat' },
   cancel: { uk: 'Скасувати', en: 'Cancel', cs: 'Zrušit' },
@@ -126,6 +140,7 @@ export const SPOKEN = {
   countUp: 'task',
   countDown: 'task',
   nextIs: 'task',
+  joinInOrder: 'task',
   missing: 'task',
   howMany: 'task',
   found: 'found',

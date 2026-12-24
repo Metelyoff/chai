@@ -82,6 +82,46 @@
   }
 }
 
+/*
+ * A board laid over the scene: a mechanic with `layout: 'overlay'` in a theme that is a `backdrop`.
+ * The scene is the whole screen and the board floats in its sky. --ground is how much of the bottom
+ * belongs to the theme's ground, a length in vh (a percentage would be taken from the width); a
+ * theme may set it from 16vh to 24vh. Nothing to tap goes there, so the bottom edge stays free.
+ * The top corners belong to the two round buttons: an upright board starts under them, a board on
+ * its side stands between them.
+ */
+.stage.stage--overlay {
+  --ground: 22vh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.stage--overlay > .stage__scene,
+.stage--overlay > .stage__board {
+  grid-area: 1 / 1;
+}
+.stage--overlay > .stage__board {
+  z-index: 1;
+  margin: calc(var(--safe-t) + var(--tap) + 22px) calc(var(--safe-r) + 16px)
+    max(var(--ground), calc(var(--safe-b) + 30px)) calc(var(--safe-l) + 16px);
+}
+@media (orientation: landscape) {
+  .stage--overlay > .stage__board {
+    margin: calc(var(--safe-t) + 14px) calc(var(--safe-r) + var(--tap) + 24px)
+      max(var(--ground), calc(var(--safe-b) + 26px)) calc(var(--safe-l) + var(--tap) + 24px);
+  }
+}
+
+/*
+ * With no voice the target stands under the speaker button, and that is where an upright board
+ * begins: a star there could not be tapped. Over such a board it stands beside the button, in the
+ * strip between the two. On its side the board is between the buttons and the target is clear of it.
+ */
+@media (orientation: portrait) {
+  .stage--overlay > .hud .hud__say {
+    flex-direction: row-reverse;
+  }
+}
+
 /* ── the two round buttons over the scene ──────────────────────────── */
 
 .hud {
@@ -529,6 +569,168 @@
     place-self: end center;
     margin: 0 0 var(--inset);
   }
+}
+
+/*
+ * Stars to join (the connect mechanic). A star keeps its size on every screen; where it stands is
+ * the mechanic's business: it moves the spot, a point without a size, from the middle of the board.
+ * The tile inside is centred with margins, never with a transform: the theme's timelines own those.
+ * A theme colours the rays with --ray. The rules for the sky itself name the board it lies on: the
+ * scenes of some themes have a sky of their own.
+ */
+.stage__board > .sky {
+  /* 56 px on the smallest phone (320), 64 from 360 px wide, 92 on a tablet. */
+  --star: clamp(56px, 20vmin - 8px, 92px);
+  position: relative;
+  width: 100cqw;
+  height: 100cqh;
+  /*
+   * The camera shows a part of the figure, and the rest of it runs on past the board. A board of its
+   * own is a window: the sky ends where the board's margins do (these are the smallest they get).
+   */
+  clip-path: inset(-14px -16px -26px -16px);
+}
+/*
+ * Over a scene that is the whole screen the sky has one edge only: the ground. The board ends where
+ * the theme's ground begins, and a ray must not run on over its hills.
+ */
+.stage--overlay > .stage__board > .sky {
+  clip-path: inset(-100vmax -100vmax -16px -100vmax);
+}
+.sky__spot,
+.sky__figure {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+/* A star of a frame the camera has not come to: out of sight, and nothing to tap. */
+.sky__spot[data-later] {
+  visibility: hidden;
+}
+.sky__spot > .tile {
+  position: absolute;
+  width: var(--star);
+  height: var(--star);
+  margin: calc(var(--star) / -2) 0 0 calc(var(--star) / -2);
+}
+/* A star that is lit stays bright and gets small: it is part of the picture now, not an answer. */
+.sky__spot > .tile[data-done] {
+  opacity: 1;
+}
+.sky__spot .tile__face {
+  transition: scale 0.2s ease-out;
+}
+.sky__spot > .tile[data-done] .tile__face {
+  scale: 0.45;
+}
+/* When the figure is joined they are the joints of its picture, and must not hide it. */
+.sky[data-joined] .tile[data-done] .tile__face {
+  scale: 0.32;
+}
+
+/* The drawing under the stars: the picture, and over it the rays. Never in the way of a finger. */
+.sky__figure {
+  --ray-width: clamp(3px, 0.9vmin, 6px);
+  pointer-events: none;
+}
+/*
+ * The picture of the finished figure. The mechanic gives it the size of the field and carries it
+ * with the camera; it shows when the last star is lit.
+ */
+.sky__art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.sky__art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A ray is a line of a fixed length that the mechanic turns and stretches from its start… */
+.sky__line {
+  position: absolute;
+  left: 0;
+  top: calc(var(--ray-width) / -2);
+  height: var(--ray-width);
+  transform-origin: 0 50%;
+}
+/* …and the light in it, which grows from the same end. */
+.sky__beam {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ray, var(--sun));
+  transform-origin: 0 50%;
+}
+
+/*
+ * An album of figures (kit/ui/album.js): every figure of a collection as a small mark, in a grid
+ * that fills the box it is put into. The grid's shape comes from the script (--cols, --side). A
+ * found figure is its picture under rays; one that is not found yet is its stars alone, faint.
+ * A theme colours rays and stars with --ray, as on the board of stars.
+ */
+.album {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.album[hidden] {
+  display: none;
+}
+.album__sheet {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), var(--side, 0px));
+  opacity: 0;
+}
+.album__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--side, 0px);
+  height: var(--side, 0px);
+}
+/* Every place in the album is a faint round window, so the ones still empty read as places to fill. */
+.album__cell::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16);
+}
+.album__mark {
+  position: relative;
+  display: block;
+  width: 78%;
+  height: 78%;
+}
+.album__mark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.album__star {
+  fill: var(--ray, var(--sun));
+}
+.album__rays {
+  fill: none;
+  stroke: var(--ray, var(--sun));
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.album__cell:not([data-found]) .album__star {
+  opacity: 0.6;
 }
 
 /* ── the win ───────────────────────────────────────────────────────── */

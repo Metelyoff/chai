@@ -41,6 +41,9 @@ export default {
       // A short code shows its digits; a long one becomes a row of studs.
       if (steps > 4) refs.lock.dataset.compact = ''
       else delete refs.lock.dataset.compact
+      // Studs stand five to a row, in up to three rows. A longer code gets more of them in a row
+      // and smaller, never a fourth row: the plate has to stay on the chest.
+      refs.lock.style.setProperty('--across', String(Math.max(5, Math.ceil(steps / 3))))
       refs.lock.replaceChildren(...Array.from({ length: steps }, () => h('span', { class: 'lock__slot' })))
 
       return gsap

@@ -3,6 +3,7 @@ import { starsFor } from '../engine/progress.js'
 import { Aborted, createScope } from '../engine/scope.js'
 import { play } from './anim.js'
 import { createSession } from './flow/round.js'
+import { attachLean } from './lean.js'
 import { showCelebration } from './ui/celebration.js'
 import { createPrompt } from './ui/prompt.js'
 
@@ -25,6 +26,8 @@ import { createPrompt } from './ui/prompt.js'
  *
  * Layout: a decorative scene (top in portrait, left in landscape) with the two round buttons
  * over it, and the board with the answer tiles in the rest. Nothing to tap sits at the bottom edge.
+ * A mechanic whose board may lie over the scene (`layout: 'overlay'`), in a theme whose scene can
+ * be the whole screen (`backdrop`), gets exactly that: `stage--overlay`, the board in the sky.
  *
  * @param {HTMLElement} root
  * @param {Run} run
@@ -33,13 +36,14 @@ import { createPrompt } from './ui/prompt.js'
 export function runLesson(root, run) {
   const { mechanic, theme, content, lesson, ctx } = run
   const scope = createScope({ speed: ctx.speed })
+  const overlay = mechanic?.layout === 'overlay' && theme.backdrop === true
 
   const scene = h('div', { class: 'stage__scene' })
   const board = h('div', { class: 'stage__board' })
   const stage = h(
     'div',
     {
-      class: `stage theme-${theme.id} mech-${mechanic?.id ?? 'custom'}`,
+      class: `stage theme-${theme.id} mech-${mechanic?.id ?? 'custom'}${overlay ? ' stage--overlay' : ''}`,
       data: { lesson: lesson?.id, level: run.levelIndex, state: 'playing' },
     },
     scene,
@@ -53,7 +57,9 @@ export function runLesson(root, run) {
 
   const refs = theme.build(scene, ctx)
   const prompt = createPrompt({ ctx, scope, onHome: run.onHome })
-  scene.append(prompt.element)
+  // Over a scene that is the whole screen the board lies above it, so the buttons go above both.
+  ;(overlay ? stage : scene).append(prompt.element)
+  attachLean(stage, { ctx, scope })
 
   const session = createSession({ ctx, scope, theme, refs, content, stage, prompt })
   /** @type {import('./types.js').Game} */

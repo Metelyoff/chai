@@ -139,3 +139,76 @@ describe('progress', () => {
     expect(p.lesson('uk', 'numbers-lock').stars).toBe(3)
   })
 })
+
+describe('collection', () => {
+  /** @type {ReturnType<typeof memoryStorage>} */
+  let storage
+  /** @type {ReturnType<typeof createProgress>} */
+  let progress
+
+  beforeEach(() => {
+    storage = memoryStorage()
+    progress = createProgress(storage)
+  })
+
+  it('starts empty', () => {
+    expect(progress.collection('figures')).toEqual({})
+  })
+
+  it('says a thing is new the first time only, and counts every time it is found', () => {
+    expect(progress.collect('figures', 'fox')).toBe(true)
+    expect(progress.collect('figures', 'fox')).toBe(false)
+    expect(progress.collect('figures', 'owl')).toBe(true)
+    expect(progress.collection('figures')).toEqual({ fox: 2, owl: 1 })
+  })
+
+  it('keeps one set apart from another', () => {
+    progress.collect('figures', 'fox')
+    expect(progress.collection('stickers')).toEqual({})
+  })
+
+  it('is one for all languages and is still there after a restart', () => {
+    progress.collect('figures', 'fox')
+    progress.recordRun('cs', 'numbers-lock', { stars: 3, levels: 2 })
+    expect(createProgress(storage).collection('figures')).toEqual({ fox: 1 })
+  })
+
+  it('hands out a copy, so nobody changes what is saved by accident', () => {
+    progress.collect('figures', 'fox')
+    progress.collection('figures').fox = 99
+    expect(progress.collection('figures')).toEqual({ fox: 1 })
+  })
+
+  it('is erased by a reset', () => {
+    progress.collect('figures', 'fox')
+    progress.reset()
+    expect(progress.collection('figures')).toEqual({})
+    expect(createProgress(storage).collection('figures')).toEqual({})
+  })
+
+  it('drops what is not a count when the saved data is damaged', () => {
+    storage.setItem(
+      'chai:v1',
+      JSON.stringify({ v: 1, langs: {}, collections: { figures: { fox: 2, owl: 'many', cat: -1 }, junk: 'oops' } }),
+    )
+    const loaded = createProgress(storage)
+    expect(loaded.collection('figures')).toEqual({ fox: 2 })
+    expect(loaded.collection('junk')).toEqual({})
+  })
+})
+
+describe('settings', () => {
+  it('has the tilt switched on until somebody switches it off, and remembers that', () => {
+    const storage = memoryStorage()
+    const progress = createProgress(storage)
+    expect(progress.settings().tilt).toBe(true)
+    progress.setSetting('tilt', false)
+    expect(createProgress(storage).settings().tilt).toBe(false)
+  })
+
+  it('gives data saved before the tilt existed the default', () => {
+    const storage = memoryStorage()
+    storage.setItem('chai:v1', JSON.stringify({ v: 1, settings: { sound: false, lang: 'cs' }, langs: {} }))
+    expect(createProgress(storage).settings()).toEqual({ sound: false, lang: 'cs', tilt: true })
+  })
+})

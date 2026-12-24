@@ -41,6 +41,7 @@ export function showShowcase(root) {
     h('a', { text: '← menu', attrs: { href: '#/' } }),
     // The listening page exists on the dev server only (the showcase is also in test mode).
     import.meta.env.DEV && h('a', { text: 'voice →', attrs: { href: '#/dev/voice' } }),
+    h('a', { text: 'figures →', attrs: { href: '#/dev/figures' } }),
     problems.length > 0 && h('pre', { text: problems.join('\n') }),
     h(
       'table',

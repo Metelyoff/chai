@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { LANG_IDS } from '../../src/engine/i18n.js'
+import * as registry from '../../src/engine/registry.js'
 import { sentenceId, splitSentences } from '../../src/engine/sentences.js'
-import { gameLines, spokenLines } from '../../src/kit/voice-lines.js'
+import { figures as gameFigures } from '../../src/kit/figures.js'
+import { gameLines, gameSources, spokenLines } from '../../src/kit/voice-lines.js'
 import { SPOKEN, STRINGS } from '../../src/strings.js'
 import { TOPICS } from '../../src/topics.js'
+
+/** @typedef {import('../../src/kit/types.js').Lang} Lang */
 
 /** The same text in the three languages, told apart by a prefix. @param {string} text */
 const all = (text) => ({ uk: text, en: text, cs: text })
@@ -86,6 +90,146 @@ describe('spokenLines', () => {
   })
 })
 
+describe('a long content set', () => {
+  const strings = {
+    find: all('Find {name}.'),
+    next: all('Now {name}.'),
+    hint: all('This is {got}. We want {want}.'),
+  }
+  const spoken = /** @type {const} */ ({ find: 'task', next: 'task', hint: 'hint' })
+  const stars = { id: 'stars', long: true, items: [{ names: all('sun') }] }
+
+  /**
+   * A mechanic made for long sets.
+   * @param {{ id?: string, speaks?: string[], supports?: (content: { id: string }) => boolean }} [extra]
+   */
+  const join = (extra = {}) => ({ id: 'join', long: true, supports: () => true, ...extra })
+
+  /** The sentences that say "sun" inside them. @param {Parameters<typeof lines>[0]['mechanics']} [mechanics] */
+  const sunny = (mechanics) =>
+    texts(lines({ strings, spoken, contents: [stars], mechanics })).filter(
+      (text) => text !== 'sun' && text.includes('sun'),
+    )
+
+  it('is said in the sentences its mechanic lists, and in no other', () => {
+    expect(sunny([join({ speaks: ['next'] })])).toEqual(['Now sun.'])
+  })
+
+  it('is said in every sentence of a listed phrase', () => {
+    expect(sunny([join({ speaks: ['hint'] })])).toEqual(['This is sun.', 'We want sun.'])
+  })
+
+  it('is said in every sentence by a mechanic that does not list what it speaks', () => {
+    expect(sunny([join()])).toEqual(['Find sun.', 'Now sun.', 'This is sun.', 'We want sun.'])
+  })
+
+  it('is said in no sentence by a mechanic that lists nothing', () => {
+    expect(sunny([join({ speaks: [] })])).toEqual([])
+  })
+
+  it('gets the sentences of every mechanic that can teach it', () => {
+    const mechanics = [join({ speaks: ['find'] }), join({ id: 'trace', speaks: ['next'] })]
+    expect(sunny(mechanics)).toEqual(['Find sun.', 'Now sun.'])
+  })
+
+  it('gets nothing from a mechanic that is not made for long sets', () => {
+    const tap = { id: 'tap', speaks: ['find'], supports: () => true }
+    expect(sunny([{ id: 'tap', supports: () => true }])).toEqual([])
+    expect(sunny([tap, join({ speaks: ['next'] })])).toEqual(['Now sun.'])
+  })
+
+  it('gets nothing from a mechanic that does not support it, asked about the set itself', () => {
+    expect(sunny([join({ supports: (content) => content.id !== 'stars' })])).toEqual([])
+    expect(sunny([join({ speaks: ['next'], supports: (content) => content.id === 'stars' })])).toEqual(['Now sun.'])
+  })
+
+  it('is said in no sentence when no mechanics are given', () => {
+    expect(sunny()).toEqual([])
+  })
+
+  it('still gets the bare name of every item', () => {
+    expect(lines({ contents: [stars] }).en.map(({ text, tone, from }) => ({ text, tone, from }))).toEqual([
+      { text: 'sun', tone: 'count', from: ['stars.sun'] },
+    ])
+  })
+
+  it('leaves a short set in every sentence, whatever the mechanics list', () => {
+    const mechanics = [join({ speaks: [] }), { id: 'tap', speaks: ['find'], supports: () => false }]
+    expect(lines({ strings, spoken, contents, mechanics })).toEqual(lines({ strings, spoken, contents }))
+    expect(texts(lines({ strings, spoken, contents, mechanics }))).toContain('We want dog.')
+  })
+
+  it('comes after the short sets wherever it is listed, so it never moves their lines', () => {
+    const result = lines({ strings, spoken, contents: [stars, ...contents], mechanics: [join({ speaks: ['next'] })] })
+    expect(texts(result)).toEqual([
+      'Find cat.',
+      'Find dog.',
+      'Now cat.',
+      'Now dog.',
+      'Now sun.',
+      'This is cat.',
+      'This is dog.',
+      'We want cat.',
+      'We want dog.',
+      'cat',
+      'dog',
+      'sun',
+    ])
+  })
+
+  it('adds nothing for a name a short set already has', () => {
+    const zoo = { id: 'zoo', long: true, items: [{ names: all('cat') }, { names: all('owl') }] }
+    const result = lines({ strings, spoken, contents: [...contents, zoo], mechanics: [join({ speaks: ['next'] })] })
+    expect(texts(result)).toEqual([
+      ...texts(lines({ strings, spoken, contents })).slice(0, 4),
+      'Now owl.',
+      ...texts(lines({ strings, spoken, contents })).slice(4),
+      'owl',
+    ])
+    expect(result.en.find((line) => line.text === 'cat')?.from).toEqual(['pets.cat', 'zoo.cat'])
+  })
+})
+
+describe('figures', () => {
+  const fox = { id: 'fox', names: { uk: 'Лисиця!', en: 'A fox!', cs: 'Liška!' } }
+
+  it('adds the name of every figure as one glad line', () => {
+    const result = lines({ figures: [fox, { id: 'owl', names: all('An owl!') }] })
+    expect(result.en.map(({ text, tone, from }) => ({ text, tone, from }))).toEqual([
+      { text: 'A fox!', tone: 'cheer', from: ['figure.fox'] },
+      { text: 'An owl!', tone: 'cheer', from: ['figure.owl'] },
+    ])
+    expect(result.uk[0]).toEqual({
+      id: sentenceId('Лисиця!'),
+      lang: 'uk',
+      text: 'Лисиця!',
+      tone: 'cheer',
+      from: ['figure.fox'],
+    })
+  })
+
+  it('refuses a figure name of two sentences, naming the figure and the language', () => {
+    const figures = [{ id: 'fox', names: { ...fox.names, en: 'Look! A fox!' } }]
+    expect(() => lines({ figures })).toThrow(/fox.*en.*Look! A fox!/)
+  })
+
+  it('refuses a figure name with nothing to say', () => {
+    const figures = [{ id: 'fox', names: { ...fox.names, cs: ' ' } }]
+    expect(() => lines({ figures })).toThrow(/fox.*cs/)
+  })
+
+  it('refuses a figure name that a phrase says in another tone', () => {
+    expect(() => lines({ strings: { a: all('A fox!') }, spoken: { a: 'task' }, figures: [fox] })).toThrow(
+      /A fox!.*task.*cheer/,
+    )
+  })
+
+  it('says figures after the themes and before the bare names', () => {
+    const themes = [{ id: 'sea', phrases: { intro: all('In.'), groupDone: all('Mid.'), win: all('Out.') } }]
+    expect(texts(lines({ contents, themes, figures: [fox] }))).toEqual(['In.', 'Mid.', 'Out.', 'A fox!', 'cat', 'dog'])
+  })
+})
+
 describe('the lines of the game', () => {
   it('can be listed', () => {
     const result = gameLines()
@@ -105,5 +249,117 @@ describe('the lines of the game', () => {
       expect(splitSentences(line.text)).toEqual([line.text])
       expect(line.id).toBe(sentenceId(line.text))
     }
+  })
+
+  it('are made of the whole game: its mechanics and its figures too', () => {
+    const sources = gameSources()
+    expect(sources.contents).toEqual([...registry.contents.values()])
+    expect(sources.themes).toEqual([...registry.themes.values()])
+    expect(sources.mechanics).toEqual([...registry.mechanics.values()])
+    expect(sources.figures).toEqual([...gameFigures.values()])
+    expect(gameLines()).toEqual(spokenLines(sources))
+  })
+})
+
+/*
+ * Every sentence is a recording somebody pays for. The whole list grows with each figure and theme,
+ * so a part is pinned by what the list loses without it.
+ */
+describe('what the game costs to record', () => {
+  const sources = gameSources()
+  const full = gameLines()
+
+  /**
+   * The lines that are said only because of what `fewer` leaves out.
+   * @param {Lang} lang
+   * @param {Partial<ReturnType<typeof gameSources>>} fewer
+   */
+  const owedTo = (lang, fewer) => {
+    const rest = new Set(spokenLines({ ...sources, ...fewer })[lang].map((line) => line.id))
+    return full[lang].filter((line) => !rest.has(line.id))
+  }
+
+  // Recorded as they stand here: a changed letter is ten recordings made again.
+  const TEENS = {
+    uk: [
+      'одинадцять',
+      'дванадцять',
+      'тринадцять',
+      'чотирнадцять',
+      "п'ятнадцять",
+      'шістнадцять',
+      'сімнадцять',
+      'вісімнадцять',
+      "дев'ятнадцять",
+      'двадцять',
+    ],
+    en: [
+      'eleven',
+      'twelve',
+      'thirteen',
+      'fourteen',
+      'fifteen',
+      'sixteen',
+      'seventeen',
+      'eighteen',
+      'nineteen',
+      'twenty',
+    ],
+    cs: [
+      'jedenáct',
+      'dvanáct',
+      'třináct',
+      'čtrnáct',
+      'patnáct',
+      'šestnáct',
+      'sedmnáct',
+      'osmnáct',
+      'devatenáct',
+      'dvacet',
+    ],
+  }
+
+  it.each(LANG_IDS)('%s: the numbers to twenty cost 40 sentences, four for each new name', (lang) => {
+    const added = owedTo(lang, { contents: sources.contents.filter((content) => content.id !== 'numbers-big') })
+    // The name on its own, after "now", and in the two sentences of the hint after a mistake.
+    expect(added.filter((line) => line.tone === 'count').map((line) => line.text)).toEqual(TEENS[lang])
+    expect(added.filter((line) => line.from.includes('nextIs')).length).toBe(10)
+    expect(added.filter((line) => line.from.includes('wrongHint')).length).toBe(20)
+    expect(added.length).toBe(40)
+  })
+
+  it.each(LANG_IDS)('%s: every figure costs one sentence, its name', (lang) => {
+    expect(sources.figures.length).toBeGreaterThan(0)
+    for (const figure of sources.figures) {
+      const added = owedTo(lang, { figures: sources.figures.filter((other) => other !== figure) })
+      expect(added.map((line) => line.from), figure.id).toEqual([[`figure.${figure.id}`]])
+    }
+  })
+})
+
+// Here and not with the other content sets because of what is at stake: its names are the recordings above.
+describe('the numbers to twenty', () => {
+  const big = registry.contents.get('numbers-big')
+  const small = registry.contents.get('numbers')
+
+  it('are a long set, in order and countable, of 1 to 20', () => {
+    expect(big).toMatchObject({ ordered: true, countable: true, long: true })
+    expect(big?.items.map((item) => [item.id, item.value, item.glyph])).toEqual(
+      Array.from({ length: 20 }, (_, index) => [index + 1, index + 1, String(index + 1)]),
+    )
+  })
+
+  it('begin with the very items of `numbers`, so their names can never differ', () => {
+    expect(big?.items.length).toBe(20)
+    for (const item of big?.items.slice(0, 10) ?? []) expect(small?.items, String(item.id)).toContain(item)
+  })
+
+  it('keep every mix-up of `numbers` that lies among them, and know some among the teens', () => {
+    const ids = big?.items.map((item) => item.id) ?? []
+    const kept = small?.confusables.filter((group) => group.every((id) => ids.includes(id))) ?? []
+    expect(kept.length).toBeGreaterThan(0)
+    for (const group of kept) expect(big?.confusables).toContainEqual(group)
+    expect(big?.confusables).toContainEqual([16, 19])
+    expect(big?.confusables).toContainEqual([12, 20])
   })
 })

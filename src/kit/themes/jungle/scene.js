@@ -38,6 +38,20 @@ export function setMarks(row, count, svg) {
 }
 
 /**
+ * Lay the places of a meal: `count` bananas in rows of five. A meal of more than two rows tells
+ * the style how many rows it has, so that the bananas can shrink and stay clear of the buttons.
+ * @param {HTMLElement} row
+ * @param {number} count
+ * @param {string} svg
+ */
+export function setMeal(row, count, svg) {
+  setMarks(row, count, svg)
+  if (count > 10) row.dataset.rows = String(Math.ceil(count / 5))
+  else delete row.dataset.rows
+  row.style.setProperty('--rows', String(Math.ceil(count / 5)))
+}
+
+/**
  * Draw the clearing. Returns the pieces the timelines move.
  * @param {HTMLElement} scene
  */

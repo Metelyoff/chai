@@ -186,8 +186,11 @@ test.describe('gears: a lever on a gate, and a mistake costs one gear', () => {
     // While the sled is still moving: the wrong gear, then the right one.
     await page.waitForTimeout(150)
     await page.locator('.tile[data-value="5"]').click({ force: true })
+    // It is not shown as taken, only to be given back without a word.
+    expect(await page.locator('.tile[data-value="5"]').getAttribute('data-ahead')).toBeNull()
     await page.waitForTimeout(150)
     await page.locator('.tile[data-value="2"]').click({ force: true })
+    expect(await page.locator('.tile[data-value="2"]').getAttribute('data-ahead')).toBeNull()
 
     // Neither was taken: the second gear is still due, and nothing was written down as a mix-up.
     await page.waitForTimeout(2500)

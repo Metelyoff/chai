@@ -375,6 +375,20 @@
   scale: 0.94;
 }
 
+/* Under the switch of the tilt: a button where the device gives its motion sensor only when asked
+   from a tap, or a line saying that the picture will stay still here. Never both. */
+.pbtn.ptilt__ask {
+  min-height: 56px;
+  margin: 2px 0 16px;
+}
+/* Pressed by the browser's own click (see parent-corner.js), so it shows the press by itself. */
+.pbtn.ptilt__ask:active {
+  scale: 0.96;
+}
+.parents .ptilt__note {
+  margin: -4px 0 16px;
+}
+
 /* Whose progress: three languages, one chosen. */
 .ptabs {
   display: grid;
@@ -641,4 +655,25 @@
   color: var(--ink);
   font-weight: 800;
   text-decoration: none;
+}
+
+/* The figures page: each figure as it is joined, and as lines alone. */
+.dev-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-top: 16px;
+}
+.dev-figure {
+  margin: 0;
+}
+.dev-figure__views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.dev-figure pre {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
 }

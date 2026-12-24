@@ -23,6 +23,12 @@ child who cannot read is written there, not in the code.
 
 Most ideas are just a lesson.
 
+A new animal for [Constellations](parents-guide.md#constellations) is none of these: it is a figure,
+one file in `src/kit/figures/` with a name, the points in their order and a picture.
+`npm run figure` checks it, and a level that asks for its size or group picks it up by itself. How to
+make one is in [Figures](development.md#figures). Its name is one new sentence to record in each
+language.
+
 ## Example 1: a lesson from existing parts
 
 The showcase already has counting in space: stars to count into a crate. Publishing it as a lesson
@@ -56,7 +62,7 @@ import { defineLesson } from '../kit/define-lesson.js'
 export default defineLesson({
   id: 'numbers-stars',
   topic: 'numbers',
-  order: 5,
+  order: 6,
   title: { uk: 'Зірки для ракети', en: 'Stars for the rocket', cs: 'Hvězdy pro raketu' },
   mechanic: 'count',
   theme: 'space',
@@ -124,8 +130,8 @@ This creates the folder `farm/` in `src/kit/themes/` with three files. The resul
 | `theme.css` | the look of the scene and of the answer tiles |
 
 **2. Decide the world in one sentence**: who lives there, what the goal of a stage is, and what
-"one step closer" looks like. In the four themes there are, a stage is a chest to unlock, a
-rocket to fuel, a meal for a monkey and a sled race to win.
+"one step closer" looks like. In the five themes there are, a stage is a chest to unlock, a
+rocket to fuel, a meal for a monkey, a sled race to win and a constellation to light.
 
 **3. Write the phrases** in `theme.js`, in all three languages. No phrase may need a number to
 agree with a noun.
@@ -166,7 +172,8 @@ the top corners free; the home and speaker buttons sit there.
 
 **6. Animate the moments.** A theme animates `correct`, `wrong`, `progress` and `win`, and usually
 `enter`. `progress` is where the world moves: a step moves it a little, and `groupDone` is the big
-moment of the stage. A stage may have 2 steps or 10, so whatever shows the steps must fit both.
+moment of the stage. A stage may have 2 steps, 20 or more, so whatever shows the steps must fit them
+all.
 The optional `regress` undoes the last step, for a mechanic where a mistake costs one (`shift`); the
 generated theme already has it.
 
@@ -200,6 +207,22 @@ basket.
 documentation test fails until the page names the theme's id.
 
 A theme alone changes nothing on the menu; it gets there through a lesson, as in example 1.
+
+### Depth and a whole-screen world
+
+Both are optional; `night` does both.
+
+**Depth.** Give a layer of the scene the class `depth` and a `--depth`: small for far things, large
+for near ones, negative for a reflection. The layer then shifts as the device is tilted. Make it a
+little wider than the scene, or its edge shows. GSAP must animate a child of such an element, never
+the element itself. An element that wants the lean for a look of its own (a glint that slides) takes
+the class `leans` and uses `--lean-x` and `--lean-y` in its CSS; [Depth](kit-reference.md#depth) has
+the details.
+
+**A whole screen.** `backdrop: true` in `theme.js` says that the scene also works as the whole
+screen, with the board of an `overlay` mechanic (`connect`) laid over it. Keep its sky calm, and set
+`--ground`, the height at the bottom that belongs to the ground (from `16vh` to `24vh`), in
+`theme.css`. With the other mechanics the scene keeps its usual part of the screen, so check both.
 
 ## Two traps with GSAP
 
@@ -241,6 +264,9 @@ Both are described step by step in the
   phrase in [`src/strings.js`](../src/strings.js) with a few of the new names in place of `{name}`,
   in all three languages; a phrase that sounds wrong needs rewording for everybody. A new menu
   section is one more entry in [`src/topics.js`](../src/topics.js).
+- A set with more items than fit a board is marked `long`, as
+  [`numbers-big`](../src/kit/content/numbers-big.js) is. Only a mechanic that is `long` too takes it
+  (today `connect`), and only the sentences that mechanic says are recorded with its names.
 - A **mechanic** builds its tiles and calls the session: `session.start`, then for every stage
   `session.beginGroup` and one `session.ask` per step. Speaking, hints, the pause after a mistake,
   statistics and the theme's animations all happen inside `ask`; a mechanic does not redo them.
@@ -249,8 +275,9 @@ Both are described step by step in the
 
 The game speaks with recordings, one per sentence and language, and `npm run test` fails while a
 sentence it can say has none. A lesson made of existing parts usually adds no sentence. A theme
-adds its three phrases, a content set adds about seven sentences for each item, and a reworded
-phrase adds itself, each in three languages. How they are made, and what it takes, is in
+adds its three phrases, a figure adds its name, a content set adds about seven sentences for each new
+item (a `long` one only those its mechanics say: four with `connect`), and a reworded phrase adds
+itself, each in three languages. How they are made, and what it takes, is in
 [Recorded voice](development.md#recorded-voice).
 
 ## Before calling it done

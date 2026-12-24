@@ -14,11 +14,13 @@ import { h, icon } from '../../../engine/dom.js'
 export const cover = `<div class="cover cover--__ID__"><span class="icon">${heroIcon}</span></div>`
 
 /**
- * Fill a row with `count` marks: dim until lit.
+ * Fill a row with `count` marks: dim until lit. The style reads the count from `--n`: a stage may
+ * have two steps or thirty, and the marks shrink until the row fits the scene.
  * @param {HTMLElement} row
  * @param {number} count
  */
 export function setMarks(row, count) {
+  row.style.setProperty('--n', String(count))
   row.replaceChildren(...Array.from({ length: count }, () => h('span', { class: 'mark' })))
 }
 

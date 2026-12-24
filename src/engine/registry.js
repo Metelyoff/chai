@@ -1,3 +1,5 @@
+import { figureProblems } from '../kit/figures.js'
+import { canTeach } from '../kit/pairing.js'
 import { TOPICS } from '../topics.js'
 
 /** @typedef {import('../kit/types.js').Mechanic} Mechanic */
@@ -12,7 +14,7 @@ const contentFiles = import.meta.glob('../kit/content/*.js', { eager: true, impo
 const lessonFiles = import.meta.glob('../lessons/*.js', { eager: true, import: 'default' })
 
 /** What is wrong with the catalogue; empty when all is well. The contract tests assert on it. */
-export const problems = /** @type {string[]} */ ([])
+export const problems = /** @type {string[]} */ ([...figureProblems])
 
 /**
  * @template {{ id: string }} T
@@ -50,6 +52,19 @@ export const contents = collect(contentFiles, fileName)
 /** @type {Map<string, Lesson>} */
 export const lessons = collect(lessonFiles, fileName)
 
+/**
+ * What a mechanic finds wrong with the levels of a lesson, each as "level N: …".
+ * @param {readonly Record<string, any>[]} levels as the lesson has them
+ * @param {Mechanic} mechanic
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function levelProblems(levels, mechanic, content) {
+  return levels.flatMap((level, index) =>
+    (mechanic.check?.({ ...mechanic.defaults, ...level }, content) ?? []).map((text) => `level ${index + 1}: ${text}`),
+  )
+}
+
 for (const lesson of lessons.values()) {
   const where = `Lesson "${lesson.id}"`
   const mechanic = mechanics.get(lesson.mechanic)
@@ -58,8 +73,10 @@ for (const lesson of lessons.values()) {
   if (!themes.has(lesson.theme)) problems.push(`${where}: unknown theme "${lesson.theme}"`)
   if (!content) problems.push(`${where}: unknown content "${lesson.content}"`)
   if (!mechanic && !lesson.mount) problems.push(`${where}: unknown mechanic "${lesson.mechanic}"`)
-  if (mechanic && content && !mechanic.supports(content)) {
+  if (mechanic && content && !canTeach(mechanic, content)) {
     problems.push(`${where}: mechanic "${mechanic.id}" cannot teach content "${content.id}"`)
+  } else if (mechanic && content) {
+    problems.push(...levelProblems(lesson.levels, mechanic, content).map((text) => `${where}, ${text}`))
   }
 }
 
@@ -84,7 +101,7 @@ export function combos() {
   const list = []
   for (const mechanic of mechanics.values()) {
     for (const content of contents.values()) {
-      if (!mechanic.supports(content)) continue
+      if (!canTeach(mechanic, content)) continue
       for (const theme of themes.values()) {
         const lesson = [...lessons.values()].find(
           (entry) => entry.mechanic === mechanic.id && entry.theme === theme.id && entry.content === content.id,

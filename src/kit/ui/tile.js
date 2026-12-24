@@ -14,7 +14,8 @@ export function createTile(item) {
       attrs: { type: 'button' },
       data: { value: item.id, wide: item.glyph.length > 1 ? '' : undefined },
     },
-    h('span', { class: 'tile__face', text: item.glyph }),
+    // `leans`: the face knows which way the picture leans, for a theme whose tiles catch the light.
+    h('span', { class: 'tile__face leans', text: item.glyph }),
   )
 }
 

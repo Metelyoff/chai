@@ -367,7 +367,7 @@ test.describe('parent corner', () => {
 
     const card = page.locator('.card[data-lesson="numbers-lock"]')
     await page.locator('.parents [data-action="reset"]').click()
-    await expect(page.locator('.parents')).toContainText('Стерти зірки, рівні й статистику для всіх мов?')
+    await expect(page.locator('.parents')).toContainText('Стерти зірки, рівні, статистику й колекцію для всіх мов?')
     await expect(card).toHaveAttribute('data-stars', '3')
     await page.locator('.parents [data-action="reset-cancel"]').click()
     await expect(card).toHaveAttribute('data-stars', '3')

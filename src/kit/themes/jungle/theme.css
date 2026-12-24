@@ -142,6 +142,17 @@
   --snack: clamp(28px, min(13cqw, 18cqh), 76px);
   grid-template-columns: repeat(3, var(--snack));
 }
+/*
+ * A long meal (more than ten) keeps its rows of five, and there are `--rows` of them (set by the
+ * scene). The bananas get just small enough for all the rows to stand between the ground and the
+ * two round buttons: 92cqh is the scene above the meal's foot, and a button ends 10px + --tap down.
+ */
+.scene--jungle .snacks[data-rows] {
+  --snack: min(
+    clamp(20px, min(9cqw, 13cqh), 60px),
+    (92cqh - var(--safe-t) - var(--tap) - 20px) / var(--rows) - clamp(2px, 1cqmin, 8px)
+  );
+}
 .scene--jungle .snacks .mark {
   width: var(--snack);
   aspect-ratio: 1;

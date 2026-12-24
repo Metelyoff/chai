@@ -140,6 +140,17 @@
   background: var(--sun);
   opacity: 1;
 }
+/*
+ * More than ten cells (`--n` of them): the gaps thin out with the cells, or a small gauge would be
+ * all gaps. Cells under 3px close up into one column of fuel that rises with every answer.
+ */
+.scene--space .gauge[data-long] {
+  --cell: calc((var(--ship) * 1.05 - 8px) / var(--n));
+  gap: clamp(0px, (var(--cell) - 3px) * 1000, min(3px, var(--cell) * 0.25));
+}
+.scene--space .gauge[data-long] .mark {
+  border-radius: min(4px, var(--cell) * 0.25);
+}
 
 /* Planets reached, between the two round buttons. */
 .scene--space .planets {

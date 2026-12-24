@@ -32,7 +32,7 @@ function part() {
 }
 
 /**
- * The parent corner: sound, the level of every lesson, what gets mixed up, and a reset.
+ * The parent corner: sound, the tilt, the level of every lesson, what gets mixed up, and a reset.
  * Opened by holding the gear for two seconds; written for adults, so it uses text.
  *
  * The sheet is built once and then updated in place: a tap changes only what it is about,
@@ -45,7 +45,7 @@ function part() {
  * @returns {() => void} close
  */
 export function openParentCorner(host, { ctx, onChange }) {
-  const { i18n, progress, voice, sfx } = ctx
+  const { i18n, progress, voice, sfx, tilt } = ctx
   /**
    * Whose stars, levels and mix-ups are on screen. Progress is kept per language, so a parent can
    * look at any of them; the language of the game itself is chosen with the flags of the menu.
@@ -92,6 +92,70 @@ export function openParentCorner(host, { ctx, onChange }) {
   )
   function drawSound() {
     soundSwitch.setAttribute('aria-checked', String(progress.settings().sound))
+  }
+
+  // ── the picture leans with the device ───────────────────────────────
+  const tiltSwitch = fixed.tap(
+    h(
+      'button',
+      {
+        class: 'pswitch',
+        attrs: { type: 'button', role: 'switch', 'aria-describedby': 'parents-tilt-note' },
+        data: { action: 'tilt' },
+      },
+      h('span', { text: i18n.t('tilt') }),
+      h('span', { class: 'pswitch__track' }, h('span', { class: 'pswitch__knob' })),
+    ),
+    () => {
+      progress.setSetting('tilt', !progress.settings().tilt)
+      drawTilt()
+    },
+  )
+  // For a device that gives its motion sensor only when asked from a tap (iOS).
+  const tiltAsk = h('button', {
+    class: 'pbtn ptilt__ask',
+    text: i18n.t('tiltAsk'),
+    attrs: { type: 'button' },
+    data: { action: 'tilt-ask' },
+  })
+  // In the page from the start and empty until there is something to say, so the switch can point at it.
+  const tiltNote = h('p', {
+    class: 'parents__muted ptilt__note',
+    attrs: { id: 'parents-tilt-note' },
+    data: { tiltNote: '' },
+  })
+  let asking = false
+  function askTilt() {
+    if (asking) return
+    asking = true
+    const answered = () => {
+      asking = false
+      if (closed) return
+      drawTilt()
+      // After a yes the button is gone. Not every browser had put the focus on it, so it is given here.
+      if (!tiltAsk.isConnected) tiltSwitch.focus({ preventScroll: true })
+    }
+    tilt.request().then(answered, answered)
+  }
+  // The browser's own `click`, not `onTap`: iOS answers only when it is asked while a tap is being
+  // handled, and the `pointerup` on the window that `onTap` acts on may not count as one.
+  tiltAsk.addEventListener('click', askTilt)
+
+  /** The status the tilt row was drawn for. */
+  let tiltDrawn = ''
+  function drawTilt() {
+    tiltSwitch.setAttribute('aria-checked', String(progress.settings().tilt))
+    // `off` while the switch is off: then there is nothing to ask for and nothing to explain.
+    const status = tilt.status()
+    tiltDrawn = status
+    // The button is in the sheet only while there is something to ask. The focus must not go with it.
+    if (status === 'needs-permission') tiltSwitch.after(tiltAsk)
+    else {
+      if (document.activeElement === tiltAsk) tiltSwitch.focus({ preventScroll: true })
+      tiltAsk.remove()
+    }
+    tiltNote.hidden = status !== 'unsupported'
+    tiltNote.textContent = status === 'unsupported' ? i18n.t('tiltNone') : ''
   }
 
   // ── whose progress ──────────────────────────────────────────────────
@@ -296,6 +360,8 @@ export function openParentCorner(host, { ctx, onChange }) {
       'div',
       { class: 'parents__body' },
       soundSwitch,
+      tiltSwitch,
+      tiltNote,
       h(
         'section',
         { class: 'parents__section' },
@@ -343,10 +409,21 @@ export function openParentCorner(host, { ctx, onChange }) {
     // Another tab has saved something.
     progress.onChange(() => {
       drawSound()
+      drawTilt()
       drawLessons()
       drawMixups()
     }),
+    () => tiltAsk.removeEventListener('click', askTilt),
   ]
+  // Whether a device has to be asked is known only once it has, or has not, sent a reading: Android
+  // sends them unasked, a laptop sends an empty one. So the sensor is listened to while the sheet is
+  // open, and the question or the note follows what it turns out to be. A device that lies still
+  // sends its first reading without the lean changing, hence the second look a moment later.
+  const redrawTilt = () => {
+    if (!closed && tilt.status() !== tiltDrawn) drawTilt()
+  }
+  const tiltLook = setTimeout(redrawTilt, 700)
+  stops.push(tilt.subscribe(redrawTilt), () => clearTimeout(tiltLook))
   // What is behind the sheet takes no focus and no screen reader while the sheet is open.
   const covered = [...host.children].filter((node) => !node.hasAttribute('inert'))
 
@@ -364,6 +441,7 @@ export function openParentCorner(host, { ctx, onChange }) {
   }
 
   drawSound()
+  drawTilt()
   drawTabs()
   drawLessons()
   drawMixups()

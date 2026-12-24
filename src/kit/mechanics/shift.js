@@ -68,8 +68,10 @@ export default {
           visual: climb.helped ? item.glyph : visual,
           // The same rhythm as counting: only the name of the gear.
           announce: 'name',
-          // The row is known, so a tap ahead of the sled is an answer, not noise.
+          // The row is known, so a tap ahead of the sled is an answer, not noise; and so is which gear
+          // comes next, so only that one is shown as taken.
           ahead: true,
+          upcoming: items.slice(climb.index + 1).map((next) => next.id),
           oneTry,
           glowAfter: climb.helped ? 1 : 2,
           record: !climb.helped,

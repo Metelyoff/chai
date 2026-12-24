@@ -137,6 +137,35 @@ button {
   height: 96px;
 }
 
+/*
+ * Depth. On a screen that leans with the device (src/kit/lean.js) every element with the class
+ * `depth` or `leans` is given --lean-x and --lean-y, each from -1 to 1. A `depth` layer shifts with
+ * them: `--depth: 1` goes a whole --lean-range the way the device leans, `0.2` a fifth of it, a
+ * negative number the other way (a reflection in water). Far things get a small number, near
+ * things a big one. A `leans` element only knows the numbers, for a look of its own.
+ * GSAP must not animate a `.depth` element itself: it writes `translate: none` inline, which
+ * switches this off. Animate a child, or put the layer in a wrapper.
+ *
+ * The two numbers are not handed down to what is inside an element: a lean changes them on every
+ * frame, and handed down they would make the browser work out the style of the whole picture each
+ * time. A child or a pseudo-element that needs them asks: `--lean-x: inherit`. (A browser that does
+ * not know @property hands them down as usual, and the picture is the same.)
+ */
+@property --lean-x {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --lean-y {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.depth {
+  translate: calc(var(--lean-x, 0) * var(--depth, 1) * var(--lean-range, 3vmin))
+    calc(var(--lean-y, 0) * var(--depth, 1) * var(--lean-range, 3vmin));
+}
+
 /* Looping decoration stops for people who asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
   .ambient {

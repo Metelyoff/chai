@@ -28,8 +28,34 @@ const PRESETS = {
   jingle: [0.8, 0, 2093, 0, 0.12, 0.35, 1, 1.5, , , 349, 0.03, 0.07, , , , 0.04, , , 0.5],
 }
 
-/** C major from middle C: one step per counted object, up to eleven. */
-const SCALE = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46]
+/**
+ * C major from middle C, three octaves up to the C at 2093 Hz: one step per counted object.
+ * A soft note above that turns into a squeak, so the scale ends there (see `noteFrequency`).
+ */
+const SCALE = [
+  // C4 to B4
+  261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88,
+  // C5 to B5
+  523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77,
+  // C6 to B6
+  1046.5, 1174.66, 1318.51, 1396.91, 1567.98, 1760.0, 1975.53,
+  // C7
+  2093.0,
+]
+/** Notes of the scale in one octave. */
+const OCTAVE = 7
+
+/**
+ * The pitch of the n-th step of a count (1 = do), in Hz. It climbs for three octaves. A count that
+ * goes on is folded down: every further note keeps its name and is played an octave lower, so it
+ * goes round the top octave (re to do, re to do) and each step but the fold still climbs.
+ * @param {number} step
+ */
+export function noteFrequency(step) {
+  const index = Math.max(0, Math.round(step) - 1) || 0
+  const top = SCALE.length - 1
+  return SCALE[index <= top ? index : top - OCTAVE + 1 + ((index - top - 1) % OCTAVE)]
+}
 
 /** @typedef {keyof typeof PRESETS | (string & {})} SfxName */
 
@@ -72,8 +98,7 @@ export function createSfx({ enabled }) {
     /** The n-th note of the scale (1 = do): counting aloud climbs a ladder of notes. @param {number} step */
     note(step) {
       if (!enabled()) return
-      const index = Math.max(0, Math.min(SCALE.length - 1, step - 1))
-      tone(SCALE[index], 0, 0.35)
+      tone(noteFrequency(step), 0, 0.35)
     },
 
     /** A short rising tune for a finished stage (`big` adds the top note for the final win). @param {boolean} [big] */
