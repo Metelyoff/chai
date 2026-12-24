@@ -20,6 +20,35 @@
   overflow: hidden;
   container: scene / size;
 }
+/*
+ * A scene is a part of the screen, sometimes a third of it: what leans inside it goes no further
+ * than fits its own size. (On the children, because a container cannot measure itself.)
+ */
+.stage__scene > * {
+  --lean-range: min(4.5vmin, 6cqmin);
+}
+
+/*
+ * A layer of a scene's picture (`layer` in src/kit/ui/layer.js): a box as large as the scene that
+ * shifts with the lean and carries whatever stands at that distance. It is exactly the scene's size,
+ * so the percents and container units of what is inside mean what they meant without it.
+ * A band that runs from edge to edge (ground, hills) would show its end when the layer shifts, so
+ * it reaches out by --slide to the sides and by --sink below:
+ *   inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1);  height: calc(20% + var(--sink));
+ */
+.layer {
+  /* How far this layer can go to a side, and up or down. */
+  --slide: calc(var(--lean-range) * max(var(--depth, 1), var(--depth, 1) * -1));
+  --sink: var(--slide);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Its own layer on the graphics card: leaning moves it without painting anything again. */
+  will-change: transform;
+}
+.layer.depth--ground {
+  --sink: calc(var(--slide) * 0.25);
+}
 
 .stage__board {
   position: relative;

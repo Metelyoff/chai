@@ -92,6 +92,7 @@ export default {
 
       const lootSlot = /** @type {HTMLElement | undefined} */ (refs.loot.children[group])
       timeline
+        .addLabel('open')
         .call(() => ctx.sfx.play('creak'))
         .to(refs.lid, { rotation: -68, duration: 0.5, ease: 'back.out(1.6)' })
         .to(refs.glow, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, '<')
@@ -100,6 +101,9 @@ export default {
         .to(refs.mascot, { y: '-30%', rotation: 360, duration: 0.6, ease: 'power2.out' }, '<')
         .to(refs.mascot, { y: 0, duration: 0.3, ease: 'bounce.out' })
         .set(refs.mascot, { rotation: 0 })
+        // The camera leans in to look, and is back before the gem leaves: the gem aims at a row
+        // that does not lean, and would miss it from a picture that is still moving.
+        .add(ctx.tilt.sway({ x: -0.3, y: -0.35, duration: 1 }), 'open')
 
       // Coins fly out of the chest in a fan.
       refs.coins.forEach((/** @type {HTMLElement} */ coin, /** @type {number} */ i) => {

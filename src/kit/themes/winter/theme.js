@@ -42,8 +42,8 @@ function rivalAt(p) {
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * The scenery rushes past, then stands still again. The strips are two scenes wide and made of
- * two equal halves, so only the remainder of the way is ever shown.
+ * The scenery rushes past, then stands still again. The strips are three scenes wide and made of
+ * three equal parts, so only the remainder of the way is ever shown.
  *
  * @param {import('../../types.js').SceneRefs} refs
  * @param {number} distance in percent of the scene's width
@@ -59,10 +59,10 @@ function rush(refs, distance, duration, ease = 'power3.out') {
     duration,
     ease,
     onUpdate() {
-      // A strip is 200% of the scene, so the scene's percent is half of the strip's.
-      refs.moveNear(-((run.at / 2) % 50))
+      // A strip is 300% of the scene, so the scene's percent is a third of the strip's.
+      refs.moveNear(-(run.at % 100) / 3)
       // The far trees pass more slowly: they are farther away.
-      refs.moveFar(-((run.at * 0.16) % 50))
+      refs.moveFar(-((run.at * 0.16) % 100) / 3)
     },
   })
 }
@@ -257,6 +257,8 @@ export default {
         )
         .to(refs.rival, { xPercent: RIVAL_BEHIND, duration: 0.6, ease: 'power2.out' }, 0)
         .to(refs.hero, { xPercent: HERO_FINISH, duration: 0.55, ease: 'power2.inOut' }, 0.2)
+        // The camera swings after the sled as it goes through the gate.
+        .add(ctx.tilt.sway({ x: -0.5, y: -0.15, duration: 1.1 }), 0)
         .add(exhaust(refs.heroPuff, 2), 0.2)
         .call(
           () => {

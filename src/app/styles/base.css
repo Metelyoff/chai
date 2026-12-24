@@ -15,6 +15,9 @@
   --coral: #ff6b5e;
   --mint: #3bc6a8;
 
+  /* How far the nearest layer of a picture shifts when the device leans all the way (see `.depth`). */
+  --lean-range: 4.5vmin;
+
   --font: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* The smallest thing a child is asked to hit; it grows with the screen. */
@@ -144,7 +147,11 @@ button {
  * negative number the other way (a reflection in water). Far things get a small number, near
  * things a big one. A `leans` element only knows the numbers, for a look of its own.
  * GSAP must not animate a `.depth` element itself: it writes `translate: none` inline, which
- * switches this off. Animate a child, or put the layer in a wrapper.
+ * switches this off. Animate a child, or put the layer in a wrapper (`layer` in src/kit/ui/layer.js).
+ *
+ * `depth--ground` is for the ground and whatever stands on its line: flat and near, it slides
+ * sideways under the eye but hardly up or down. Things that share a ground line must share this
+ * class, or a gap opens between them as the picture leans.
  *
  * The two numbers are not handed down to what is inside an element: a lean changes them on every
  * frame, and handed down they would make the browser work out the style of the whole picture each
@@ -162,8 +169,12 @@ button {
   initial-value: 0;
 }
 .depth {
-  translate: calc(var(--lean-x, 0) * var(--depth, 1) * var(--lean-range, 3vmin))
-    calc(var(--lean-y, 0) * var(--depth, 1) * var(--lean-range, 3vmin));
+  translate: calc(var(--lean-x, 0) * var(--depth, 1) * var(--lean-range))
+    calc(var(--lean-y, 0) * var(--depth, 1) * var(--lean-range));
+}
+.depth--ground {
+  translate: calc(var(--lean-x, 0) * var(--depth, 1) * var(--lean-range))
+    calc(var(--lean-y, 0) * var(--depth, 1) * var(--lean-range) * 0.25);
 }
 
 /* Looping decoration stops for people who asked for less motion. */

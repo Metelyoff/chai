@@ -49,10 +49,11 @@
   scale: -1 1;
 }
 
+/* From edge to edge: they reach out as far as their layer can shift. */
 .scene--jungle .hills {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 30%;
+  inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1);
+  height: calc(30% + var(--sink));
 }
 .scene--jungle .hills svg,
 .scene--jungle .leaf svg {
@@ -64,17 +65,18 @@
 /* Big leaves hang into the picture from the bottom corners and sway a little. */
 .scene--jungle .leaf {
   position: absolute;
-  bottom: -3%;
-  width: min(30cqw, 34cqh);
+  /* Rooted outside the corner by as much as the layer can shift, and that much bigger. */
+  bottom: calc(-3% - var(--sink));
+  width: calc(min(30cqw, 34cqh) + var(--slide));
   aspect-ratio: 100 / 60;
   transform-origin: 0 100%;
   animation: leaf-sway 4.5s ease-in-out infinite alternate;
 }
 .scene--jungle .leaf--left {
-  left: -4%;
+  left: calc(-4% - var(--slide));
 }
 .scene--jungle .leaf--right {
-  right: -4%;
+  right: calc(-4% - var(--slide));
   scale: -1 1;
   transform-origin: 100% 100%;
   animation-delay: -2s;

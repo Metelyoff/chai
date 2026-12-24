@@ -8,6 +8,7 @@ import snowflakeIcon from '~icons/fluent-emoji-flat/snowflake'
 import snowmanIcon from '~icons/fluent-emoji-flat/snowman'
 import giftIcon from '~icons/fluent-emoji-flat/wrapped-gift'
 import { h, icon } from '../../../engine/dom.js'
+import { layer } from '../../ui/layer.js'
 
 /*
  * A snowy valley on New Year's night. Our own flat shapes for the elves, the motor-sled, the
@@ -171,17 +172,17 @@ function racer(kind, elf) {
 }
 
 /**
- * A strip of scenery two scenes wide, made of two equal halves: shifted by half its width it
- * looks the same, so it can rush past for as long as it likes.
+ * A strip of scenery three scenes wide, made of three equal parts: shifted by a third of its width
+ * it looks the same, so it can rush past for as long as it likes. The middle part is the one in
+ * sight at rest; the parts beside it are what shows at the edges when the picture leans.
  * @param {string} kind
- * @param {() => HTMLElement[]} things what stands in one half
+ * @param {() => HTMLElement[]} things what stands in one part
  */
 function strip(kind, things) {
   return h(
     'div',
     { class: `scroll scroll--${kind}`, attrs: { 'aria-hidden': 'true' } },
-    h('div', { class: 'scroll__half' }, ...things()),
-    h('div', { class: 'scroll__half' }, ...things()),
+    ...Array.from({ length: 3 }, () => h('div', { class: 'scroll__part' }, ...things())),
   )
 }
 
@@ -318,20 +319,26 @@ export function buildScene(scene) {
 
   scene.classList.add('scene', 'scene--winter')
   scene.append(
-    sky,
-    h('div', { class: 'hills', html: HILLS }),
-    far,
-    bigTree,
-    h('div', { class: 'snow', html: SNOW }),
-    h('div', { class: 'track' }),
-    near,
-    pile,
-    finish,
-    rival.box,
-    hero.box,
-    ...fireworks,
-    snowfall,
-    flyingGift,
+    layer('sky', 0.1, sky),
+    layer('hills', { depth: 0.25, ground: true }, h('div', { class: 'hills', html: HILLS })),
+    layer('far', { depth: 0.4, ground: true }, far),
+    // The race and all that stands along it: a present flies from the winner to the tree inside it.
+    layer(
+      'course',
+      { depth: 0.7, ground: true },
+      bigTree,
+      h('div', { class: 'snow', html: SNOW }),
+      h('div', { class: 'track' }),
+      near,
+      pile,
+      finish,
+      rival.box,
+      hero.box,
+      ...fireworks,
+      flyingGift,
+    ),
+    layer('snowfall', 1.3, snowfall),
+    // The row of presents and the gauge count, so they stand still, over the picture.
     gifts,
     dash,
   )

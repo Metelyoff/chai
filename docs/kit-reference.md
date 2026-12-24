@@ -444,11 +444,11 @@ corners free for the two round buttons.
 
 | Id | World | A stage is | Thing to count | Collector |
 |---|---|---|---|---|
-| `pirate` | An octopus in a pirate hat guards treasure chests under the sea. | A chest with a lock; the last answer opens the lid. | coin | money bag |
-| `space` | A launch site on a small moon, with a little alien as ground crew. | A rocket on the pad; each answer loads fuel, the last one launches it. | star | crate |
-| `jungle` | A clearing in the jungle and a hungry little monkey. | A meal; each answer adds a banana, a full meal gets eaten and a flower opens. | banana | basket |
-| `night` | A meadow at dusk by a lake, where an owlet watches the stars through a telescope. It is a `backdrop` and has depth: it leans with the device. | A constellation; each answer wakes one firefly, and after the last a shooting star crosses and a constellation mark lights at the top. | firefly | jar |
-| `winter` | A snowy valley on New Year's night, where elves race motor-sleds. | A race against a rival elf; each answer is one gear up, fills the next stop on the road to the flag and gains on the rival, who is passed halfway; the last one crosses the finish and a present lands under the tree (the row at the top counts them). | wrapped present | sled |
+| `pirate` | An octopus in a pirate hat guards treasure chests under the sea. Layers: the light from above, the bubbles, the weeds, the seabed. | A chest with a lock; the last answer opens the lid. | coin | money bag |
+| `space` | A launch site on a small moon, with a little alien as ground crew. Layers: the stars, the ringed planet, the moon. | A rocket on the pad; each answer loads fuel, the last one launches it. | star | crate |
+| `jungle` | A clearing in the jungle and a hungry little monkey. Layers: the sun, the palms, the clearing. | A meal; each answer adds a banana, a full meal gets eaten and a flower opens. | banana | basket |
+| `night` | A meadow at dusk by a lake, where an owlet watches the stars through a telescope. It is a `backdrop`. Layers: the far sky, the sparks, the moon, a cloud, two rows of hills, the lake (which shifts the other way), the meadow. | A constellation; each answer wakes one firefly, and after the last a shooting star crosses and a constellation mark lights at the top. | firefly | jar |
+| `winter` | A snowy valley on New Year's night, where elves race motor-sleds. Layers: the sky, the hills, the far trees, the course, the falling snow. | A race against a rival elf; each answer is one gear up, fills the next stop on the road to the flag and gains on the rival, who is passed halfway; the last one crosses the finish and a present lands under the tree (the row at the top counts them). | wrapped present | sled |
 
 ### Tile skin
 
@@ -597,7 +597,7 @@ goes away. It is decoration only: nothing in a lesson may depend on it.
 | `status()` | `'on'`, `'off'` (the parent's switch), `'needs-permission'` (the device gives the sensor only after a tap on a button, iOS) or `'unsupported'` (no sensor, or the person asked for less motion). |
 | `request()` | Asks the device for its sensor. Call it straight from a `click` of a real button; resolves `true` when the sensor is read from then on. |
 | `subscribe(listener)` | Hear the lean now and whenever it changes; returns the function that stops. |
-| `sway({ x, y, duration })` | A GSAP timeline in which the camera looks aside and comes back (default 0.9 s). |
+| `sway({ x, y, duration })` | A GSAP timeline in which the camera looks aside and comes back (default 0.9 s). Empty with the parent's switch off. |
 | `set(x, y)` | Hold the camera aside for good (`?tilt=x,y`, tests). |
 
 The sensor is read only while somebody listens, the page is on screen and the switch is on. The way
@@ -630,6 +630,7 @@ never fire into a screen that is gone.
 |---|---|---|
 | `createTiles(items)` | [`src/kit/ui/tile.js`](../src/kit/ui/tile.js) | Returns `{ grid, tiles }`: the grid element and a `Map` from item id to its button. |
 | `createTile(item)` | the same file | One answer button, for a mechanic that lays them out itself. |
+| `layer(name, depth, ...children)` | [`src/kit/ui/layer.js`](../src/kit/ui/layer.js) | A layer of a scene's picture; see [Depth](#depth). |
 | `h(tag, props, ...children)` | [`src/engine/dom.js`](../src/engine/dom.js) | Builds an element. `props`: `class`, `text`, `html`, `attrs`, `data`, `style`. |
 | `icon(svg, className)` | the same file | One of our SVG strings inside a box that CSS sizes. |
 | `onTap(element, handler)` | the same file | The tap handling every button uses; returns the function that stops listening. |
@@ -685,8 +686,30 @@ The two numbers go on the elements that ask for them, not on the stage:
 
 | Class | The element |
 |---|---|
-| `depth` | shifts by itself, by its `--depth` of a `--lean-range` (3vmin): `0.2` a little, `1` all of it, a negative number the other way. GSAP must animate a child of it, never the element. |
+| `depth` | shifts by itself, by its `--depth` of a `--lean-range`: `0.2` a little, `1` all of it, a negative number the other way. GSAP must animate a child of it, never the element. |
+| `depth depth--ground` | the same, but hardly up or down (a quarter): the ground and whatever stands on its line. Layers that share a ground line must all have it, or a gap opens between them. |
 | `leans` | only knows the numbers and uses them in its own CSS. The face of every tile has it, for a theme whose tiles catch the light. |
+
+`--lean-range` is how far a layer of depth 1 goes for a full lean: `4.5vmin`, set in
+[`base.css`](../src/app/styles/base.css), and inside a scene never more than `6cqmin` of the scene
+itself ([`stage.css`](../src/app/styles/stage.css)), because a scene may be a third of the screen.
+The picture leans all the way at a tilt of 12° (`FULL_DEGREES` in
+[`src/engine/tilt.js`](../src/engine/tilt.js)).
+
+Every theme builds its scene from layers with `layer(name, depth, ...children)`, or
+`layer(name, { depth, ground: true }, ...children)` for the ground: a box exactly as large as the
+scene, so the percents and container units of what is inside mean what they meant without it. Rules
+of a layered scene:
+
+- The timelines animate what is inside a layer, never the layer.
+- What flies from one place to another lies in the layer of both places. If the target stands still
+  (a row at the top), the flight measures its way when it leaves, and no `sway` runs meanwhile.
+- A row that counts progress stays out of every layer: it must stand still.
+- A band that runs from edge to edge reaches out by `--slide` to the sides and `--sink` below, both
+  set on the layer: `inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1)` and
+  `height: calc(<its height> + var(--sink))`.
+- Whoever stands near an edge keeps `var(--slide)` away from it, or a lean cuts them off.
+- A layer is a stacking context: what must be painted over a row comes after that row in the scene.
 
 An element added later gets the lean the picture has. The numbers are not handed down to what is
 inside such an element (`@property` in [`base.css`](../src/app/styles/base.css) registers them
@@ -713,7 +736,7 @@ must not set the ones the kit owns. The attributes that only tests read are list
 | `.tile` | `data-done` | `sequence`, `shift`, `connect`: answered and out of play; `shift` takes it off again when a step back returns that gear |
 | `.tile` | `data-point` | `connect`: the tile is a point of a drawing; with `data-done` a theme may dress it as a mark |
 | `.tile__face`, a theme's own elements | `leans` | the element is told the lean (`--lean-x`, `--lean-y`); see [Depth](#depth) |
-| a theme's layers, `.album` | `depth` | the element shifts as the device leans; see [Depth](#depth) |
+| a theme's layers (`.layer`), `.album` | `depth`, `depth--ground` | the element shifts as the device leans; see [Depth](#depth) |
 | `.stage` | `stage--overlay` | an `overlay` mechanic in a `backdrop` theme: the board lies over the scene |
 | `.sky` | `data-figure`, `data-joined` | `connect`: the id of the figure; the figure is closed |
 | `.sky__spot` | `data-later` | `connect`: a star the camera has not come to, out of sight |
@@ -747,7 +770,7 @@ Shared custom properties from [`src/app/styles/base.css`](../src/app/styles/base
 insets `--safe-t`, `--safe-r`, `--safe-b`, `--safe-l`.
 
 Depth is the class `depth`, from the same file: a layer shifts with the lean, `--depth: 1` (the
-default) a whole `--lean-range` (default `3vmin`), a smaller number less, a negative one the other
+default) a whole `--lean-range` (`4.5vmin`), a smaller number less, a negative one the other
 way. GSAP must not animate a `.depth` element itself, only a child of it: it writes `translate: none`
 inline, which switches the shift off. The `.album` block is styled in
 [`src/app/styles/stage.css`](../src/app/styles/stage.css).

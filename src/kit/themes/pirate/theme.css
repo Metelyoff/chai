@@ -41,10 +41,11 @@
   width: 12%;
 }
 
+/* From edge to edge: it reaches out as far as its layer can shift. */
 .scene--pirate .sand {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 24%;
+  inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1);
+  height: calc(24% + var(--sink));
 }
 .scene--pirate .sand svg {
   display: block;
@@ -322,7 +323,8 @@
 
 .scene--pirate .mascot-box {
   position: absolute;
-  right: 3%;
+  /* Clear of the edge by as much as the seabed can slide. */
+  right: calc(1% + var(--slide));
   bottom: 9%;
   width: min(24cqw, 30cqh);
 }

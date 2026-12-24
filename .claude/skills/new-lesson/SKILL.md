@@ -62,7 +62,13 @@ so and go on with `kids-lesson-design` alone.
    missing is your own flat SVG, or the child's drawing traced with the `drawing-to-svg` skill.
    Original characters only. Size with container units and keep the top corners free for the two
    round buttons. `frontend-ui-engineering` for layout and motion.
-   - **Depth.** A layer with the class `depth` and a number `--depth` leans with the device
+   - **Depth.** Every scene is built from layers, far to near, with `layer(name, depth, ...children)`
+     from `src/kit/ui/layer.js` (`{ depth, ground: true }` for the ground and what stands on its
+     line): at least the sky, a middle and the ground. The row that counts progress stays outside
+     them, bands that run edge to edge reach out by `--slide` / `--sink`, and whoever stands near
+     an edge keeps `var(--slide)` away from it (rules: `docs/kit-reference.md`, Depth). Add the
+     scene to `SCENES` in `tests/e2e/tilt.spec.js`. A layer has the class `depth` and a number
+     `--depth` and leans with the device
      (positive with the tilt, negative against it, as water mirrors the sky). A timeline may also
      sway the picture for a moment with `ctx.tilt.sway({ x, y, duration })`, so depth shows on a
      device that lies on a table too. The lean uses the CSS `translate` of the layer: let GSAP

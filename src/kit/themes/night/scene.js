@@ -325,7 +325,8 @@ export function setFlies(refs, count) {
  */
 export function buildScene(scene) {
   /** @param {string} name @param {string} [html] */
-  const layer = (name, html) => h('div', { class: `night__layer night__${name} depth`, html })
+  const layer = (name, html) =>
+    h('div', { class: `night__layer night__${name} depth${name === 'meadow' ? ' depth--ground' : ''}`, html })
 
   const sparks = h(
     'div',
@@ -346,7 +347,7 @@ export function buildScene(scene) {
   const gazer = h('div', { class: 'night__gazer' }, scope, owl)
   const flies = h('div', { class: 'night__flies' })
   const field = h('div', { class: 'night__field' }, flies)
-  const cast = h('div', { class: 'night__layer night__cast depth' }, gazer, field)
+  const cast = h('div', { class: 'night__layer night__cast depth depth--ground' }, gazer, field)
   const signs = h('div', { class: 'night__signs' })
 
   /* Everything stands in one box, because a size container cannot be styled by its own size. */

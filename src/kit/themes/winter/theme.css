@@ -91,15 +91,20 @@
   top: 80%;
 }
 
+/*
+ * The bands run from edge to edge: each reaches out as far as its layer can shift. The hills stand
+ * behind the snow and shift less than it, so their foot goes deeper behind it than the difference.
+ */
 .scene--winter .hills {
+  --tuck: calc(2px + var(--lean-range) * 0.2);
   position: absolute;
-  inset: auto 0 calc(var(--snow) - 2px) 0;
-  height: 20cqh;
+  inset: auto calc(var(--slide) * -1) calc(var(--snow) - var(--tuck));
+  height: calc(20cqh + var(--tuck));
 }
 .scene--winter .snow {
   position: absolute;
-  inset: auto 0 0 0;
-  height: var(--snow);
+  inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1);
+  height: calc(var(--snow) + var(--sink));
 }
 .scene--winter .hills svg,
 .scene--winter .snow svg,
@@ -111,28 +116,32 @@
 /* Packed snow under both lanes. */
 .scene--winter .track {
   position: absolute;
-  inset: auto 0 calc(var(--lane) - var(--sled) * 0.12) 0;
+  inset: auto calc(var(--slide) * -1) calc(var(--lane) - var(--sled) * 0.12);
   height: calc(var(--sled) * 0.6);
   background: #d5e1fa;
 }
 
 /* ── scenery that rushes past in a burst ───────────────────────────── */
 
-/* Two equal halves side by side: the timelines move a strip by up to half its width, then wrap. */
+/*
+ * Three equal parts side by side, the middle one in sight: the timelines move a strip by up to a
+ * third of its width, then wrap. The parts beside it fill the edges when the picture leans.
+ */
 .scene--winter .scroll {
   position: absolute;
-  left: 0;
+  left: -100cqw;
   display: flex;
-  width: 200cqw;
+  width: 300cqw;
   will-change: transform;
   pointer-events: none;
 }
-.scene--winter .scroll__half {
+.scene--winter .scroll__part {
   position: relative;
-  flex: 0 0 50%;
+  flex: 0 0 calc(100% / 3);
 }
 .scene--winter .scroll--far {
-  bottom: calc(var(--snow) - 1cqh);
+  /* Behind the snow and shifting less than it: its foot goes that much deeper. */
+  bottom: calc(var(--snow) - 1cqh - var(--lean-range) * 0.1);
   height: calc(var(--sled) * 0.4);
 }
 .scene--winter .scroll--near {

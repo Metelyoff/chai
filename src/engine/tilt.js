@@ -27,7 +27,7 @@ import gsap from 'gsap'
  *   changes; returns how to stop. The sensor works only while somebody listens
  * @property {(to: { x?: number, y?: number, duration?: number }) => gsap.core.Timeline} sway the camera
  *   looks aside by `x`, `y` and comes back, in `duration` seconds (default 0.9). Play it or put it in
- *   a timeline. Empty in test mode and for people who asked for less motion
+ *   a timeline. Empty in test mode, for people who asked for less motion and with the parent's switch off
  * @property {(x: number, y: number) => void} set hold the camera aside for good (`?tilt=x,y`, tests)
  */
 
@@ -48,8 +48,10 @@ import gsap from 'gsap'
 
 /** Which way is up, as the screen sees it: along its right edge, along its top edge, out of it. @typedef {[number, number, number]} Up */
 
-/** The picture leans all the way when the device is tilted by 15°. Kept as a sine: see `upOf`. */
-const FULL = Math.sin((15 * Math.PI) / 180)
+/** Degrees of tilt at which the picture leans all the way. Few, so that a small move of the hand already shows. */
+export const FULL_DEGREES = 12
+/** The same as a sine: see `upOf`. */
+const FULL = Math.sin((FULL_DEGREES * Math.PI) / 180)
 /** Seconds the picture takes to catch up with the device: it irons out a trembling hand and a jumpy sensor. */
 const FOLLOW = 0.12
 /** Seconds after which a new way of holding the device has mostly become "rest". */
@@ -345,7 +347,8 @@ export function createTilt({
 
     sway({ x = 0, y = 0, duration = 0.9 }) {
       const timeline = gsap.timeline()
-      if (still || lessMotion()) return timeline
+      // The parent's switch means a picture that stands still, whoever would move it.
+      if (still || lessMotion() || !enabled()) return timeline
       const aside = { x: 0, y: 0 }
       // On the tweens and not on the timeline: whoever plays the timeline may give it callbacks of its own.
       const onUpdate = () => {

@@ -142,6 +142,7 @@ export default {
           ease: 'power1.inOut',
         })
         .to(refs.monkey, { keyframes: { y: ['0%', '-40%', '0%', '-25%', '0%'] }, duration: 0.9 }, 0)
+        .add(ctx.tilt.sway({ x: 0.4, y: -0.25, duration: 0.9 }), 0)
     },
   },
 }

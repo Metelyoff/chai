@@ -73,6 +73,54 @@ test.describe('the picture leans with the device', () => {
     expect(moved.mirrored[1]).toBeCloseTo(-up, 1)
   })
 
+  // Every theme: a lesson in it, the band of ground that runs from edge to edge, and who stands near an edge.
+  const SCENES = [
+    { theme: 'space', lesson: 'numbers-rocket', band: '.ground', cast: '.buddy' },
+    { theme: 'jungle', lesson: 'numbers-bananas', band: '.hills', cast: '.monkey' },
+    { theme: 'pirate', lesson: 'numbers-lock', band: '.sand', cast: '.mascot-box' },
+    { theme: 'winter', lesson: 'numbers-sled', band: '.snow', cast: '.bigtree' },
+    { theme: 'night', lesson: 'numbers-sky', band: '.night__meadow', cast: '.night__gazer' },
+  ]
+  for (const { theme, lesson, band, cast } of SCENES) {
+    test(`the ${theme} scene has depth, and leaning it shows no edge`, async ({ page }) => {
+      /** How far each layer has shifted, and how the band and the cast lie in the scene. */
+      const measure = () =>
+        page.locator('.stage__scene').evaluate(
+          (scene, [bandSelector, castSelector]) => {
+            const box = scene.getBoundingClientRect()
+            const rect = (/** @type {string} */ selector) =>
+              /** @type {Element} */ (scene.querySelector(selector)).getBoundingClientRect()
+            const ground = rect(bandSelector)
+            const who = rect(castSelector)
+            return {
+              // `translate` reads "12px 3px", or "none" for a layer that stands still.
+              shifts: [...scene.querySelectorAll('.depth')].map((layer) =>
+                Math.round((parseFloat(getComputedStyle(layer).translate) || 0) * 10),
+              ),
+              bandLeft: ground.left - box.left,
+              bandRight: box.right - ground.right,
+              bandBottom: box.bottom - ground.bottom,
+              castLeft: who.left - box.left,
+              castRight: box.right - who.right,
+            }
+          },
+          [band, cast],
+        )
+      for (const tilt of ['1,1', '-1,-1']) {
+        await page.goto(`./?test=1&tilt=${tilt}#/lesson/${lesson}/0`)
+        await expect(page.locator('.stage')).toHaveAttribute('data-expected', /.+/)
+        const seen = await measure()
+        // Far, middle and near at the least: three layers that shift by different amounts.
+        expect(new Set(seen.shifts.filter((shift) => shift !== 0)).size, `layers at ${tilt}`).toBeGreaterThanOrEqual(3)
+        expect(seen.bandLeft, `left end of the ground at ${tilt}`).toBeLessThanOrEqual(0.5)
+        expect(seen.bandRight, `right end of the ground at ${tilt}`).toBeLessThanOrEqual(0.5)
+        expect(seen.bandBottom, `foot of the ground at ${tilt}`).toBeLessThanOrEqual(0.5)
+        expect(seen.castLeft, `cast at ${tilt}`).toBeGreaterThanOrEqual(-0.5)
+        expect(seen.castRight, `cast at ${tilt}`).toBeGreaterThanOrEqual(-0.5)
+      }
+    })
+  }
+
   test('without ?tilt= the picture stands straight in a test', async ({ page }) => {
     await page.goto('./?test=1#/lesson/numbers-lock/0')
     const stage = page.locator('.stage')

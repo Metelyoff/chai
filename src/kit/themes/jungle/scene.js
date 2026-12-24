@@ -3,10 +3,14 @@ import flowerIcon from '~icons/fluent-emoji-flat/hibiscus'
 import monkeyIcon from '~icons/fluent-emoji-flat/monkey'
 import palmIcon from '~icons/fluent-emoji-flat/palm-tree'
 import { h, icon } from '../../../engine/dom.js'
+import { layer } from '../../ui/layer.js'
 
 /*
  * A clearing in the jungle. Our own flat shapes for the hills and the big leaves;
  * the monkey, the palms, the bananas and the flowers come from Fluent Emoji.
+ *
+ * The picture has depth (see `layer`): the sun far away, the palms nearer, and the clearing with the
+ * monkey and its meal up close. The row of flowers counts the meals, so it stands still.
  */
 
 const HILLS = `<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
@@ -62,15 +66,19 @@ export function buildScene(scene) {
 
   scene.classList.add('scene', 'scene--jungle')
   scene.append(
-    h('div', { class: 'sun' }),
-    icon(palmIcon, 'palm palm--left'),
-    icon(palmIcon, 'palm palm--right'),
-    h('div', { class: 'hills', html: HILLS }),
-    h('div', { class: 'leaf leaf--left ambient', html: LEAF }),
-    h('div', { class: 'leaf leaf--right ambient', html: LEAF }),
     flowers,
-    snacks,
-    monkey,
+    layer('sun', 0.12, h('div', { class: 'sun' })),
+    layer('palms', { depth: 0.45, ground: true }, icon(palmIcon, 'palm palm--left'), icon(palmIcon, 'palm palm--right')),
+    layer(
+      'clearing',
+      { depth: 0.85, ground: true },
+      h('div', { class: 'hills', html: HILLS }),
+      h('div', { class: 'leaf leaf--left ambient', html: LEAF }),
+      h('div', { class: 'leaf leaf--right ambient', html: LEAF }),
+      // After the leaves: the bananas are counted, nothing may lie over them.
+      snacks,
+      monkey,
+    ),
   )
 
   return { scene, flowers, snacks, monkey, bananaIcon, flowerIcon }

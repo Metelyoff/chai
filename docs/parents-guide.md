@@ -234,7 +234,7 @@ the sheet. It is written in the language chosen with the flags.
 | Part | What it does |
 |---|---|
 | **Sound and voice** | A switch for all sound and speech. With sound off, a lesson shows the number to find on the screen, as it does when nothing can speak. |
-| **The picture moves when tilted** | On at first. The night sky of Constellations shifts a little as the device is tilted, which gives it depth; the other lessons do not move. It is decoration only: the game is complete without it. See below. |
+| **The picture moves when tilted** | On at first. The picture of every lesson is made of layers, near and far, that shift a little as the device is tilted, which gives it depth; at a big moment (a rocket lifting off, a chest opening) the picture also sways by itself. It is decoration only: the game is complete without it, and with the switch off the picture stands still. See below. |
 | **Progress in** | Three languages; tap one to see and to change its stars, levels and mix-ups. This does not change the language of the game: the flags of the menu do that. A crossed-out speaker marks a language that cannot be spoken on this device, and a line under the three buttons says so. |
 | **The lessons** | In the order of the menu. For each: the best stars, a button for every level, and a line that says what the chosen level is. A tap on a number sets the level, for the language chosen above. |
 | **Mix-ups** | What gets confused in the language chosen above. "6 → 9 ×3" means: 6 was asked for and 9 was tapped instead, three times. Most frequent first; only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
@@ -268,7 +268,7 @@ erases the progress.
 | The voice suddenly sounds different | A recording could not be played and the device's spare voice answered. Open the app once with the internet on. |
 | A number is shown next to the speaker button | Sound is switched off, or the chosen language cannot be spoken: see the row above about nobody speaking. |
 | A flag has a crossed-out speaker | The recordings of that language could not be played, and the device has no voice for it. |
-| The picture does not move when the device is tilted | Only Constellations moves. In the parent corner the tilt switch must be on; on an iPhone or iPad tap "Allow the motion sensor" under it. A device set to reduce motion keeps the picture still. |
+| The picture does not move when the device is tilted | In the parent corner the tilt switch must be on; on an iPhone or iPad tap "Allow the motion sensor" under it. A device set to reduce motion keeps the picture still. |
 | The level was changed, but the lesson looks the same | Levels are kept per language: in the parent corner, the language chosen under "Progress in" must be the one the child plays in. The dots under the lesson on the menu show its level. In Treasure lock the second level has the same ten digits, only in a random order. |
 | The gear does not open | Hold it for two full seconds, until the yellow fills it; a short tap only shows a reminder. |
 | The stars are gone | Stars are kept per language: tap the flag you used before. Otherwise the app was opened in another browser, or from the home screen icon instead of the browser, or the browser's data was cleared. The album of found animals goes the same way, except that it does not depend on the language. |

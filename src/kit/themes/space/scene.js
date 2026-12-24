@@ -2,10 +2,14 @@ import alienIcon from '~icons/fluent-emoji-flat/alien'
 import planetIcon from '~icons/fluent-emoji-flat/ringed-planet'
 import rocketIcon from '~icons/fluent-emoji-flat/rocket'
 import { h, icon } from '../../../engine/dom.js'
+import { layer } from '../../ui/layer.js'
 
 /*
  * A launch site on a small moon. Our own flat shapes for the ground, the pad and the flame;
  * the rocket, the planets and the little alien come from Fluent Emoji.
+ *
+ * The picture has depth (see `layer`): the stars far away, the ringed planet nearer, and the moon
+ * with all that stands on it up close. The row of planets reached counts, so it stands still.
  */
 
 const GROUND = `<svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
@@ -79,14 +83,19 @@ export function buildScene(scene) {
 
   scene.classList.add('scene', 'scene--space')
   scene.append(
-    sky,
-    icon(planetIcon, 'far-planet'),
-    h('div', { class: 'ground', html: GROUND }),
-    h('div', { class: 'pad', html: PAD }),
-    gauge,
+    // Under the layers: the rocket flies up over it.
     planets,
-    shipBox,
-    buddy,
+    layer('stars', 0.15, sky),
+    layer('planet', 0.35, icon(planetIcon, 'far-planet')),
+    layer(
+      'moon',
+      { depth: 0.9, ground: true },
+      h('div', { class: 'ground', html: GROUND }),
+      h('div', { class: 'pad', html: PAD }),
+      gauge,
+      shipBox,
+      buddy,
+    ),
   )
 
   return {

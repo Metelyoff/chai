@@ -226,7 +226,8 @@ shown a part at a time ([frames](kit-reference.md#frames)).
 
 A screen can also have depth. The lean of the device, read by
 [`src/engine/tilt.js`](../src/engine/tilt.js), and the moments when the camera looks aside are written
-as two CSS properties on the layers with the class `depth`, which shift by them. It is decoration
+as two CSS properties on the layers with the class `depth`, which shift by them. Every theme builds
+its scene from such layers ([`src/kit/ui/layer.js`](../src/kit/ui/layer.js)). It is decoration
 only: without a sensor, with the parent's switch off or with less motion asked for, the lesson is the
 same.
 

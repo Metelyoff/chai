@@ -57,10 +57,11 @@
   rotate: -12deg;
 }
 
+/* From edge to edge: it reaches out as far as its layer can shift. */
 .scene--space .ground {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 20%;
+  inset: auto calc(var(--slide) * -1) calc(var(--sink) * -1);
+  height: calc(20% + var(--sink));
 }
 .scene--space .ground svg,
 .scene--space .pad svg,
@@ -182,7 +183,8 @@
 
 .scene--space .buddy {
   position: absolute;
-  right: 7%;
+  /* Clear of the edge by as much as the ground can slide. */
+  right: calc(5% + var(--slide));
   bottom: 9%;
   width: min(19cqw, 23cqh);
   aspect-ratio: 1;

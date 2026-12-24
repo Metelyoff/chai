@@ -1,7 +1,7 @@
 /**
  * The lean is written in steps of a hundredth. Every write makes the browser work out the style of
  * the layers again, so a step is as coarse as the eye allows: the nearest layer (`--depth: 1`)
- * moves 3vmin for a full lean, which makes one step a third of a pixel on the largest tablet.
+ * moves 4.5vmin for a full lean, which makes one step half a pixel on the largest tablet.
  */
 const STEPS = 100
 /**

@@ -75,7 +75,7 @@ src/
     figures.js              collects the figures and checks their rules
     figure-picture.js       a figure as SVG
     lean.js                 the lean of the device, for the depth of a screen
-    ui/                     tiles, the two round buttons, the stars screen, the album
+    ui/                     tiles, the two round buttons, the stars screen, the album, a scene's layers
   lessons/                  one config per lesson
   app/                      menu, parent corner, showcase, shared styles
   assets/audio/             the recorded sentences, per language

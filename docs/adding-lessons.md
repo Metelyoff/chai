@@ -159,6 +159,12 @@ Sizes inside the scene use container units (`cqw`, `cqh`, `cqmin`): the scene is
 upright phone and a tall panel on a tablet lying on its side, and has to look right in both. Keep
 the top corners free; the home and speaker buttons sit there.
 
+Build the picture from layers, far to near, with `layer` from
+[`src/kit/ui/layer.js`](../src/kit/ui/layer.js): they shift as the device is tilted, and a flat scene
+stands out among the others. Three are enough: the sky, something in the middle, and the ground with
+all that stands on it. The row that counts progress stays outside the layers. The rules are in
+[Depth](kit-reference.md#depth); `tests/e2e/tilt.spec.js` has a list of scenes to add yours to.
+
 **5. Skin the tiles** in `theme.css`. Check the contrast of the digit against the tile.
 
 ```css

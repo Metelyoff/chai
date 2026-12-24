@@ -4,10 +4,15 @@ import gemIcon from '~icons/fluent-emoji-flat/gem-stone'
 import octopusIcon from '~icons/fluent-emoji-flat/octopus'
 import shellIcon from '~icons/fluent-emoji-flat/spiral-shell'
 import { h, icon } from '../../../engine/dom.js'
+import { layer } from '../../ui/layer.js'
 
 /*
  * Our own drawings, in the flat style of the emoji set: solid fills, no outlines.
  * The chest is two pieces so the lid can swing open.
+ *
+ * The picture has depth (see `layer`): the light from above far away, then the bubbles, the weeds,
+ * and the seabed with the chest and the octopus up close. The row of loot counts the chests, so it
+ * stands still; the gem that flies to it measures its way at the moment it leaves.
  */
 
 const LID = `<svg viewBox="0 0 200 84" xmlns="http://www.w3.org/2000/svg">
@@ -88,19 +93,27 @@ export function buildScene(scene) {
 
   scene.classList.add('scene', 'scene--pirate')
   scene.append(
-    h('div', { class: 'ray ray--1' }),
-    h('div', { class: 'ray ray--2' }),
-    bubbles,
-    h('div', { class: 'weed weed--left ambient', html: WEED }),
-    h('div', { class: 'weed weed--right ambient', html: WEED }),
-    h('div', { class: 'sand', html: SAND }),
-    icon(coralIcon, 'prop prop--coral'),
-    icon(shellIcon, 'prop prop--shell'),
+    // Under the layers: the gem lands on top of it.
     loot,
-    chestBox,
-    coins,
-    flyingGem,
-    mascotBox,
+    layer('light', 0.15, h('div', { class: 'ray ray--1' }), h('div', { class: 'ray ray--2' })),
+    layer('bubbles', 0.3, bubbles),
+    layer(
+      'weeds',
+      { depth: 0.5, ground: true },
+      h('div', { class: 'weed weed--left ambient', html: WEED }),
+      h('div', { class: 'weed weed--right ambient', html: WEED }),
+    ),
+    layer(
+      'seabed',
+      { depth: 0.9, ground: true },
+      h('div', { class: 'sand', html: SAND }),
+      icon(coralIcon, 'prop prop--coral'),
+      icon(shellIcon, 'prop prop--shell'),
+      chestBox,
+      coins,
+      flyingGem,
+      mascotBox,
+    ),
   )
 
   const find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (chestBox.querySelector(selector))

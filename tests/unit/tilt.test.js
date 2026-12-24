@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { describe, expect, it, vi } from 'vitest'
 import { createScope } from '../../src/engine/scope.js'
-import { createTilt } from '../../src/engine/tilt.js'
+import { createTilt, FULL_DEGREES } from '../../src/engine/tilt.js'
 import { attachLean } from '../../src/kit/lean.js'
 
 /**
@@ -487,12 +487,12 @@ describe('how the tilt reads the way the device is held', () => {
     expect(near.y).toBeCloseTo(-1, 2)
   })
 
-  it('leans about half the way for half of fifteen degrees', () => {
+  it('leans about half the way for half of the full tilt', () => {
     const browser = fakeWindow()
     const seen = follow(make(browser))
     browser.hold(0, 0)
     browser.run(0.1)
-    browser.hold(0, 7.5)
+    browser.hold(0, FULL_DEGREES / 2)
     browser.run(0.5)
     // A little under a half: the picture is already on its slow way back to rest.
     expect(seen.lean.x).toBeGreaterThan(0.38)
@@ -618,7 +618,7 @@ describe('how the tilt reads the way the device is held', () => {
       const seen = follow(make(browser))
       browser.hold(0, 0)
       browser.run(0.1)
-      browser.hold(0, 7.5)
+      browser.hold(0, FULL_DEGREES / 2)
       browser.run(1 / 60)
       threeSeconds(browser)
       return seen.lean.x
@@ -629,7 +629,7 @@ describe('how the tilt reads the way the device is held', () => {
       browser.skip(3 - 1 / 60)
       browser.run(1 / 60)
     })
-    // Half of fifteen degrees, three of the four seconds it takes to become rest: about a quarter.
+    // Half of the full tilt, three of the four seconds it takes to become rest: about a quarter.
     expect(regular).toBeGreaterThan(0.2)
     expect(regular).toBeLessThan(0.28)
     expect(Math.abs(late - regular)).toBeLessThan(0.02)
@@ -648,6 +648,18 @@ describe('a tilt that must hold still', () => {
     expect(seen.said).toEqual([{ x: 0, y: 0 }])
     tilt.set(0.5, -0.5)
     expect(seen.lean).toEqual({ x: 0.5, y: -0.5 })
+  })
+
+  it('with the parent\'s switch off: no sway either, and one again when it is back on', () => {
+    let on = false
+    const tilt = make(fakeWindow(), { enabled: () => on })
+    const seen = follow(tilt)
+    const sway = tilt.sway({ x: 0.5 })
+    expect(sway.duration()).toBe(0)
+    sway.progress(1)
+    expect(seen.said).toEqual([{ x: 0, y: 0 }])
+    on = true
+    expect(tilt.sway({ x: 0.5 }).pause().duration()).toBeCloseTo(0.9, 5)
   })
 
   it('for somebody who asked for less motion: no sensor, no sway, and it says so', () => {

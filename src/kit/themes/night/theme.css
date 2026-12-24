@@ -161,7 +161,7 @@
   /* A whole-screen scene reaches the bottom edge of a phone: keep clear of the bar that lives there. */
   --foot: 0px;
   /* From the sides: a margin, and as much again as the ground can slide when the device leans. */
-  --edge: calc(max(8px, 2cqw) + var(--lean-range, 3vmin) * 1.1);
+  --edge: calc(max(8px, 2cqw) + var(--lean-range) * 1.1);
   --owl: min(var(--land) * 0.54, 40cqw);
   --owl-foot: calc(var(--land) * 0.42);
   --field-left: var(--edge);
@@ -209,7 +209,7 @@
 
 /* A layer of the picture. It is wider than the scene by as much as it can shift, so its edge never shows. */
 .night__layer {
-  --bleed: calc(var(--lean-range, 3vmin) * var(--reach, 1) + 1px);
+  --bleed: calc(var(--lean-range) * var(--reach, 1) + 1px);
   position: absolute;
   right: calc(var(--bleed) * -1);
   bottom: calc(var(--bleed) * -1);
@@ -264,7 +264,7 @@
 
 /* The drawing is the disc with its halo around it: the disc is six tenths of the box. */
 .night__moon {
-  --depth: 0.16;
+  --depth: 0.22;
   --box: calc(var(--moon) / 0.6);
   right: auto;
   bottom: calc(var(--moon-height) - var(--box) / 2);
@@ -274,7 +274,7 @@
   height: var(--box);
 }
 .night__cloud {
-  --depth: 0.36;
+  --depth: 0.4;
   --cloud: calc(var(--land) * 0.95);
   right: auto;
   bottom: calc(var(--land) * 0.94);
@@ -313,22 +313,15 @@
   height: calc(var(--land) * 0.54 + var(--bleed));
 }
 
-/* Who stands in the meadow moves with it. Nothing here comes nearer to an edge than the layer can shift. */
+/*
+ * Who stands in the meadow moves with it, and both are ground (`depth--ground`): the band is short,
+ * and the fireflies at its foot must never leave the screen. Nothing here comes nearer to an edge than the layer can shift. */
 .night__cast {
   --depth: 1.1;
   right: 0;
   bottom: 0;
   left: 0;
   height: var(--land);
-}
-/*
- * The ground is flat and near: it slides sideways under the eye, but hardly up or down. The band
- * is short, and the fireflies at its foot must never leave the screen.
- */
-.night .night__meadow,
-.night .night__cast {
-  translate: calc(var(--lean-x, 0) * var(--depth) * var(--lean-range, 3vmin))
-    calc(var(--lean-y, 0) * var(--depth) * var(--lean-range, 3vmin) * 0.25);
 }
 /* The owlet and its telescope on one box: 80 × 96 each, the telescope half behind the owlet. */
 .night__gazer {

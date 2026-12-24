@@ -78,6 +78,7 @@ export default {
 
       const planet = /** @type {HTMLElement | undefined} */ (refs.planets.children[group])
       timeline
+        .addLabel('launch')
         .call(() => ctx.sfx.play('whoosh'))
         .to(refs.flame, { opacity: 1, scaleY: 1, duration: 0.15 })
         .to(refs.ship, { keyframes: { x: [0, -3, 3, -3, 3, -2, 2, 0] }, duration: 0.45, ease: 'none' })
@@ -86,6 +87,8 @@ export default {
         .to(refs.ship, { yPercent: -460, duration: 0.85, ease: 'power2.in' })
         .to(refs.buddy, { keyframes: { y: ['0%', '-35%', '0%'] }, duration: 0.5, ease: 'power1.inOut' }, '<0.2')
         .set(refs.ship, { opacity: 0 })
+        // The camera follows the rocket up and comes back.
+        .add(ctx.tilt.sway({ x: 0.2, y: -0.6, duration: 1.4 }), 'launch+=0.3')
       if (planet) {
         timeline
           .call(() => {
