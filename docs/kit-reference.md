@@ -134,8 +134,10 @@ one for each level, when the lesson has more than one.
 | `numbers-bananas` | Bananas for the monkey | `count` | `jungle` |
 | `numbers-sled` | Elf sled race | `shift` | `winter` |
 | `numbers-sky` | Constellations | `connect` | `night` |
+| `directions-ship` | Course to the island | `steer` | `voyage` |
 
-The first four teach the content set `numbers`, `numbers-sky` teaches `numbers-big`. Their levels:
+The first four teach the content set `numbers`, `numbers-sky` teaches `numbers-big`,
+`directions-ship` teaches `directions`. Their levels:
 
 | Lesson | Level | What is asked |
 |---|---|---|
@@ -152,6 +154,9 @@ The first four teach the content set `numbers`, `numbers-sky` teaches `numbers-b
 | `numbers-sky` | 1 | two figures of up to 10 points |
 | | 2 | one figure of 11–15 points; from 11 the voice says each number first |
 | | 3 | one figure of 16–20 points, the same from 11 |
+| `directions-ship` | 1 | left or right by ear; the first two turns of each stage are shown |
+| | 2 | left or right by voice only |
+| | 3 | the voice names the side of the danger, and the child steers the other way |
 
 ## Mechanics
 
@@ -166,7 +171,7 @@ question belongs to the [session](#session).
 | `run(game)` | `=> Promise<void>` | Plays one session to its end. |
 | `long` | boolean, optional | It can teach a `long` content set: it shows a part of it at a time. |
 | `layout` | `'overlay'`, optional | Its board has no shape of its own and may lie over a scene that fills the screen. This happens only with a theme that is a `backdrop`. |
-| `speaks` | string[], optional | The phrases with a changing word that it says, those `ask` says by itself included. Only these are recorded with the names of a `long` set. Without it every such phrase is. |
+| `speaks` | string[], optional | The phrases with a changing word that it says, those `ask` says by itself included. Only these are recorded with the names of a set it can teach. Without it every such phrase is. |
 | `check(level, content)` | `=> string[]`, optional | What is wrong with a level for this content, with the defaults already under it; empty when it can be played. The catalogue asks it for every level of every lesson. |
 
 Which mechanic may teach which set is decided by `canTeach(mechanic, content)` in
@@ -188,7 +193,8 @@ goes only to a `long` mechanic.
 ### `choose`
 
 "Hear it, find it": the voice names an item and the child taps it among all the tiles.
-Supports any content set with at least two items.
+Supports any content set with at least three items: with two they would strictly alternate, and the
+child could win without listening.
 Source: [`src/kit/mechanics/choose.js`](../src/kit/mechanics/choose.js).
 
 | Setting | Default | Meaning |
@@ -307,6 +313,36 @@ The stars keep their size on screen, so a figure is shown in [frames](#frames): 
 the next one when a frame is lit, and out to the whole figure at the end. For people who asked for
 less motion it cuts instead of flying.
 
+### `steer`
+
+"Take the helm": the voice says a way, and the child turns a ship's wheel that way, with a finger or
+by tapping the button on that side of it (see [Helpers](#helpers), `createWheel`). Supports content
+sets of exactly two items, one with `turn: -1` and one with `turn: 1`. Its `layout` is `'overlay'`,
+and it `speaks` `steer`, `thatWas` and `danger`.
+Source: [`src/kit/mechanics/steer.js`](../src/kit/mechanics/steer.js).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `groups` | `3` | Stages in a session. |
+| `steps` | `4` | Turns per stage. |
+| `guide` | `0` | How many turns at the start of every stage are helped: the right button glows from the beginning, and the answer stays out of the statistics. |
+| `away` | `false` | The voice names where the danger is (`danger`) and the child steers the other way. That is a step of thinking more than knowing the word, so it stays out of the statistics too. |
+
+Every question first calls `session.approach` (something comes up straight ahead, or with `away` at
+the side of the danger), then asks with `announce: 'name'` and `echo: true` without waiting for it,
+so the child may turn at once. The task is `steer` with the way that is due. After a mistake the
+hint is `thatWas` with what was turned to, then `steer`; with `away` it is `steer` alone, because the
+word was known and the other step was missed. With no voice an arrow shows the way to steer; with
+`away` it is a warning sign and the arrow of the danger (`⚠️ ←`), so the thinking is left to the child.
+From the second mistake on the usual glow comes, and
+the wheel also gets stiff the wrong way.
+
+The order of the sides does not come from the picker, which never repeats an item and so would
+alternate two of them. It comes from `createSides({ rng, count })` in
+[`src/kit/flow/sides.js`](../src/kit/flow/sides.js): both sides come equally often, one side at most
+three times in a row, and a side that was missed returns within the next two questions when it has
+any left.
+
 ### Tile grids
 
 `createTiles` sets `data-count` on the grid and
@@ -338,8 +374,10 @@ statistics, move the scene. Source: [`src/kit/flow/round.js`](../src/kit/flow/ro
 | `start({ groups })` | Call once: how many stages the session has. |
 | `beginGroup({ steps })` | A new stage begins. Plays the theme's `enter` timeline and resolves when it ends. |
 | `ask(ask)` | Asks one question; resolves with `{ mistakes, solved }` once it was answered right, or with `oneTry` once it was answered at all. |
+| `approach({ side })` | Something comes up before a question, `side` being `'ahead'`, `'left'` or `'right'`: plays the theme's `approach` timeline and resolves when it is there. A mechanic need not wait. |
 | `stepBack()` | The stage loses the step made last: plays the theme's `regress` timeline and resolves when the scene is still again. |
 | `say(parts)` | Says something and waits for it, or for the screen to close. |
+| `open` | `true` while an answer given now is taken: not between questions, nor in the pause after a mistake. |
 | `busy()` | The child is doing something useful (counting): start the silence timer over. |
 | `itemPart(id)` | The name of an item as a piece of a spoken phrase. |
 | `mistakes` | Wrong answers in the whole session so far. |
@@ -358,11 +396,13 @@ mistake costs a step calls `stepBack` and asks for the lost step again.
 | `visual` | string, optional | Shown next to the speaker when the device cannot speak. |
 | `silent` | boolean, optional | Do not say the prompt now; it was said for the whole stage. |
 | `announce` | boolean, `'found'` or `'name'`, optional | What to say when the answer is found. `'found'` (the default, same as `true`): the glad sentence of the phrase `found`. `'name'`: the bare name, as `sequence` does in an `order` round. `false`: nothing. |
+| `echo` | boolean, optional | After the name, the theme's character says it once more in a funny voice (see the theme's `echo`). Without one nothing happens. |
 | `hint(got, mistakes)` | `=> parts`, optional | What to say after a mistake. Default: the phrase `wrongHint`. |
 | `onCorrect()` | optional | Replaces the usual "right" sound, and runs before the scene moves. |
 | `onMistake(mistakes)` | optional | Extra help from the mechanic; awaited before taps are accepted again. |
 | `oneTry` | boolean, optional | A wrong tap also ends the question, after the usual reaction. It resolves with `solved: false`, the step is not counted, and the mechanic decides what comes next. |
-| `glowAfter` | number, optional | Mistakes before the right answer glows. Default 2. |
+| `onReady(again)` | optional | An answer that was begun too early may be given now: the task was said (`again` is `false`), or the pause after a mistake is over (`true`). For a control that can be held, like the wheel. |
+| `glowAfter` | number, optional | Mistakes before the right answer glows. Default 2; 0 makes it glow from the start. |
 | `record` | boolean, optional | Default `true`. `false` keeps the answer out of the statistics: a repeat with help says nothing about what the child knows. |
 | `ahead` | boolean, optional | For a row whose next answer follows from the last. Taps that come while the scene is still answering are kept (`data-ahead` on the tile) and answer the next questions in turn. Only a tap that turns out right is taken; the first one that does not empties the queue without a word and without a record. |
 | `upcoming` | item ids, optional | With `ahead`: the answers of the questions after this one, in order. A tap ahead is then shown as taken only when it is the next of them; any other ends the tapping ahead at once and never looks taken. `shift` and `connect` give it. |
@@ -378,8 +418,8 @@ mistake costs a step calls `stepBack` and asks for the lost step again.
    for 0.8 seconds, so tapping everything does not solve the task. From the second mistake on
    (`glowAfter`) the right tile glows (`data-hint`); the child still taps it himself. Then
    `onMistake` runs, and with `oneTry` the question ends here.
-4. On the right tap: the `correct` sound or `onCorrect`, what `announce` asks for, the theme's
-   `correct` timeline and then its `progress` timeline. When the answer finished a stage that is
+4. On the right tap: the `correct` sound or `onCorrect`, what `announce` asks for, with `echo` the
+   repeat in the character's voice, the theme's `correct` timeline and then its `progress` timeline. When the answer finished a stage that is
    not the last one, the theme's `groupDone` phrase and a random praise follow.
 5. Only the first attempt at a question is written to the statistics, and nothing with `record: false`.
 
@@ -411,6 +451,7 @@ lesson has. It never learns which mechanic or content it is paired with.
 | `phrases` | `{ intro, groupDone, win }` | Each in `uk`, `en`, `cs`. Said at the start, after a finished stage and at the end. Every sentence needs a [recording](#phrases). |
 | `build(scene, ctx)` | `=> refs` | Draws the scene once and returns whatever the timelines need. |
 | `timelines` | object | See below. |
+| `echo` | `{ rate, times }`, optional | The scene has a character that repeats words: the same recording played `rate` times faster and higher, `times` times (default 2), while the `echo` timeline runs. Only an `ask` with `echo: true` uses it. |
 | `backdrop` | boolean, optional | The scene also works as a whole screen with the board laid over it. With a mechanic whose `layout` is `'overlay'` the stage gets the class `stage--overlay`; with any other mechanic the scene has its usual part of the screen, so it must look right both ways. |
 
 Each timeline function returns a GSAP timeline; the kit plays it and waits for it.
@@ -418,6 +459,8 @@ Each timeline function returns a GSAP timeline; the kit plays it and waits for i
 | Timeline | Arguments | When |
 |---|---|---|
 | `enter` (optional) | `refs, { group, groups, steps }, ctx` | A stage begins. |
+| `approach` (optional) | `refs, { side }, ctx` | Before a question (`session.approach`): something comes up straight ahead or at a side. `correct` and `wrong` must also work when nothing came up. |
+| `echo` (optional) | `refs, ctx` | The character repeats what was just said; played while the echo is heard. |
 | `correct` | `refs, tile, ctx` | The right tile was tapped. |
 | `wrong` | `refs, tile, ctx` | A wrong tile was tapped. |
 | `progress` | `refs, info, ctx` | After `correct`: the scene moves one step. |
@@ -449,6 +492,7 @@ corners free for the two round buttons.
 | `jungle` | A clearing in the jungle and a hungry little monkey. Layers: the sun, the palms, the clearing. | A meal; each answer adds a banana, a full meal gets eaten and a flower opens. | banana | basket |
 | `night` | A meadow at dusk by a lake, where an owlet watches the stars through a telescope. It is a `backdrop`. Layers: the far sky, the sparks, the moon, a cloud, two rows of hills, the lake (which shifts the other way), the meadow. | A constellation; each answer wakes one firefly, and after the last a shooting star crosses and a constellation mark lights at the top. | firefly | jar |
 | `winter` | A snowy valley on New Year's night, where elves race motor-sleds. Layers: the sky, the hills, the far trees, the course, the falling snow. | A race against a rival elf; each answer is one gear up, fills the next stop on the road to the flag and gains on the rival, who is passed halfway; the last one crosses the finish and a present lands under the tree (the row at the top counts them). | wrapped present | sled |
+| `voyage` | The sea at golden hour, seen from behind the wheel of a pirate ship with a parrot that repeats words. It is a `backdrop`. Layers move with the device around the sea, the island and the deck. | A leg of the voyage; each answer turns the ship and moves the boat on the route map one mark, the last one passes a landmark, and the voyage ends at the island. | fish | barrel |
 
 ### Tile skin
 
@@ -468,12 +512,21 @@ The gear lever of `shift` takes two more, both optional:
 | `--knob-bg` | the knob of the lever | `--sun` |
 | `--gate-line` | the rail and the grooves of the gate | translucent white |
 
-Two more are read elsewhere:
+The ship's wheel of `createWheel` takes three, set by the theme:
+
+| Variable | Styles |
+|---|---|
+| `--wheel-wood` | the spokes and handles |
+| `--wheel-rim` | the rim |
+| `--wheel-hub` | the hub and the one marked spoke |
+
+Three more are read elsewhere:
 
 | Variable | Styles | Fallback |
 |---|---|---|
 | `--ray` | `connect`: the rays between the stars, and the stars and rays of the album | `--sun` |
 | `--ground` | a `backdrop` theme on `.stage--overlay`: the height at the bottom that belongs to its ground, in `vh`, from `16vh` to `24vh`; the board ends above it | `22vh` |
+| `--stand` | `steer`, in a `backdrop` theme on `.stage--overlay`: how high above the bottom edge the wheel's foot is, for a theme with a deck it can stand on. Never under the safe area and 26px | the end of the board |
 
 The shape of a tile is styled on `.tile__face`, not on `.tile`: the button itself fills its grid
 cell so that the target stays big.
@@ -489,7 +542,7 @@ A content set is what is taught.
 | `confusables` | id[][] | Groups that look or sound alike; they become the hardest wrong answers. |
 | `ordered` | boolean | The items have an order worth learning. Needed by `sequence` and `shift`. |
 | `countable` | boolean | The items stand for quantities. Needed by `count`. |
-| `long` | boolean, optional | More items than fit a board at once. Only a `long` mechanic gets it, and its names are recorded only in the sentences such a mechanic `speaks`. |
+| `long` | boolean, optional | More items than fit a board at once. Only a `long` mechanic gets it, so its names are recorded only in what such a mechanic `speaks`. |
 
 An item:
 
@@ -499,13 +552,15 @@ An item:
 | `glyph` | string | What a tile shows. |
 | `names` | `{ uk, en, cs }` | How it is said, in the dictionary form. Each name, and each sentence it is put into, needs a [recording](#phrases). |
 | `value` | number, optional | How many it stands for. Required for every item of a countable set. |
+| `turn` | `-1` or `1`, optional | The way a control goes for it: `-1` to the left, `1` to the right. `steer` needs it. |
 
-There are two sets, both ordered and countable:
+There are three sets. The two sets of numbers are ordered and countable; `directions` is neither:
 
 | Id | Items | Look-alikes |
 |---|---|---|
 | `numbers` ([`src/kit/content/numbers.js`](../src/kit/content/numbers.js)) | the numbers 0–10 | 6/9, 2/5, 1/7 and 3/8 |
 | `numbers-big` ([`src/kit/content/numbers-big.js`](../src/kit/content/numbers-big.js)) | the numbers 1–20, `long`; the first ten are the items of `numbers` themselves | those of `numbers`, and 16/19, 12/15, 11/17, 13/18, 12/20 |
+| `directions` ([`src/kit/content/directions.js`](../src/kit/content/directions.js)) | left and right, each with its `turn` | left/right |
 
 ## Services
 
@@ -540,7 +595,7 @@ part testable and swappable on its own.
 
 | Member | Meaning |
 |---|---|
-| `say(lang, phrase)` | Says a phrase, cutting short whatever was being said. Resolves `true` when it was spoken to the end. Never rejects and never hangs. |
+| `say(lang, phrase, { rate, times })` | Says a phrase, cutting short whatever was being said. Resolves `true` when it was spoken to the end. Never rejects and never hangs. `rate` (default 1) plays recordings faster and higher; away from 1 the synthesiser never stands in, so a phrase without recordings resolves `false`. `times` (default 1) says the whole phrase that many times in a row. |
 | `stop()` | Stops speaking. |
 | `status(lang)` | `'ok'` (the language has recordings, or the device has a voice for it), `'none'` (nothing can speak it) or `'unknown'` (the device lists no voices at all, which some devices do and still speak; only a real attempt can tell). While recordings fail to play, the answer is about the device's own voice. |
 | `canSpeak(lang)` | `false` when the child would hear nothing: `status` is `'none'`, or sound is off. |
@@ -555,7 +610,7 @@ synthesiser says all of it, at 0.85 of the normal rate.
 
 | Member | Meaning |
 |---|---|
-| `play(name)` | One of `tap`, `correct`, `wrong`, `pop`, `whoosh`, `click`, `creak`, `sparkle`, `thud`, `shift`, `skid`, `jingle`. An unknown name is ignored. |
+| `play(name)` | One of `tap`, `correct`, `wrong`, `pop`, `whoosh`, `click`, `creak`, `sparkle`, `thud`, `shift`, `skid`, `jingle`, `splash`. An unknown name is ignored. |
 | `note(step)` | The n-th note of a C major scale, from 1: counting aloud climbs a ladder of notes. It climbs for three octaves (22 notes), then goes round the top octave. The pitch alone is `noteFrequency(step)`, exported by the same file. |
 | `fanfare(big)` | A short rising tune for a finished stage; `big` adds the top notes for the final win. |
 | `names` | The list of names `play` knows. |
@@ -630,10 +685,12 @@ never fire into a screen that is gone.
 |---|---|---|
 | `createTiles(items)` | [`src/kit/ui/tile.js`](../src/kit/ui/tile.js) | Returns `{ grid, tiles }`: the grid element and a `Map` from item id to its button. |
 | `createTile(item)` | the same file | One answer button, for a mechanic that lays them out itself. |
+| `createWheel({ left, right, surface, accepts, ctx, scope })` | [`src/kit/ui/wheel.js`](../src/kit/ui/wheel.js) | A ship's wheel on a spring between two buttons; returns `{ element, tiles, ready(again), stiff(side) }`. The child drags anywhere on `surface` or taps a button: both press the button, so whoever listens to `tiles` need know nothing about turning. One pull gives one answer, the next only after the wheel was back in the middle. A pull made while `accepts()` is false (`session.open`) is not lost: held till `ready` is called (from `onReady`), it counts then. After a mistake the same hand may turn back and over to the other side. |
 | `layer(name, depth, ...children)` | [`src/kit/ui/layer.js`](../src/kit/ui/layer.js) | A layer of a scene's picture; see [Depth](#depth). |
 | `h(tag, props, ...children)` | [`src/engine/dom.js`](../src/engine/dom.js) | Builds an element. `props`: `class`, `text`, `html`, `attrs`, `data`, `style`. |
 | `icon(svg, className)` | the same file | One of our SVG strings inside a box that CSS sizes. |
-| `onTap(element, handler)` | the same file | The tap handling every button uses; returns the function that stops listening. |
+| `onTap(element, handler)` | the same file | The tap handling every button uses; returns the function that stops listening. Just before the handler the button gets a `tapped` event, for a control that moves with it. |
+| `cancelPress()` | the same file | Lets go of the pressed button without running its action: the finger turned out to be dragging. |
 | `onHold(element, ms, handler)` | the same file | Runs the handler after a hold; used for the parents' gear. |
 | `play(scope, timeline)` | [`src/kit/anim.js`](../src/kit/anim.js) | Plays a timeline to its end; leaving the screen kills it. |
 | `pop(target)`, `wobble(target)` | the same file | The stock "right" bounce and "not this one" shake. |
@@ -813,14 +870,17 @@ get `cheer`. The same sentence cannot have two tones.
 | `countTogether` | | `count`: the hint after later mistakes |
 | `praise` | | after a finished stage that is not the last one; eight variants, one picked at random |
 | `win`, `levelUp` | | the end of a session |
-| `topicNumbers` | | the menu: the name of the section |
+| `steer` | `{name}` | `steer`: the task, and after a mistake |
+| `thatWas` | `{got}` | `steer`: the start of the hint |
+| `danger` | `{name}` | `steer`, with `away`: the task |
+| `topicNumbers`, `topicDirections` | | the menu: the name of the section |
 
 A theme adds its own `intro`, `groupDone` and `win`. The remaining keys in the file name controls
 for screen readers and label the parent corner.
 
 [`src/kit/voice-lines.js`](../src/kit/voice-lines.js) builds the list of every sentence the game
 can say, in each language, from `STRINGS` and `SPOKEN`, the content sets, the themes' phrases and the
-names of the figures. A `long` set is put only into the phrases that its mechanics `speaks`, so each
+names of the figures. A set is put only into the phrases that the mechanics able to teach it `speaks`, so each
 new name of `numbers-big` costs four sentences in each language: the bare name, `nextIs` and the two
 sentences of `wrongHint`. Each figure costs one.
 Each of them has a recording. Whoever adds or rewords a phrase, a theme or a content set makes the

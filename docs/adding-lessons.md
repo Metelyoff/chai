@@ -130,8 +130,9 @@ This creates the folder `farm/` in `src/kit/themes/` with three files. The resul
 | `theme.css` | the look of the scene and of the answer tiles |
 
 **2. Decide the world in one sentence**: who lives there, what the goal of a stage is, and what
-"one step closer" looks like. In the five themes there are, a stage is a chest to unlock, a
-rocket to fuel, a meal for a monkey, a sled race to win and a constellation to light.
+"one step closer" looks like. In the six themes there are, a stage is a chest to unlock, a
+rocket to fuel, a meal for a monkey, a sled race to win, a constellation to light and a leg of a
+voyage.
 
 **3. Write the phrases** in `theme.js`, in all three languages. No phrase may need a number to
 agree with a noun.
@@ -226,7 +227,7 @@ the class `leans` and uses `--lean-x` and `--lean-y` in its CSS; [Depth](kit-ref
 the details.
 
 **A whole screen.** `backdrop: true` in `theme.js` says that the scene also works as the whole
-screen, with the board of an `overlay` mechanic (`connect`) laid over it. Keep its sky calm, and set
+screen, with the board of an `overlay` mechanic (`connect`, `steer`) laid over it. Keep its sky calm, and set
 `--ground`, the height at the bottom that belongs to the ground (from `16vh` to `24vh`), in
 `theme.css`. With the other mechanics the scene keeps its usual part of the screen, so check both.
 

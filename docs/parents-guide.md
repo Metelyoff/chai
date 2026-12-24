@@ -65,7 +65,7 @@ If you hear nothing at all, see [If something is wrong](#if-something-is-wrong).
 
 ## The menu
 
-![The menu: three flags, the gear, and the section Numbers with its lessons](images/menu.png)
+![The menu: three flags, the gear, and the sections with their lessons](images/menu.png)
 
 Each round window is a lesson. A tap starts it; there is nothing to read and nothing to confirm.
 The stars under a window show the best result so far in the chosen language. The dots under the
@@ -76,8 +76,8 @@ The gear in the corner is for you: see [The parent corner](#the-parent-corner).
 
 ## The lessons
 
-There is one section so far, Numbers, with five lessons. Three of them have two levels,
-Constellations has three and the Elf sled race has four.
+There are two sections. Numbers has five lessons: three of them have two levels, Constellations has
+three and the Elf sled race has four. Directions has one lesson with three levels.
 
 ### Treasure lock
 
@@ -178,6 +178,26 @@ only its faint stars. There are sixteen, and a game picks those not found yet fi
 | 2 | One animal, numbers up to 15. From 11 on the voice says the next number before the tap. |
 | 3 | One big animal, numbers up to 20, said aloud from 11 on in the same way. |
 
+### Course to the island
+
+**What the child does.** Stands at the wheel of a pirate ship. The voice says which way to turn, left
+or right, and the child turns the wheel that way: by dragging with a finger, or by tapping the arrow
+button on that side. Both count the same. A parrot repeats the word, the ship swings past a kraken,
+rocks or another surprise, and the route at the top shows how far the treasure island is. A wrong
+turn is only a splash; after the second mistake the right arrow glows and the wheel is hard to turn
+the wrong way.
+
+**What it trains.** Telling left from right by their names.
+
+| Level | What changes |
+|---|---|
+| 1 | The first two turns of each leg of the voyage are shown: the right arrow glows. The rest are by ear. |
+| 2 | The way is told by voice only. |
+| 3 | The voice says which side the danger is on, and the child steers the other way. |
+
+Level 3 and the helped turns of level 1 are not written to the [Mix-ups](#the-parent-corner) table: a
+helped answer, or one that steers away from a named side, says nothing about knowing the word.
+
 ## How a session goes
 
 Every lesson follows the same pattern, so a child who knows one lesson knows how the next one
@@ -189,13 +209,14 @@ speaker, top right, says the task again.
 **The voice says the task.** If nothing happens for 8 seconds, it says the task again by itself. It
 does so three times and then waits quietly.
 
-**After a right answer** the voice confirms it gladly, with the number ("Yes, seven!"), the tile
+**After a right answer** the voice confirms it gladly, with the number ("Yes, seven!") or, at the ship's wheel, with the way ("right", which the parrot repeats), the tile
 bounces, and the story moves a step: a part of the lock clicks, the rocket gets fuel, the monkey
-gets a banana, the sled pulls ahead. While numbers are tapped in order the voice says just the
+gets a banana, the sled pulls ahead, the ship moves on toward the island. While numbers are tapped in order the voice says just the
 number, so the counting keeps its rhythm.
 
 **After a wrong answer** there is a soft low sound, the tile shakes, and the voice says what was
-tapped and what to look for: "This is six. Let's find nine." For a little under a second taps are
+tapped and what to look for: "This is six. Let's find nine." (at the wheel: "That was left. Turn
+right!") For a little under a second taps are
 ignored, so tapping everything quickly does not solve the task. Nothing is taken away, with one
 exception: in the [Elf sled race](#elf-sled-race) a wrong gear costs one gear, once for the same
 gear, and the voice says so instead.
@@ -237,7 +258,7 @@ the sheet. It is written in the language chosen with the flags.
 | **The picture moves when tilted** | On at first. The picture of every lesson is made of layers, near and far, that shift a little as the device is tilted, which gives it depth; at a big moment (a rocket lifting off, a chest opening) the picture also sways by itself. It is decoration only: the game is complete without it, and with the switch off the picture stands still. See below. |
 | **Progress in** | Three languages; tap one to see and to change its stars, levels and mix-ups. This does not change the language of the game: the flags of the menu do that. A crossed-out speaker marks a language that cannot be spoken on this device, and a line under the three buttons says so. |
 | **The lessons** | In the order of the menu. For each: the best stars, a button for every level, and a line that says what the chosen level is. A tap on a number sets the level, for the language chosen above. |
-| **Mix-ups** | What gets confused in the language chosen above. "6 → 9 ×3" means: 6 was asked for and 9 was tapped instead, three times. Most frequent first; only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
+| **Mix-ups** | What gets confused in the language chosen above. "6 · 9 ×3" means: 6 was asked for and 9 was tapped instead, three times. Most frequent first; only the first try at each question counts. If 6 and 9 lead the list, that is what to practise away from the screen. |
 | **Reset progress** | Erases stars, levels and the record of mistakes, in all three languages, and the album of found animals. It asks first, and "Cancel" leaves everything as it was. The language and the two switches stay. |
 
 **The tilt switch on an iPhone or iPad.** The device gives its motion sensor only when a grown-up
@@ -266,7 +287,7 @@ erases the progress.
 | No sound at all | The volume of the device, and on an iPhone the silent switch *(device)*. Then the parent corner: "Sound and voice" must be on. |
 | Sounds play but nobody speaks | Close the app and open it again, once with the internet on. The parent corner, "Progress in": a crossed-out speaker means that neither the recordings nor a voice of the device could be used; see [Language and voice](#language-and-voice). |
 | The voice suddenly sounds different | A recording could not be played and the device's spare voice answered. Open the app once with the internet on. |
-| A number is shown next to the speaker button | Sound is switched off, or the chosen language cannot be spoken: see the row above about nobody speaking. |
+| A number or an arrow is shown next to the speaker button | Sound is switched off, or the chosen language cannot be spoken: see the row above about nobody speaking. |
 | A flag has a crossed-out speaker | The recordings of that language could not be played, and the device has no voice for it. |
 | The picture does not move when the device is tilted | In the parent corner the tilt switch must be on; on an iPhone or iPad tap "Allow the motion sensor" under it. A device set to reduce motion keeps the picture still. |
 | The level was changed, but the lesson looks the same | Levels are kept per language: in the parent corner, the language chosen under "Progress in" must be the one the child plays in. The dots under the lesson on the menu show its level. In Treasure lock the second level has the same ten digits, only in a random order. |

@@ -20,7 +20,7 @@ test.describe('menu', () => {
   test('a tap on a porthole starts the lesson, home brings the child back', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('./?test=1#/')
-    await expect(page.locator('.topic__title')).toContainText('Цифри')
+    await expect(page.locator('.topic[data-topic="numbers"] .topic__title')).toContainText('Цифри')
     await page.locator('.card[data-lesson="numbers-lock"]').click()
     await expect(page.locator('.stage')).toHaveAttribute('data-lesson', 'numbers-lock')
     await expect(page.locator('.tile')).toHaveCount(10)
@@ -129,7 +129,7 @@ test.describe('menu', () => {
   test('a flag switches the language of the voice and of the screen, and it is remembered', async ({ page }) => {
     await page.goto('./?test=1#/')
     await page.locator('.lang[data-lang="cs"]').click()
-    await expect(page.locator('.topic__title')).toContainText('Čísla')
+    await expect(page.locator('.topic[data-topic="numbers"] .topic__title')).toContainText('Čísla')
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
     expect((await spoken(page)).at(-1)).toEqual({ text: 'Čísla', lang: 'cs-CZ' })
 
@@ -350,7 +350,7 @@ test.describe('parent corner', () => {
     })
     await page.reload()
     await holdGear(page, 2200)
-    await expect(page.locator('.pmix')).toHaveText(['6 → 9×2', '6 → 8×1'])
+    await expect(page.locator('.pmix')).toHaveText(['6 · 9×2', '6 · 8×1'])
 
     await page.locator('.ptab[data-view="en"]').click()
     await expect(page.locator('.pmix')).toHaveCount(0)

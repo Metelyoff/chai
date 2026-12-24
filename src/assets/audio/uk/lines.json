@@ -538,6 +538,50 @@
     "take": 1,
     "sha": "7f345ab9d0226434"
   },
+  "f3629aee": {
+    "text": "Кермо ліворуч!",
+    "tone": "task",
+    "ms": 1084,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[warmly] Кермо ліворуч!",
+    "take": 1,
+    "sha": "0a76154f88e01bb7"
+  },
+  "f81875f6": {
+    "text": "Кермо праворуч!",
+    "tone": "task",
+    "ms": 1240,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[warmly] Кермо праворуч!",
+    "take": 1,
+    "sha": "6cc8e8e5891a0c00"
+  },
+  "004d9f1c": {
+    "text": "Небезпека ліворуч!",
+    "tone": "task",
+    "ms": 1508,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[warmly] Небезпека ліворуч!",
+    "take": 1,
+    "sha": "cab4d0c52d5dd7a9"
+  },
+  "dd951aec": {
+    "text": "Небезпека праворуч!",
+    "tone": "task",
+    "ms": 1555,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[warmly] Небезпека праворуч!",
+    "take": 1,
+    "sha": "ec636b14b9374fcb"
+  },
   "a9c197f7": {
     "text": "Так, нуль!",
     "tone": "found",
@@ -1154,6 +1198,28 @@
     "take": 1,
     "sha": "fac73f73767bbfa1"
   },
+  "61d931c2": {
+    "text": "Це було ліворуч.",
+    "tone": "hint",
+    "ms": 1209,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[softly] Це було ліворуч.",
+    "take": 1,
+    "sha": "a2a4e3f4a7fc3e67"
+  },
+  "93006650": {
+    "text": "Це було праворуч.",
+    "tone": "hint",
+    "ms": 1281,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[softly] Це було праворуч.",
+    "take": 1,
+    "sha": "d4d42be4e1adfc78"
+  },
   "85e1eec8": {
     "text": "Чудово!",
     "tone": "cheer",
@@ -1274,6 +1340,17 @@
     "said": "[playfully] Цифри.",
     "take": 1,
     "sha": "d37ef971054d8c79"
+  },
+  "cd15a437": {
+    "text": "Орієнтація",
+    "tone": "invite",
+    "ms": 1238,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[playfully] Орієнтація.",
+    "take": 1,
+    "sha": "bce77a85fd0a92c4"
   },
   "32f7dfa9": {
     "text": "Нагодуй мавпочку!",
@@ -1406,6 +1483,39 @@
     "said": "[excited] Усі ракети в космосі!",
     "take": 1,
     "sha": "ca9402b57826ffae"
+  },
+  "5ade2b0b": {
+    "text": "Веди корабель до острова!",
+    "tone": "invite",
+    "ms": 1921,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[playfully] Веди корабель до острова!",
+    "take": 1,
+    "sha": "b182cf20a82ea89b"
+  },
+  "781c7a75": {
+    "text": "Пройшли!",
+    "tone": "cheer",
+    "ms": 903,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[excited] Пройшли!",
+    "take": 1,
+    "sha": "0af6bf17f5dbb361"
+  },
+  "43767f77": {
+    "text": "Острів скарбів!",
+    "tone": "cheer",
+    "ms": 1409,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "[excited] Острів скарбів!",
+    "take": 1,
+    "sha": "6bfbd4910c207213"
   },
   "6146df16": {
     "text": "Перегони ельфів починаються!",
@@ -1637,6 +1747,28 @@
     "said": "[excited] Кит!",
     "take": 1,
     "sha": "39da8487506040a7"
+  },
+  "06b5815e": {
+    "text": "ліворуч",
+    "tone": "count",
+    "ms": 836,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "Ліворуч.",
+    "take": 1,
+    "sha": "6735bd92356652fd"
+  },
+  "39ca0054": {
+    "text": "праворуч",
+    "tone": "count",
+    "ms": 787,
+    "source": "elevenlabs",
+    "voice": "wSAXKktqt2eFIBBXg1Em",
+    "model": "eleven_v4",
+    "said": "Праворуч.",
+    "take": 1,
+    "sha": "6d7d346ff4cfe1b6"
   },
   "a4ce5076": {
     "text": "нуль",

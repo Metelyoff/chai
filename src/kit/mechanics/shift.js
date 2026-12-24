@@ -28,6 +28,7 @@ export default {
   id: 'shift',
   defaults: { rounds: [{ from: 1, to: 5 }], slip: true },
   supports: (content) => content.ordered,
+  speaks: ['countUp', 'countDown', 'nextIs', 'stepBack', 'wrongHint'],
 
   async run({ board, content, level, session, ctx, scope }) {
     /** @type {{ from: ItemId, to: ItemId }[]} */

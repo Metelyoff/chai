@@ -24,6 +24,8 @@ const PRESETS = {
   shift: [0.45, 0, 240, 0, 0.02, 0.05, 2, 1.8, , , -110, 0.025, , 0.2],
   // A step back: runners sliding over snow, a soft falling hiss. Not a buzzer.
   skid: [0.3, 0, 320, 0.03, 0.08, 0.22, 4, 1.4, -7, , , , , 0.5],
+  // A wave over the rail: a burst of noise that falls and runs off.
+  splash: [0.4, 0, 640, 0.01, 0.07, 0.32, 4, 1.1, -9, , , , , 1.1],
   // Sleigh bells: two high notes shaken fast, with a little echo.
   jingle: [0.8, 0, 2093, 0, 0.12, 0.35, 1, 1.5, , , 349, 0.03, 0.07, , , , 0.04, , , 0.5],
 }

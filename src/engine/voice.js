@@ -15,6 +15,8 @@ const START_TIMEOUT_MS = 3000
 const LOAD_TIMEOUT_MS = 2500
 /** The breath between two recorded sentences. */
 const BREATH_MS = 170
+/** The gap before a phrase is said once more. */
+const REPEAT_GAP_MS = 120
 /** How much longer than its length a recording may take before it counts as stuck. */
 const CLIP_GRACE_MS = 1500
 
@@ -201,9 +203,11 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, player, spe
    *
    * @param {import('./clip-player.js').ClipPlayer} from
    * @param {string[]} urls
+   * @param {number} rate
+   * @param {number} times
    * @returns {Promise<'spoken' | 'cut' | 'unplayable'>} `unplayable`: nothing was heard yet
    */
-  function playClips(from, urls) {
+  function playClips(from, urls, rate, times) {
     return new Promise((resolve) => {
       let settled = false
       let heard = false
@@ -227,14 +231,18 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, player, spe
       const playFrom = (clips, index) => {
         if (settled) return
         const clip = clips[index]
-        timer = setTimeout(fail, (clip.seconds * 1000 + CLIP_GRACE_MS) / speed)
+        timer = setTimeout(fail, ((clip.seconds * 1000) / rate + CLIP_GRACE_MS) / speed)
         try {
-          silence = clip.start(() => {
-            if (settled) return
-            clearTimeout(timer)
-            if (index === clips.length - 1) finish('spoken')
-            else timer = setTimeout(() => playFrom(clips, index + 1), BREATH_MS / speed)
-          })
+          silence = clip.start(
+            () => {
+              if (settled) return
+              clearTimeout(timer)
+              if (index === clips.length - 1) return finish('spoken')
+              const gap = (index + 1) % urls.length === 0 ? REPEAT_GAP_MS : BREATH_MS
+              timer = setTimeout(() => playFrom(clips, index + 1), gap / speed)
+            },
+            { rate },
+          )
           heard = true
         } catch {
           fail()
@@ -245,9 +253,23 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, player, spe
       timer = setTimeout(fail, LOAD_TIMEOUT_MS / speed)
       Promise.all(urls.map((url) => from.load(url))).then((clips) => {
         clearTimeout(timer)
-        playFrom(clips, 0)
+        playFrom(Array(times).fill(clips).flat(), 0)
       }, fail)
     })
+  }
+
+  /**
+   * The synthesiser says the phrase `times` in a row.
+   * @param {Lang} lang @param {string} text @param {number} token @param {boolean} afterCancel
+   * @param {number} times @returns {Promise<boolean>}
+   */
+  async function speakTimes(lang, text, token, afterCancel, times) {
+    let spoken = await speak(lang, text, token, afterCancel)
+    for (let said = 1; spoken && said < times; said++) {
+      await new Promise((resolve) => setTimeout(resolve, REPEAT_GAP_MS / speed))
+      spoken = token === generation && (await speak(lang, text, token, false))
+    }
+    return spoken
   }
 
   return {
@@ -262,9 +284,16 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, player, spe
      * Say a phrase, cutting short whatever was being said.
      * @param {Lang} lang
      * @param {Part | Part[]} phrase
+     * @param {object} [options]
+     * @param {number} [options.rate] how fast recordings play; above 1 is also higher. The synthesiser
+     *   never stands in at another rate than 1: the phrase then stays unsaid.
+     * @param {number} [options.times] how many times in a row
      * @returns {Promise<boolean>} true when it was spoken to the end; never rejects, never hangs
      */
-    say(lang, phrase) {
+    say(lang, phrase, { rate = 1, times = 1 } = {}) {
+      // A rate of nothing or a count of none would leave the promise waiting for a clip that never ends.
+      if (!(rate > 0)) rate = 1
+      times = Math.max(1, Math.floor(times) || 1)
       const token = ++generation
       const afterCancel = stopCurrent !== null
       stopCurrent?.()
@@ -282,17 +311,21 @@ export function createVoice({ synth, Utterance, enabled, clips = {}, player, spe
       const urls = splitSentences(text).map((sentence) => clips[`${lang}/${sentenceId(sentence)}`])
       if (player && urls.length > 0 && urls.every(Boolean)) {
         hushSynth()
-        return playClips(player, urls).then((outcome) => {
+        return playClips(player, urls, rate, times).then((outcome) => {
           if (outcome === 'spoken') noteRecordings(lang, true)
           if (outcome !== 'unplayable') return outcome === 'spoken'
           noteRecordings(lang, false)
-          if (token !== generation || !enabled()) return false
-          return speak(lang, text, token, afterCancel)
+          if (rate !== 1 || token !== generation || !enabled()) return false
+          return speakTimes(lang, text, token, afterCancel, times)
         })
+      }
+      if (rate !== 1) {
+        hushSynth()
+        return Promise.resolve(false)
       }
       // A sentence without a recording, in a language that counts as speaking: the device has to say it.
       if (recorded.has(lang) && deviceStatus(lang) === 'none') noteRecordings(lang, false)
-      return speak(lang, text, token, afterCancel)
+      return speakTimes(lang, text, token, afterCancel, times)
     },
 
     stop() {

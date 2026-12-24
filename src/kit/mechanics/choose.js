@@ -17,7 +17,9 @@ import { createTiles } from '../ui/tile.js'
 export default {
   id: 'choose',
   defaults: { pool: null, shuffle: false, groups: 3, steps: 3, weights: {} },
-  supports: (content) => content.items.length >= 2,
+  // With two items the picker never repeats one, so it strictly alternates: a child could win without listening.
+  supports: (content) => content.items.length >= 3,
+  speaks: ['find', 'found', 'wrongHint'],
 
   async run({ board, content, level, session, ctx }) {
     /** @type {import('../types.js').ItemId[]} */

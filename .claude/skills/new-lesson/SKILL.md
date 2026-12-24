@@ -107,10 +107,10 @@ so and go on with `kids-lesson-design` alone.
 2. Names are in the dictionary form. Read every spoken phrase in `src/strings.js` with a few of
    the new names in place of `{name}`, in all three languages. If one sounds wrong, the phrase
    needs rewording for everybody, not a special case. Every name is then recorded on its own and
-   inside every sentence that names an item: about seven recordings for each item and language.
-   A set with many items is marked `long: true`. Only mechanics made for long sets (`long: true`)
-   accept it, and it is recorded only in the sentences those mechanics say (`speaks`): about four
-   recordings for each item and language. That is what keeps a set of twenty, or a hundred, affordable.
+   inside the sentences that the mechanics able to teach the set say (`speaks`): up to about ten
+   recordings for each item and language. A set with many items is marked `long: true`. Only
+   mechanics made for long sets (`long: true`) accept it: about four recordings for each item and
+   language. That is what keeps a set of twenty, or a hundred, affordable.
 3. Add the topic to `src/topics.js` (and its title to `src/strings.js`) if it is a new menu section.
 4. The contract tests check the rest.
 
@@ -120,8 +120,9 @@ Only when no existing mechanic can express the activity.
 
 1. Copy the closest file in `src/kit/mechanics/`. Document the level settings at its top.
 2. `supports(content)` says which content it can teach. Optional fields say more, and each has its
-   reason: `long: true` when it can play a set of many items (then list in `speaks` the phrases with
-   an item's name it really says, so nothing else gets recorded for long sets); `layout: 'overlay'`
+   reason: `speaks`, the phrases with an item's name it really says (always list them, so no other
+   phrase gets recorded for a set it teaches); `long: true` when it can play a set of many items;
+   `layout: 'overlay'`
    when its board lies over a whole-screen scene; `defaults` for level settings, so it also plays in
    the showcase with any content; `check(level, content)` returns what is wrong with a level's
    settings, so that a level nothing fits is caught by `npm run test` and not by the child.

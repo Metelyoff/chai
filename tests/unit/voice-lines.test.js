@@ -14,8 +14,11 @@ const all = (text) => ({ uk: text, en: text, cs: text })
 
 const contents = [{ id: 'pets', items: [{ names: all('cat') }, { names: all('dog') }] }]
 
+/** A mechanic that teaches any short set and may say every phrase. */
+const tap = { id: 'tap', supports: () => true }
+
 /** @param {Partial<Parameters<typeof spokenLines>[0]>} input */
-const lines = (input) => spokenLines({ strings: {}, spoken: {}, contents: [], themes: [], ...input })
+const lines = (input) => spokenLines({ strings: {}, spoken: {}, contents: [], themes: [], mechanics: [tap], ...input })
 
 /** @param {ReturnType<typeof lines>} result */
 const texts = (result) => result.en.map((line) => line.text)
@@ -41,6 +44,16 @@ describe('spokenLines', () => {
     const more = [...contents, { id: 'toys', items: [{ names: all('ball') }] }]
     const result = lines({ strings: { a: all('Look. Find {name}!') }, spoken: { a: 'task' }, contents: more })
     expect(texts(result).slice(0, 4)).toEqual(['Look.', 'Find cat!', 'Find dog!', 'Find ball!'])
+  })
+
+  it('says a short set only in the sentences of the mechanics that can teach it', () => {
+    const strings = { a: all('Find {name}.'), b: all('Now {name}.') }
+    const mechanics = [
+      { id: 'tap', speaks: ['a'], supports: () => true },
+      { id: 'row', speaks: ['b'], supports: () => false },
+    ]
+    const result = lines({ strings, spoken: { a: 'task', b: 'task' }, contents, mechanics })
+    expect(texts(result)).toEqual(['Find cat.', 'Find dog.', 'cat', 'dog'])
   })
 
   it('refuses a sentence with two changing words, naming the phrase and the language', () => {
@@ -133,9 +146,8 @@ describe('a long content set', () => {
   })
 
   it('gets nothing from a mechanic that is not made for long sets', () => {
-    const tap = { id: 'tap', speaks: ['find'], supports: () => true }
-    expect(sunny([{ id: 'tap', supports: () => true }])).toEqual([])
-    expect(sunny([tap, join({ speaks: ['next'] })])).toEqual(['Now sun.'])
+    expect(sunny([tap])).toEqual([])
+    expect(sunny([{ ...tap, speaks: ['find'] }, join({ speaks: ['next'] })])).toEqual(['Now sun.'])
   })
 
   it('gets nothing from a mechanic that does not support it, asked about the set itself', () => {
@@ -153,14 +165,8 @@ describe('a long content set', () => {
     ])
   })
 
-  it('leaves a short set in every sentence, whatever the mechanics list', () => {
-    const mechanics = [join({ speaks: [] }), { id: 'tap', speaks: ['find'], supports: () => false }]
-    expect(lines({ strings, spoken, contents, mechanics })).toEqual(lines({ strings, spoken, contents }))
-    expect(texts(lines({ strings, spoken, contents, mechanics }))).toContain('We want dog.')
-  })
-
   it('comes after the short sets wherever it is listed, so it never moves their lines', () => {
-    const result = lines({ strings, spoken, contents: [stars, ...contents], mechanics: [join({ speaks: ['next'] })] })
+    const result = lines({ strings, spoken, contents: [stars, ...contents], mechanics: [tap, join({ speaks: ['next'] })] })
     expect(texts(result)).toEqual([
       'Find cat.',
       'Find dog.',
@@ -179,7 +185,8 @@ describe('a long content set', () => {
 
   it('adds nothing for a name a short set already has', () => {
     const zoo = { id: 'zoo', long: true, items: [{ names: all('cat') }, { names: all('owl') }] }
-    const result = lines({ strings, spoken, contents: [...contents, zoo], mechanics: [join({ speaks: ['next'] })] })
+    const mechanics = [tap, join({ speaks: ['next'] })]
+    const result = lines({ strings, spoken, contents: [...contents, zoo], mechanics })
     expect(texts(result)).toEqual([
       ...texts(lines({ strings, spoken, contents })).slice(0, 4),
       'Now owl.',

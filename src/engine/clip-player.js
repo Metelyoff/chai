@@ -4,8 +4,9 @@
  *
  * @typedef {object} Clip a recording that is ready to be heard
  * @property {number} seconds how long it is
- * @property {(onEnd: () => void) => () => void} start play it now; returns a function that silences
- *   it at once. `onEnd` is not called for a clip that was silenced. Throws when it cannot play.
+ * @property {(onEnd: () => void, options?: { rate?: number }) => () => void} start play it now; returns
+ *   a function that silences it at once. `onEnd` is not called for a clip that was silenced. Throws
+ *   when it cannot play. `rate` above 1 plays it faster and higher.
  *
  * @typedef {object} ClipPlayer
  * @property {(url: string) => Promise<Clip>} load rejects when the file or the sound of the device is
@@ -61,10 +62,11 @@ export function createClipPlayer({ context, fetchFile = (url) => fetch(url), kee
       remember(url, buffer)
       return {
         seconds: buffer.duration,
-        start(onEnd) {
+        start(onEnd, { rate = 1 } = {}) {
           assertAwake()
           const source = context.createBufferSource()
           source.buffer = buffer
+          source.playbackRate.value = rate
           source.connect(context.destination)
           source.onended = () => {
             source.disconnect()

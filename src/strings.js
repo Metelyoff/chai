@@ -41,6 +41,11 @@ export const STRINGS = {
     cs: 'To je {got}. Spočítej to znovu.',
   },
   countTogether: { uk: 'Порахуймо разом.', en: "Let's count together.", cs: 'Spočítáme to spolu.' },
+  // Turning a wheel. After a mistake `thatWas`, and then `steer` with the way that is due.
+  steer: { uk: 'Кермо {name}!', en: 'Turn {name}!', cs: 'Kormidlo {name}!' },
+  thatWas: { uk: 'Це було {got}.', en: 'That was {got}.', cs: 'To bylo {got}.' },
+  // Names the side to steer away from.
+  danger: { uk: 'Небезпека {name}!', en: 'Danger on the {name}!', cs: 'Nebezpečí {name}!' },
   // Said after the line of a finished stage ("Мавпочка наїлась! Ура!"): a cheer for what happened,
   // so nothing that confirms an answer ("Правильно!").
   praise: {
@@ -60,6 +65,7 @@ export const STRINGS = {
 
   // ── topics ──────────────────────────────────────────────────────────
   topicNumbers: { uk: 'Цифри', en: 'Numbers', cs: 'Čísla' },
+  topicDirections: { uk: 'Орієнтація', en: 'Directions', cs: 'Orientace' },
 
   // ── parent corner (read by adults) ──────────────────────────────────
   parents: { uk: 'Для батьків', en: 'For parents', cs: 'Pro rodiče' },
@@ -97,9 +103,9 @@ export const STRINGS = {
   },
   mixups: { uk: 'Що плутається', en: 'Mix-ups', cs: 'Co se plete' },
   mixupsHint: {
-    uk: 'Просили → натиснуто. Рахується лише перша спроба.',
-    en: 'Asked for → tapped. Only the first try counts.',
-    cs: 'Zadáno → zvoleno. Počítá se jen první pokus.',
+    uk: 'Просили · натиснуто. Рахується лише перша спроба.',
+    en: 'Asked for · tapped. Only the first try counts.',
+    cs: 'Zadáno · zvoleno. Počítá se jen první pokus.',
   },
   mixupsEmpty: { uk: 'Поки немає помилок.', en: 'No mistakes yet.', cs: 'Zatím žádné chyby.' },
   reset: { uk: 'Скинути прогрес', en: 'Reset progress', cs: 'Vymazat postup' },
@@ -143,13 +149,17 @@ export const SPOKEN = {
   joinInOrder: 'task',
   missing: 'task',
   howMany: 'task',
+  steer: 'task',
+  danger: 'task',
   found: 'found',
   wrongHint: 'hint',
   countAgain: 'hint',
   countTogether: 'hint',
   stepBack: 'hint',
+  thatWas: 'hint',
   praise: 'cheer',
   win: 'cheer',
   levelUp: 'cheer',
   topicNumbers: 'invite',
+  topicDirections: 'invite',
 }

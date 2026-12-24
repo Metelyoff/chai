@@ -29,7 +29,10 @@ him less. When a rule does not fit a new idea, keep the reason and find another 
 
 - Buttons are at least 64 px, never under 56 px on the smallest phone, and grow with the screen.
 - Tap only. No dragging, double tap, long press or pinch in a lesson: those need motor control
-  he does not have yet.
+  he does not have yet. One exception: a single big, forgiving drag where the mechanic is built on
+  it (a wheel, a lever). A plain tap must do the same thing, so nothing depends on that control;
+  the drag goes the way the finger goes, and one gesture gives one answer, so a long pull cannot
+  solve two tasks.
 - Show the press at once, act on release, accept a release a little outside the button
   (`onTap` in `src/engine/dom.js` does all three).
 - A hand resting on the screen must not block the game; two hands mashing must do one thing.

@@ -24,6 +24,7 @@ export default {
   id: 'count',
   defaults: { min: 1, max: 5, choices: 3, distractors: 'any', groups: 3, steps: 2 },
   supports: (content) => content.countable,
+  speaks: ['found', 'countAgain'],
 
   async run({ board, content, theme, level, session, ctx, scope }) {
     const pool = content.items.filter(

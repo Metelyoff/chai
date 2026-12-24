@@ -17,6 +17,7 @@
  * @property {string} glyph what a tile shows
  * @property {Phrase} names how it is said
  * @property {number} [value] how many it stands for; needed by the `count` mechanic
+ * @property {-1 | 1} [turn] the way a control goes for it: -1 to the left, 1 to the right; needed by `steer`
  */
 
 /**
@@ -27,8 +28,8 @@
  * @property {boolean} ordered the items have an order worth learning (needed by `sequence`)
  * @property {boolean} countable the items stand for quantities (needed by `count`)
  * @property {boolean} [long] more items than fit a board or a child's head at once (twenty numbers, later
- *   a hundred). Only a mechanic that is `long` too gets it, and only the sentences that mechanic says
- *   are recorded with its names (see `canTeach` in `pairing.js` and `Mechanic.speaks`)
+ *   a hundred). Only a mechanic that is `long` too gets it (see `canTeach` in `pairing.js`), which keeps
+ *   its recordings few: every set is recorded only in the sentences of its mechanics (`Mechanic.speaks`)
  */
 
 /**
@@ -73,6 +74,11 @@
  * @property {(refs: SceneRefs, info: { group: number, groups: number, steps: number }, ctx: Services) => gsap.core.Timeline} [enter]
  * @property {(refs: SceneRefs, info: { group: number, groups: number, step: number, steps: number }, ctx: Services) => gsap.core.Timeline} [regress]
  *   the stage lost one step (a mechanic where a mistake costs one); `step` is how many are left
+ * @property {(refs: SceneRefs, info: { side: 'ahead' | 'left' | 'right' }, ctx: Services) => gsap.core.Timeline} [approach]
+ *   something comes up before a question (`session.approach`), straight ahead or at a side of the scene.
+ *   `correct` and `wrong` must also work when nothing came up: most mechanics never call it
+ * @property {(refs: SceneRefs, ctx: Services) => gsap.core.Timeline} [echo]
+ *   the theme's character repeats what the voice just said; played while the echo is heard (see `Theme.echo`)
  */
 
 /**
@@ -86,6 +92,9 @@
  * @property {boolean} [backdrop] the scene also works as a whole screen with the board laid over it. With a
  *   mechanic whose `layout` is `'overlay'` the stage gets the class `stage--overlay`; with any other
  *   mechanic the scene has its usual part of the screen, so it must look right both ways
+ * @property {{ rate: number, times?: number }} [echo] the scene has a character that repeats words in a
+ *   funny voice: the same recording played `rate` times faster and higher, `times` times (default 2). Only
+ *   an `ask` with `echo: true` gets it, so the rhythm of counting in other mechanics is never broken
  */
 
 /**
@@ -111,7 +120,7 @@
  *   screen. It happens only with a theme that is a `backdrop`; otherwise the board is where it always is
  * @property {string[]} [speaks] the phrases of `STRINGS` with a changing word that it says, the ones `ask`
  *   says by itself included (`wrongHint`, and `found` unless `announce` is `'name'` or false). Only these are
- *   recorded with the names of a `long` content set. Without it every such phrase is
+ *   recorded with the names of a content set it can teach. Without it every such phrase is
  * @property {(level: Record<string, any>, content: Content) => string[]} [check] what is wrong with a
  *   level's settings for this content (the defaults are already under them); empty when it can be played.
  *   The catalogue asks it for every level of every lesson, so a level that cannot work fails the tests

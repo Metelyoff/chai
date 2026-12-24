@@ -19,9 +19,10 @@ about numbers or tiles; a mechanic asks questions and never touches the scene.
 
 That is what makes new lessons cheap. A new theme works with every mechanic the day it is drawn, a
 new content set works in every theme, and a lesson is a short config. Today there are
-five mechanics, five themes and two content sets. One set, the numbers to twenty, is `long` and goes
-only to the mechanic made for it, so there are thirty combinations, of which five are published as
-lessons. The other twenty-five can be played from the showcase at `#/dev` before deciding to publish one.
+six mechanics, six themes and three content sets. A mechanic takes only the sets it can teach (the
+numbers to twenty, for one, are `long` and go only to the mechanic made for them), and of the
+combinations that work six are published as
+lessons. The rest can be played from the showcase at `#/dev` before deciding to publish one.
 
 ## Layers
 

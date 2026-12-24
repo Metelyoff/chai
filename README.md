@@ -12,7 +12,8 @@ first visit it works without the internet.
 
 ## What is inside
 
-One section so far, Numbers, with five lessons: three with two levels, one with three, one with four.
+Two sections: Numbers, with five lessons (three with two levels, one with three, one with four), and
+Directions, with one lesson of three levels.
 
 | Lesson | What the child does | What it trains |
 |---|---|---|
@@ -21,6 +22,7 @@ One section so far, Numbers, with five lessons: three with two levels, one with 
 | Bananas for the monkey | Counts bananas into a basket, one tap each, and taps how many there are. | The link between a quantity and its numeral. |
 | Elf sled race | Shifts the gears of a racing sled by tapping the numbers in order; a wrong gear costs one gear. | The order of the numbers 1–10: up from one, on from any number, and down. |
 | Constellations | Joins numbered stars in order until an animal shows in the night sky; the animals found are kept in an album. | The order of the numbers 1–10, then up to 20. |
+| Course to the island | Hears "left" or "right" and turns a pirate ship's wheel that way, with a finger or a tap. | Telling left from right by their names. |
 
 - **No reading.** A recorded voice says every task, repeats it after a pause, and helps after a mistake.
 - **Three languages:** Ukrainian, English and Czech, for the voice and the screen. Progress is kept
@@ -32,7 +34,7 @@ One section so far, Numbers, with five lessons: three with two levels, one with 
 - **Private.** No accounts, no analytics, no network requests while playing. Progress stays in the
   browser of the device.
 - **A corner for parents** behind a two-second hold: sound, the level of every lesson with a line on
-  what it changes, the progress in each language, which numbers get mixed up, a switch for the
+  what it changes, the progress in each language, what gets mixed up, a switch for the
   picture that moves when the device is tilted, and a reset.
 
 How to use it with a child is in the [guide for parents](docs/parents-guide.md).

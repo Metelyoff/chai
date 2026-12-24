@@ -64,6 +64,9 @@ let active = null
  *   which the browser's own `click` would.
  * - Lifting the finger a little outside the button still counts.
  *
+ * The button also gets a `tapped` event of its own just before the action runs, for a control that
+ * moves along with its buttons: a second `onTap` on the same button would never be pressed.
+ *
  * @param {HTMLElement} element
  * @param {(event: Event) => void} handler
  * @returns {() => void} stop listening
@@ -100,7 +103,13 @@ export function onTap(element, handler) {
       event.clientX <= box.right + SLOP &&
       event.clientY >= box.top - SLOP &&
       event.clientY <= box.bottom + SLOP
-    if (inside) handler(event)
+    if (inside) run(event)
+  }
+
+  /** @param {Event} event */
+  function run(event) {
+    element.dispatchEvent(new Event('tapped'))
+    handler(event)
   }
 
   function release() {
@@ -113,7 +122,7 @@ export function onTap(element, handler) {
 
   /** Keyboards and switch devices send a click with no pointer behind it. @param {MouseEvent} event */
   function click(event) {
-    if (event.detail === 0) handler(event)
+    if (event.detail === 0) run(event)
   }
 
   element.addEventListener('pointerdown', down)
@@ -123,6 +132,14 @@ export function onTap(element, handler) {
     element.removeEventListener('pointerdown', down)
     element.removeEventListener('click', click)
   }
+}
+
+/**
+ * Let go of the button that is pressed now, if any, without running its action: the finger on it
+ * turned out to be dragging something.
+ */
+export function cancelPress() {
+  active?.release()
 }
 
 /**

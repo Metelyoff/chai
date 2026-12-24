@@ -21,6 +21,7 @@ export default {
   id: 'sequence',
   defaults: { rounds: [{ type: 'order', from: 1, to: 5 }] },
   supports: (content) => content.ordered,
+  speaks: ['countUp', 'countDown', 'nextIs', 'found', 'wrongHint'],
 
   async run({ board, content, level, session, ctx }) {
     /** @type {{ type: 'order' | 'missing', from: import('../types.js').ItemId, to: import('../types.js').ItemId, count?: number }[]} */

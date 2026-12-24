@@ -91,7 +91,10 @@ function fakePlayer({ loading = async () => {}, broken = [], endless = [] } = {}
   const started = []
   /** @type {string[]} */
   const cut = []
+  /** @type {(number | undefined)[]} */
+  const rates = []
   return {
+    rates,
     loaded,
     started,
     cut,
@@ -101,11 +104,12 @@ function fakePlayer({ loading = async () => {}, broken = [], endless = [] } = {}
       await loading(url)
       return {
         seconds: 1,
-        /** @param {() => void} onEnd */
-        start(onEnd) {
+        /** @param {() => void} onEnd @param {{ rate?: number }} [options] */
+        start(onEnd, { rate } = {}) {
           if (broken.includes(url)) throw new Error('cannot start')
           started.push({ url, at: Date.now() })
-          const timer = endless.includes(url) ? undefined : setTimeout(onEnd, 1000)
+          rates.push(rate)
+          const timer = endless.includes(url) ? undefined : setTimeout(onEnd, 1000 / (rate ?? 1))
           return () => {
             clearTimeout(timer)
             cut.push(url)
@@ -601,5 +605,118 @@ describe('recorded voice', () => {
     expect(voice.canSpeak('uk')).toBe(false)
     await expect(voice.say('uk', hint)).resolves.toBe(false)
     expect(player.loaded).toEqual([])
+  })
+})
+
+describe('a phrase said faster or several times', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const phrase = "Це шість. А шукаємо дев'ять."
+  const sentences = ['Це шість.', "А шукаємо дев'ять."]
+  const clips = recordings('uk', sentences)
+
+  it('plays every recording at the asked rate', async () => {
+    const player = fakePlayer()
+    const done = make(fakeSynth(), { clips, player }).say('uk', phrase, { rate: 1.6 })
+    await vi.advanceTimersByTimeAsync(3000)
+    await expect(done).resolves.toBe(true)
+    expect(player.rates).toEqual([1.6, 1.6])
+  })
+
+  it('plays the whole phrase the asked number of times, with a short gap between', async () => {
+    const player = fakePlayer()
+    const done = make(fakeSynth(), { clips, player }).say('uk', phrase, { times: 3 })
+    await vi.advanceTimersByTimeAsync(10_000)
+    await expect(done).resolves.toBe(true)
+    expect(playedBy(player)).toEqual([...sentences, ...sentences, ...sentences])
+    expect(player.started[2].at - player.started[1].at - 1000).toBe(120)
+  })
+
+  it('is cut short between two repeats', async () => {
+    const player = fakePlayer()
+    const voice = make(fakeSynth(), { clips, player })
+    const done = voice.say('uk', sentences[0], { times: 3 })
+    await vi.advanceTimersByTimeAsync(1050)
+    voice.stop()
+    await expect(done).resolves.toBe(false)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(playedBy(player)).toEqual([sentences[0]])
+  })
+
+  it('gives a slowed recording the time it needs', async () => {
+    const player = fakePlayer()
+    const done = make(fakeSynth(), { clips, player }).say('uk', sentences[0], { rate: 0.25 })
+    await vi.advanceTimersByTimeAsync(4100)
+    await expect(done).resolves.toBe(true)
+  })
+
+  it('gives up on a fast recording that never ends sooner', async () => {
+    const player = fakePlayer({ endless: [sentences[0]] })
+    const settled = vi.fn()
+    make(fakeSynth(), { clips, player }).say('uk', sentences[0], { rate: 2 }).then(settled)
+    await vi.advanceTimersByTimeAsync(2100)
+    expect(settled).toHaveBeenCalledWith(false)
+  })
+
+  it('shortens the gap in test mode', async () => {
+    const player = fakePlayer()
+    make(fakeSynth(), { clips, player, speed: 2 }).say('uk', sentences[0], { times: 2 })
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(player.started[1].at - player.started[0].at - 1000).toBe(60)
+  })
+
+  it('never gives a phrase without a recording to the synthesiser at another rate', async () => {
+    const synth = fakeSynth()
+    const player = fakePlayer()
+    const voice = make(synth, { clips, player })
+    await expect(voice.say('uk', 'Немає запису', { rate: 1.6 })).resolves.toBe(false)
+    await expect(make(synth).say('uk', phrase, { rate: 1.6 })).resolves.toBe(false)
+    expect(synth.spoken).toHaveLength(0)
+    expect(voice.status('uk')).toBe('ok')
+  })
+
+  it('cuts what was being said even when it has nothing to play at that rate', async () => {
+    const player = fakePlayer()
+    const voice = make(fakeSynth(), { clips, player })
+    const first = voice.say('uk', phrase)
+    await vi.advanceTimersByTimeAsync(300)
+    await voice.say('uk', 'Немає запису', { rate: 1.6 })
+    await expect(first).resolves.toBe(false)
+    expect(player.cut).toEqual([sentences[0]])
+  })
+
+  it('stays silent when the recordings fail at another rate', async () => {
+    const synth = fakeSynth()
+    for (const player of [
+      fakePlayer({ loading: () => Promise.reject(new Error('404')) }),
+      fakePlayer({ broken: [sentences[0]] }),
+    ]) {
+      await expect(make(synth, { clips, player }).say('uk', phrase, { rate: 1.6 })).resolves.toBe(false)
+    }
+    expect(synth.spoken).toHaveLength(0)
+  })
+
+  it('lets the synthesiser repeat a phrase at the normal rate', async () => {
+    const synth = fakeSynth()
+    const done = make(synth).say('uk', 'Це шість', { times: 2 })
+    await vi.advanceTimersByTimeAsync(3000)
+    await expect(done).resolves.toBe(true)
+    expect(synth.spoken.map((u) => u.text)).toEqual(['Це шість', 'Це шість'])
+  })
+
+  it('does not repeat with the synthesiser after stop', async () => {
+    const synth = fakeSynth()
+    const voice = make(synth)
+    const done = voice.say('uk', 'Це шість', { times: 3 })
+    await vi.advanceTimersByTimeAsync(450)
+    voice.stop()
+    await vi.advanceTimersByTimeAsync(3000)
+    await expect(done).resolves.toBe(false)
+    expect(synth.spoken).toHaveLength(1)
   })
 })

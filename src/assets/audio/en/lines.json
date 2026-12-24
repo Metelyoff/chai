@@ -538,6 +538,50 @@
     "take": 1,
     "sha": "eea26662d43ccb88"
   },
+  "cfee12ce": {
+    "text": "Turn left!",
+    "tone": "task",
+    "ms": 925,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[warmly] Turn left!",
+    "take": 1,
+    "sha": "b7ece2055b776931"
+  },
+  "96149d1f": {
+    "text": "Turn right!",
+    "tone": "task",
+    "ms": 898,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[warmly] Turn right!",
+    "take": 1,
+    "sha": "39aa5a6528f3b732"
+  },
+  "2b9d3388": {
+    "text": "Danger on the left!",
+    "tone": "task",
+    "ms": 1450,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[warmly] Danger on the left!",
+    "take": 1,
+    "sha": "babb1ef984d63139"
+  },
+  "e02a5021": {
+    "text": "Danger on the right!",
+    "tone": "task",
+    "ms": 1441,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[warmly] Danger on the right!",
+    "take": 1,
+    "sha": "7002b78a77ff599e"
+  },
   "80cb410d": {
     "text": "Yes, zero!",
     "tone": "found",
@@ -1154,6 +1198,28 @@
     "take": 1,
     "sha": "07438a54b62dadb8"
   },
+  "296d765c": {
+    "text": "That was left.",
+    "tone": "hint",
+    "ms": 994,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[softly] That was left.",
+    "take": 1,
+    "sha": "2b4c72aa8214600a"
+  },
+  "49337d6b": {
+    "text": "That was right.",
+    "tone": "hint",
+    "ms": 939,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[softly] That was right.",
+    "take": 1,
+    "sha": "c8614922d969971a"
+  },
   "bdb20c7d": {
     "text": "Great!",
     "tone": "cheer",
@@ -1274,6 +1340,17 @@
     "said": "[playfully] Numbers.",
     "take": 1,
     "sha": "1e5bc06e9f7af862"
+  },
+  "bd67727b": {
+    "text": "Directions",
+    "tone": "invite",
+    "ms": 1062,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[playfully] Directions.",
+    "take": 1,
+    "sha": "4542d616bcfa4d00"
   },
   "ef2b43fe": {
     "text": "Feed the little monkey!",
@@ -1406,6 +1483,39 @@
     "said": "[excited] All the rockets are in space!",
     "take": 1,
     "sha": "2aa46c2fec528bea"
+  },
+  "81466aaf": {
+    "text": "Sail the ship to the island!",
+    "tone": "invite",
+    "ms": 1928,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[playfully] Sail the ship to the island!",
+    "take": 1,
+    "sha": "99bc0c770d3d46fc"
+  },
+  "233435ac": {
+    "text": "We made it past!",
+    "tone": "cheer",
+    "ms": 1364,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[excited] We made it past!",
+    "take": 1,
+    "sha": "6743c6d47303636a"
+  },
+  "9d4bae50": {
+    "text": "Treasure island!",
+    "tone": "cheer",
+    "ms": 1396,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "[excited] Treasure island!",
+    "take": 1,
+    "sha": "040029f331497521"
   },
   "2d08a106": {
     "text": "The elf race is on!",
@@ -1637,6 +1747,28 @@
     "said": "[excited] A whale!",
     "take": 1,
     "sha": "49f2f80b1d0e07c7"
+  },
+  "124aec70": {
+    "text": "left",
+    "tone": "count",
+    "ms": 566,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "Left.",
+    "take": 1,
+    "sha": "66264256a9415983"
+  },
+  "78e32de5": {
+    "text": "right",
+    "tone": "count",
+    "ms": 553,
+    "source": "elevenlabs",
+    "voice": "HIQo7B1lN83MPTdsvvSM",
+    "model": "eleven_v4",
+    "said": "Right.",
+    "take": 1,
+    "sha": "951bd2ed56dd49d8"
   },
   "8b6fe763": {
     "text": "zero",

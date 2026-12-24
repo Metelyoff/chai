@@ -1,0 +1,719 @@
+/*
+ * The sea at golden hour, seen from behind the wheel of a pirate ship. Honey-coloured boards, a dark
+ * red bulwark with a brass-yellow rail, a jade sea and a low sun behind the island. The red line of
+ * a treasure map runs through all of it: the way already sailed, the rays, the marks of a drawing.
+ */
+
+.theme-voyage {
+  --tile-bg: #fff3d6;
+  --tile-fg: #3a2140;
+  --tile-lip: #7a3a22;
+  /* The captain's table: the ship goes on under the scene. */
+  --board-bg: repeating-linear-gradient(#6f382e 0 84px, #5a2b25 84px 87px);
+  /* Read by the connect mechanic: the red line of a treasure map. */
+  --ray: #d8323a;
+  /* Read by the gear-lever mechanic. */
+  --knob-bg: #ffc93c;
+  --gate-line: rgb(255 214 150 / 0.34);
+  /* Read by the ship's wheel control: darker than the boards it stands on. */
+  --wheel-wood: #8c4526;
+  --wheel-rim: #c9713a;
+  --wheel-hub: #ffc93c;
+
+  --brass: #f2ae1c;
+}
+
+/*
+ * What the board leaves free at the bottom of a whole-screen scene (see stage.css), and where the
+ * foot of a ship's wheel is: it stands on the deck, clear of the edge where the system's gestures live.
+ */
+.stage.theme-voyage.stage--overlay {
+  --ground: 17vh;
+  --stand: max(14vh, calc(var(--safe-b) + 30px));
+}
+/*
+ * On its side the board stands between the two buttons, and so does the route: the board begins
+ * under it.
+ */
+@media (orientation: landscape) {
+  .stage.theme-voyage.stage--overlay {
+    --stand: max(7.4vh, calc(var(--safe-b) + 26px));
+  }
+  .stage.theme-voyage.stage--overlay > .stage__board {
+    margin-top: calc(var(--safe-t) + 62px);
+  }
+}
+
+/* ── the tile: a brass porthole with a cream pane ──────────────────── */
+
+.theme-voyage .tile__face {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  border: min(6.5cqw, 6.5cqh) solid var(--brass);
+  border-radius: 50%;
+  font-size: min(56cqw, 56cqh);
+}
+.theme-voyage .tile[data-wide] .tile__face {
+  font-size: min(45cqw, 45cqh);
+}
+.theme-voyage .tile[data-pressed] .tile__face,
+.theme-voyage .tile[data-ahead] .tile__face {
+  background: #ffe4a3;
+}
+.theme-voyage .tile[data-wrong] .tile__face {
+  border-color: #a99bb0;
+  background: #e9e0e2;
+}
+/* A point of a drawing that is joined: a red seal on the map, without its number. */
+.theme-voyage .tile[data-point][data-done] .tile__face {
+  border-color: #fff3d6;
+  background: var(--ray);
+  box-shadow: none;
+  color: transparent;
+}
+
+/* ── the scene ─────────────────────────────────────────────────────── */
+
+/*
+ * Every measure hangs on two heights from the bottom edge: --deck, up to which the ship reaches, and
+ * --horizon. The water between them is where things come up. The variables live on a box that fills
+ * the scene, because a size container cannot be styled by its own size.
+ */
+.voyage {
+  --deck: clamp(64px, 34cqh, 48cqw);
+  --horizon: 56cqh;
+  --water: calc(var(--horizon) - var(--deck));
+  /* The bow drawing; the spar stands on it and ends where the deck does. */
+  --bow: calc(var(--deck) * 0.82);
+  /* The sea rolls under the ship: whatever runs edge to edge reaches out by this much more. */
+  --over: 9cqmax;
+  /* From the sides: a margin, and as much as the deck can slide when the device leans. */
+  --edge: calc(max(4px, 1.4cqw) + var(--lean-range) * 1.1);
+  --parrot: calc(var(--deck) * 0.88);
+  --thing: min(46cqw, 36cqh);
+  --aside: 21%;
+  /* How far up the water a thing comes up, and with it the row of waves that hides its foot. */
+  --rise: 0.33;
+  /* The barrel the parrot sits on. */
+  --perch: calc(var(--deck) * 0.2);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    #fff0c0 calc(var(--horizon) - 4cqh),
+    #ffe3a6 calc(var(--horizon) + 6cqh),
+    #ffc58f calc(var(--horizon) + 17cqh),
+    #f79b8b calc(var(--horizon) + 30cqh),
+    #c878a8 100%
+  );
+}
+.stage--overlay .voyage {
+  --deck: 29cqh;
+  --horizon: 60cqh;
+  /* Low in the corner: a button of the board may be right above it. */
+  --parrot: calc(var(--deck) * 0.5);
+  --thing: min(56cqw, 30cqh);
+  /* Above a wheel that stands on the deck. */
+  --rise: 0.6;
+}
+@container scene (min-aspect-ratio: 1 / 1) {
+  /*
+   * A wheel on the deck reaches up to about 60cqh. What comes up floats above its top spoke and
+   * under the route: the foot at 62cqh, and as big as the room up to the route allows.
+   */
+  .stage--overlay .voyage {
+    --horizon: 67cqh;
+    --thing: clamp(60px, 46cqh - 86px, 30cqw);
+    --rise: 0.87;
+    /* The corner is free on a screen on its side. */
+    --parrot: calc(var(--deck) * 0.8);
+  }
+}
+
+/* A scene too narrow for the route between the buttons: it lies under them, so the sky is lower. */
+@container scene (max-width: 310px) {
+  .stage:not(.stage--overlay) .voyage {
+    --horizon: 44cqh;
+    --deck: 26cqh;
+  }
+}
+
+/* What the timelines turn: the sea, and the ship. The layers inside lean with the device. */
+.voyage__view,
+.voyage__ship {
+  position: absolute;
+  inset: 0;
+}
+.voyage__view {
+  transform-origin: 50% calc(100% - var(--horizon));
+}
+.voyage__ship {
+  transform-origin: 50% 100%;
+}
+.voyage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage__sun {
+  --disc: min(44cqw, 38cqh);
+  position: absolute;
+  bottom: calc(var(--horizon) - var(--disc) * 0.36);
+  left: calc(50% - var(--disc) / 2);
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: #ffe27a;
+  box-shadow:
+    0 0 0 calc(var(--disc) * 0.12) rgb(255 240 170 / 0.55),
+    0 0 0 calc(var(--disc) * 0.27) rgb(255 240 170 / 0.28);
+}
+
+.voyage__cloud {
+  --cloud: min(34cqw, 26cqh);
+  position: absolute;
+  bottom: calc(var(--horizon) + 9cqh);
+  left: -6%;
+  width: var(--cloud);
+  aspect-ratio: 120 / 50;
+  opacity: 0.9;
+}
+.voyage__cloud--2 {
+  bottom: calc(var(--horizon) + 13cqh);
+  right: -5%;
+  left: auto;
+  width: calc(var(--cloud) * 0.8);
+}
+
+/* The island stands on the line of the sea and grows as the voyage goes on. */
+.voyage__island {
+  --isle: min(50cqw, 40cqh);
+  position: absolute;
+  bottom: calc(var(--horizon) - var(--isle) * 0.05);
+  left: calc(50% - var(--isle) / 2);
+  width: var(--isle);
+  aspect-ratio: 160 / 90;
+  transform-origin: 50% 96%;
+}
+.voyage__sea {
+  position: absolute;
+  right: calc((var(--slide) + var(--over)) * -1);
+  bottom: calc((var(--sink) + var(--over)) * -1);
+  left: calc((var(--slide) + var(--over)) * -1);
+  height: calc(var(--horizon) + var(--sink) + var(--over));
+  background: linear-gradient(#fff3c4 3px, #8fe6cf 3px, #5ed2c0 calc(var(--water) * 0.45));
+}
+/* The landmark at the end of a leg, going past far away at the side. */
+.voyage__passing {
+  position: absolute;
+  bottom: calc(var(--horizon) - var(--water) * 0.12);
+  left: 4%;
+  width: min(24cqw, 19cqh);
+  aspect-ratio: 64 / 80;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+/* A row of waves is placed by the height of its crests, a part of the water above the deck. */
+.voyage__wave {
+  --period: calc(clamp(34px, 11cqmin, 110px) * var(--near));
+  position: absolute;
+  right: calc((var(--slide) + var(--over)) * -1);
+  bottom: calc((var(--sink) + var(--over)) * -1);
+  left: calc((var(--slide) + var(--over)) * -1);
+  height: calc(var(--deck) + var(--water) * var(--up) + var(--sink) + var(--over));
+}
+.voyage__wave--1 {
+  --near: 0.8;
+  --up: calc(var(--rise) + (1 - var(--rise)) * 0.76);
+}
+.voyage__wave--2 {
+  --near: 1.25;
+  --up: calc(var(--rise) + (1 - var(--rise)) * 0.4);
+}
+.voyage__wave--3 {
+  --near: 1.8;
+  --up: var(--rise);
+}
+.voyage__wave--4 {
+  --near: 2.5;
+  --up: calc(var(--rise) * 0.3);
+}
+.voyage__swell,
+.voyage__water {
+  width: 100%;
+  height: 100%;
+}
+.voyage__water {
+  /* Longer by a period on each side: it rocks by a part of one. */
+  width: calc(100% + var(--period) * 2);
+  margin-left: calc(var(--period) * -1);
+  background:
+    /* The body starts under the edge of the picture, or a hairline shows between the two. */
+    var(--crest) 0 0 / var(--period) calc(var(--period) * 0.3) repeat-x,
+    linear-gradient(var(--body), var(--body)) 0 calc(var(--period) * 0.23) no-repeat;
+}
+.voyage__water.ambient {
+  animation: voyage-rock 4.6s ease-in-out infinite alternate;
+}
+.voyage__wave--4 .voyage__water.ambient {
+  animation-duration: 3.7s;
+  animation-direction: alternate-reverse;
+}
+@keyframes voyage-rock {
+  from {
+    transform: translate(calc(var(--period) * -0.22), 0);
+  }
+  to {
+    transform: translate(calc(var(--period) * 0.22), calc(var(--period) * 0.05));
+  }
+}
+
+/* What comes up out of the haze. The drawings have the water at 104 of 120, and the next wave hides that. */
+.voyage__stand {
+  position: absolute;
+  bottom: calc(var(--deck) + var(--water) * var(--rise) - var(--thing) * 0.17);
+  left: calc(50% - var(--thing) / 2);
+  width: var(--thing);
+  height: var(--thing);
+}
+.voyage__stand[data-side='left'],
+.voyage__stand[data-side='right'] {
+  --thing: min(36cqw, 26cqh);
+  left: max(var(--aside) - var(--thing) / 2, var(--slide) + 4px);
+}
+.voyage__stand[data-side='right'] {
+  right: max(var(--aside) - var(--thing) / 2, var(--slide) + 4px);
+  left: auto;
+}
+@container scene (min-aspect-ratio: 1 / 1) {
+  .voyage__stand[data-side='left'],
+  .voyage__stand[data-side='right'] {
+    --thing: min(28cqw, 33cqh);
+  }
+  .stage--overlay .voyage__stand[data-side='left'],
+  .stage--overlay .voyage__stand[data-side='right'] {
+    --thing: clamp(60px, 46cqh - 86px, 28cqw);
+  }
+}
+.voyage__obstacle {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 87%;
+  opacity: 0;
+}
+/* Three flat puffs that part before what comes: mist without a blur. */
+.voyage__haze {
+  position: absolute;
+  inset: 34% -22% 0;
+}
+.voyage__puff {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 58%;
+  height: 72%;
+  border-radius: 50%;
+  background: #fff6dd;
+  opacity: 0;
+}
+.voyage__puff:nth-child(2) {
+  bottom: 14%;
+  left: 21%;
+  height: 90%;
+}
+.voyage__puff:nth-child(3) {
+  left: 42%;
+}
+
+/* Small loops inside the drawings: who came up is alive. Slow, and gone with the obstacle. */
+.voyage .googly.ambient {
+  transform-box: fill-box;
+  animation: voyage-googly 2.2s ease-in-out infinite alternate;
+}
+@keyframes voyage-googly {
+  0%,
+  30% {
+    transform: translate(0, 0);
+  }
+  60%,
+  100% {
+    transform: translate(-42%, 10%);
+  }
+}
+.voyage .sway.ambient,
+.voyage .dancer.ambient,
+.voyage .bounce.ambient {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: voyage-sway 1.5s ease-in-out infinite alternate;
+}
+.voyage .sway--back.ambient,
+.voyage .dancer--back.ambient {
+  animation-direction: alternate-reverse;
+}
+@keyframes voyage-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.voyage .dancer.ambient {
+  animation-name: voyage-dance;
+  animation-duration: 0.9s;
+}
+@keyframes voyage-dance {
+  from {
+    transform: translateY(1px) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0);
+  }
+  to {
+    transform: translateY(1px) rotate(12deg);
+  }
+}
+.voyage .bounce.ambient {
+  animation-name: voyage-bounce;
+}
+.voyage .bounce--late.ambient {
+  animation-delay: -0.7s;
+}
+@keyframes voyage-bounce {
+  from {
+    transform: translateY(2px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+.voyage .spin.ambient {
+  animation: voyage-spin 7s linear infinite;
+}
+@keyframes voyage-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* ── the end of the voyage ─────────────────────────────────────────── */
+
+.voyage__chest {
+  --chest: min(38cqw, 27cqh);
+  position: absolute;
+  bottom: calc(var(--horizon) - var(--water) * 0.2);
+  left: calc(50% - var(--chest) / 2);
+  width: var(--chest);
+  height: calc(var(--chest) * 0.9);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+@container scene (min-aspect-ratio: 1 / 1) {
+  .stage--overlay .voyage__chest {
+    --chest: min(38cqw, 27cqh, 40cqh - 66px);
+    bottom: calc(var(--horizon) - var(--water) * 0.06);
+  }
+}
+/* The beach it stands on. */
+.voyage__chest::before {
+  content: '';
+  position: absolute;
+  right: -34%;
+  bottom: -9%;
+  left: -34%;
+  height: 32%;
+  border-radius: 50%;
+  background: #ffd98a;
+}
+.voyage__chest-body,
+.voyage__chest-lid,
+.voyage__chest-gold,
+.voyage__loot {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.voyage__chest-body {
+  bottom: 0;
+  aspect-ratio: 120 / 62;
+}
+.voyage__chest-lid {
+  bottom: 56%;
+  aspect-ratio: 120 / 52;
+  transform-origin: 50% 100%;
+}
+.voyage__chest-gold {
+  bottom: 48%;
+  left: 7%;
+  width: 86%;
+  aspect-ratio: 100 / 50;
+  transform-origin: 50% 100%;
+}
+.voyage__loot {
+  bottom: 52%;
+  left: 40%;
+  width: 20%;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+.voyage__anchor {
+  --anchor: min(20cqw, 15cqh);
+  position: absolute;
+  bottom: calc(var(--deck) + var(--water) * var(--rise));
+  left: 13%;
+  width: var(--anchor);
+  height: var(--anchor);
+  opacity: 0;
+}
+.voyage__anchor-splash {
+  position: absolute;
+  bottom: calc(var(--deck) + var(--water) * (var(--rise) - 0.04));
+  left: 9%;
+  width: min(28cqw, 21cqh);
+  aspect-ratio: 120 / 80;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+/* ── the ship ──────────────────────────────────────────────────────── */
+
+.voyage__deck {
+  position: absolute;
+  /* It rolls a little too, about the middle of its foot. */
+  right: calc((var(--slide) + 2cqmax) * -1);
+  bottom: calc((var(--sink) + 2cqmax) * -1);
+  left: calc((var(--slide) + 2cqmax) * -1);
+  height: calc(var(--bow) + var(--sink) + 2cqmax);
+}
+.voyage__spar {
+  position: absolute;
+  bottom: calc(var(--bow) * 0.86);
+  left: calc(50% - var(--deck) * 0.07);
+  width: calc(var(--deck) * 0.14);
+  height: calc(var(--deck) * 0.35);
+}
+/* Spray over the bulwark; the timelines put it to the side it comes from. */
+.voyage__splash {
+  --splash: min(62cqw, var(--deck) * 1.6);
+  position: absolute;
+  bottom: calc(var(--bow) * 0.4);
+  left: calc(50% - var(--splash) / 2);
+  width: var(--splash);
+  aspect-ratio: 120 / 80;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.voyage__spray {
+  position: absolute;
+  bottom: calc(var(--bow) * 0.8);
+  left: 50%;
+}
+.voyage__drop {
+  --drop: clamp(12px, 4cqmin, 26px);
+  position: absolute;
+  width: var(--drop);
+  height: calc(var(--drop) * 1.3);
+  margin-left: calc(var(--drop) / -2);
+  opacity: 0;
+}
+
+.voyage__compass {
+  position: absolute;
+  bottom: calc(var(--sink) * -1);
+  left: calc(50% - var(--deck) * 0.29);
+  width: calc(var(--deck) * 0.58);
+  aspect-ratio: 80 / 100;
+}
+/* On the whole screen the middle of the deck may be taken: it stands in the corner across from the parrot. */
+.stage--overlay .voyage__compass {
+  left: var(--edge);
+  width: calc(var(--deck) * 0.36);
+}
+
+/* The parrot: its feet are at 86 of 104, on the lid of a barrel that stands half out of sight. */
+.voyage__barrel {
+  position: absolute;
+  top: 80%;
+  left: 14%;
+  width: 78%;
+  aspect-ratio: 40 / 48;
+}
+.voyage__perch {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--perch) - var(--parrot) * 0.17);
+  width: calc(var(--parrot) * 84 / 104);
+  height: var(--parrot);
+}
+.voyage__parrot,
+.voyage__breath {
+  width: 100%;
+  height: 100%;
+}
+.voyage__parrot {
+  transform-origin: 50% 84%;
+}
+.voyage__parrot svg {
+  overflow: visible;
+}
+.voyage__breath {
+  transform-origin: 50% 84%;
+  animation: voyage-breathe 2.6s ease-in-out infinite alternate;
+}
+@keyframes voyage-breathe {
+  to {
+    transform: scale(1.025, 0.97);
+  }
+}
+.voyage__drip {
+  position: absolute;
+  top: 30%;
+  left: 40%;
+  width: 14%;
+  aspect-ratio: 20 / 26;
+  opacity: 0;
+}
+
+/* ── the route: a strip of the treasure map ────────────────────────── */
+
+.route {
+  --height: calc(var(--tap) * 0.74);
+  position: absolute;
+  /* Level with the two round buttons and between them. */
+  top: calc(var(--safe-t) + 10px + (var(--tap) - var(--height)) / 2);
+  right: calc(var(--tap) + 24px);
+  left: calc(var(--safe-l) + var(--tap) + 24px);
+  max-width: 620px;
+  height: var(--height);
+  margin-inline: auto;
+  border-radius: 12px;
+  background: #fff3d6;
+  box-shadow: 0 4px 0 rgb(122 58 34 / 0.45);
+}
+.stage--overlay .route {
+  right: calc(var(--safe-r) + var(--tap) + 24px);
+}
+/* The line itself: whatever stands on it is placed in parts of its width. */
+.route__track {
+  position: absolute;
+  inset: 0 calc(var(--height) * 1.12) 0 calc(var(--height) * 0.42);
+  container-type: inline-size;
+}
+.route__legs,
+.route__landmarks,
+.route__sailed,
+.route__carrier {
+  --leg: calc(100cqw / var(--legs, 3));
+  position: absolute;
+  bottom: calc(var(--height) * 0.26);
+  left: 0;
+  width: 100%;
+  height: 0;
+}
+.route__legs {
+  /* A thin line under the dots: straight, however many there are. */
+  height: 2px;
+  margin-bottom: -1px;
+  background: rgb(122 58 34 / 0.3);
+}
+.route__leg {
+  position: absolute;
+  bottom: 1px;
+  left: calc(var(--leg) * var(--leg-at));
+  width: var(--leg);
+}
+.route__stop {
+  --stop: clamp(2px, var(--leg) / var(--steps) * 0.5, 7px);
+  position: absolute;
+  bottom: calc(var(--stop) / -2);
+  left: calc(var(--at) * 100%);
+  width: var(--stop);
+  height: var(--stop);
+  margin-left: calc(var(--stop) / -2);
+  border-radius: 50%;
+  background: #a9714a;
+}
+.route__sailed {
+  height: 6px;
+  margin-bottom: -3px;
+  border-radius: 3px;
+  background: var(--ray);
+  transform-origin: 0 50%;
+}
+.route__landmark {
+  --mark: min(var(--height) * 0.62, var(--leg) * 0.62);
+  position: absolute;
+  bottom: -2px;
+  left: calc(var(--leg) * var(--leg-at) - var(--mark) / 2);
+  width: var(--mark);
+}
+.route__picture {
+  display: block;
+  aspect-ratio: 64 / 80;
+  transform-origin: 50% 100%;
+}
+.route svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Not passed yet: the lamp is out. */
+.route__landmark:not([data-passed]) .lamp {
+  fill: #cdbfd0;
+}
+.route__island {
+  position: absolute;
+  bottom: calc(var(--height) * 0.2);
+  /* The line ends before its beach: the boat that has arrived does not hide it. */
+  left: calc(100% + var(--height) * 0.12);
+  width: calc(var(--height) * 0.98);
+  aspect-ratio: 160 / 90;
+  transform-origin: 50% 100%;
+}
+.route__boat {
+  --boat: min(var(--height) * 0.78, max(22px, var(--leg) * 0.7));
+  position: absolute;
+  bottom: calc(var(--boat) * -0.1);
+  left: calc(var(--boat) / -2);
+  width: var(--boat);
+  height: var(--boat);
+  transform-origin: 50% 90%;
+}
+
+/* A scene too narrow for a line between the buttons (a phone on its side): under them. */
+@container scene (max-width: 310px) {
+  .route {
+    --height: 38px;
+    top: calc(var(--safe-t) + var(--tap) + 20px);
+    right: 12px;
+    left: calc(var(--safe-l) + 12px);
+  }
+  /* No voice: the task is shown there, under the speaker button. */
+  .scene--voyage:has(.hud[data-voice='off']) .route {
+    right: calc(var(--tap) + 22px);
+  }
+}
+/* The whole screen upright, and no voice: the task is shown beside the speaker button. */
+@media (orientation: portrait) {
+  .stage--overlay:has(> .hud[data-voice='off']) .route {
+    right: calc(var(--safe-r) + 2 * var(--tap) + 32px);
+  }
+}
+
+/* ── the menu card ─────────────────────────────────────────────────── */
+
+.cover--voyage {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#e88b9c, #ffc58f 26%, #fff0c0 47%);
+}
+.cover--voyage > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

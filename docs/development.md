@@ -68,9 +68,9 @@ src/
     pairing.js              which mechanic may teach which content set
     voice-lines.js          every sentence the game can say
     flow/                   the session, the rules of one question and of a row with steps back, frames
-    mechanics/              choose.js, sequence.js, count.js, shift.js, connect.js
+    mechanics/              choose.js, sequence.js, count.js, shift.js, connect.js, steer.js
     themes/<id>/            theme.js, scene.js, theme.css
-    content/                numbers.js, numbers-big.js
+    content/                numbers.js, numbers-big.js, directions.js
     figures/                one picture of points per file
     figures.js              collects the figures and checks their rules
     figure-picture.js       a figure as SVG
@@ -193,6 +193,8 @@ step: the browser runs what is written.
 | `tests/unit/frames.test.js` | How a figure is cut into frames that fit a board, and where the camera stands for each. |
 | `tests/unit/figures.test.js` | The rules of a figure, and that every figure in the kit keeps them. |
 | `tests/unit/connect.test.js` | The decisions of `connect`: which figures come, which item stands on which star, what the camera shows. |
+| `tests/unit/sides.test.js`, `tests/unit/wheel.test.js` | Which side `steer` asks next; the spring of the ship's wheel. |
+| `tests/unit/round.test.js`, `tests/unit/dom.test.js` | What the session adds around a question; pressing and letting go of a button. |
 | `tests/unit/album.test.js` | The grid of the album and the mark of a figure in it. |
 | `tests/unit/registry.test.js` | What a mechanic finds wrong with the levels of a lesson. |
 | `tests/unit/tilt.test.js` | When the motion sensor is read, what it makes of a reading, and the screen that leans with it. |
@@ -207,6 +209,7 @@ step: the browser runs what is written.
 | `tests/e2e/feedback.spec.js` | What happens after a mistake: the hint, the pause, the glow, the statistics, and that many mistakes still end in a win. A press that never ended does not swallow the next tap, and the buttons of the win screen wait until they are on screen. |
 | `tests/e2e/menu.spec.js` | The menu, the languages, a device without a voice, the device's back button, a second tab, the parent corner. One test sends a real touch through the Chromium protocol and runs on `pixel7` only. |
 | `tests/e2e/voice.spec.js` | Every level of every lesson, played with mistakes in each language, is spoken by recordings alone: the spare voice of the device is never needed (one browser plays these). A real recording is decoded and played to its end in every test browser. |
+| `tests/e2e/steer.spec.js` | The ship's wheel: turning and tapping, mistakes, the sides, the parrot. |
 | `tests/e2e/connect.spec.js` | Stars joined into a figure: the picture, the album, a star out of turn, quick taps, a turned screen. |
 | `tests/e2e/tilt.spec.js` | The lean and the layers with depth, and the tilt switch in the parent corner. |
 | `tests/e2e/offline.spec.js` | After one visit the app loads and plays with the network off, and a recording comes out of the cache. |

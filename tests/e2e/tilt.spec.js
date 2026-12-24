@@ -80,6 +80,7 @@ test.describe('the picture leans with the device', () => {
     { theme: 'pirate', lesson: 'numbers-lock', band: '.sand', cast: '.mascot-box' },
     { theme: 'winter', lesson: 'numbers-sled', band: '.snow', cast: '.bigtree' },
     { theme: 'night', lesson: 'numbers-sky', band: '.night__meadow', cast: '.night__gazer' },
+    { theme: 'voyage', lesson: 'directions-ship', band: '.voyage__deck', cast: '.voyage__perch' },
   ]
   for (const { theme, lesson, band, cast } of SCENES) {
     test(`the ${theme} scene has depth, and leaning it shows no edge`, async ({ page }) => {

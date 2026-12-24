@@ -538,6 +538,50 @@
     "take": 1,
     "sha": "acb644f160369505"
   },
+  "3ccd3057": {
+    "text": "Kormidlo vlevo!",
+    "tone": "task",
+    "ms": 1094,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[warmly] Kormidlo vlevo!",
+    "take": 1,
+    "sha": "2fbf7f73dcdf1b64"
+  },
+  "af9cdc05": {
+    "text": "Kormidlo vpravo!",
+    "tone": "task",
+    "ms": 1105,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[warmly] Kormidlo vpravo!",
+    "take": 1,
+    "sha": "4ddb9e0d80fb033d"
+  },
+  "9fc8635d": {
+    "text": "Nebezpečí vlevo!",
+    "tone": "task",
+    "ms": 1378,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[warmly] Nebezpečí vlevo!",
+    "take": 1,
+    "sha": "a36b3a6b47e0bb38"
+  },
+  "f1cfc753": {
+    "text": "Nebezpečí vpravo!",
+    "tone": "task",
+    "ms": 1434,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[warmly] Nebezpečí vpravo!",
+    "take": 1,
+    "sha": "5e85cfd9d7d0877b"
+  },
   "84229670": {
     "text": "Ano, nula!",
     "tone": "found",
@@ -1154,6 +1198,28 @@
     "take": 1,
     "sha": "0ffbb14fcc777acd"
   },
+  "f4d682ac": {
+    "text": "To bylo vlevo.",
+    "tone": "hint",
+    "ms": 1080,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[softly] To bylo vlevo.",
+    "take": 1,
+    "sha": "49627edd35b18ee1"
+  },
+  "7644b11e": {
+    "text": "To bylo vpravo.",
+    "tone": "hint",
+    "ms": 1085,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[softly] To bylo vpravo.",
+    "take": 1,
+    "sha": "4c11cfe4a23fbb03"
+  },
   "d65469c2": {
     "text": "Skvěle!",
     "tone": "cheer",
@@ -1274,6 +1340,17 @@
     "said": "[playfully] Čísla.",
     "take": 1,
     "sha": "6c408f842e9f15dd"
+  },
+  "b6ca03d3": {
+    "text": "Orientace",
+    "tone": "invite",
+    "ms": 1089,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[playfully] Orientace.",
+    "take": 1,
+    "sha": "3c7ebea9860ac13f"
   },
   "61d716a8": {
     "text": "Nakrm opičku!",
@@ -1406,6 +1483,39 @@
     "said": "[excited] Všechny rakety jsou ve vesmíru!",
     "take": 1,
     "sha": "ade6ddf7b5ed00d0"
+  },
+  "df8ada56": {
+    "text": "Doplav loď na ostrov!",
+    "tone": "invite",
+    "ms": 1837,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[playfully] Doplav loď na ostrov!",
+    "take": 1,
+    "sha": "a4554247bca74d0e"
+  },
+  "75e99904": {
+    "text": "Propluli jsme!",
+    "tone": "cheer",
+    "ms": 1080,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[excited] Propluli jsme!",
+    "take": 1,
+    "sha": "a59149b720a0c596"
+  },
+  "fde845df": {
+    "text": "Ostrov pokladů!",
+    "tone": "cheer",
+    "ms": 1521,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "[excited] Ostrov pokladů!",
+    "take": 1,
+    "sha": "c8bc0252f6828d59"
   },
   "4d9aa4c8": {
     "text": "Závod elfů začíná!",
@@ -1637,6 +1747,28 @@
     "said": "[excited] Velryba!",
     "take": 1,
     "sha": "19288c125c923ad8"
+  },
+  "11d279a5": {
+    "text": "vlevo",
+    "tone": "count",
+    "ms": 641,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "Vlevo.",
+    "take": 1,
+    "sha": "b684ca1b07b184cf"
+  },
+  "3f11b395": {
+    "text": "vpravo",
+    "tone": "count",
+    "ms": 655,
+    "source": "elevenlabs",
+    "voice": "ddTFUOkzYhNsqPMyUMfA",
+    "model": "eleven_v4",
+    "said": "Vpravo.",
+    "take": 1,
+    "sha": "aa0353d4acf4e86b"
   },
   "6c073a53": {
     "text": "nula",

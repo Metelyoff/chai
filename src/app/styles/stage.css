@@ -700,6 +700,96 @@
 }
 
 /*
+ * A ship's wheel between two buttons (kit/ui/wheel.js; the steer mechanic). The buttons stand still;
+ * only the picture turns, and it is never in the way of a finger. The hand may pull anywhere on the
+ * board, so the wheel fills it. A theme colours it with --wheel-wood, --wheel-rim and --wheel-hub.
+ */
+.mech-steer .wheel {
+  /* 64 px on the smallest phone, growing with the board. */
+  --side: clamp(64px, min(23cqw, 36cqh), 132px);
+  --gap: clamp(8px, 2.6cqw, 28px);
+  --dial: min(100cqw - 2 * var(--side) - 2 * var(--gap), 100cqh, 340px);
+  display: grid;
+  grid-template-columns: var(--side) var(--dial) var(--side);
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: var(--gap);
+  width: 100cqw;
+  height: 100cqh;
+}
+.wheel > .tile {
+  height: var(--side);
+}
+/* The glow is bigger than its button and goes over the wheel. */
+.wheel > .tile[data-hint] {
+  z-index: 1;
+}
+.wheel__box {
+  position: relative;
+  width: var(--dial);
+  height: var(--dial);
+  pointer-events: none;
+}
+.wheel__dial {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.wheel__dial > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wheel__wood {
+  fill: var(--wheel-wood, #c98548);
+}
+.wheel__king,
+.wheel__hub {
+  fill: var(--wheel-hub, var(--sun));
+}
+.wheel__rim {
+  fill: none;
+  stroke: var(--wheel-rim, #8a4b26);
+  stroke-width: 9;
+}
+.wheel__band {
+  fill: none;
+  stroke: var(--wheel-wood, #c98548);
+  stroke-width: 3;
+}
+.wheel__boss {
+  fill: var(--wheel-rim, #8a4b26);
+}
+/*
+ * Over a scene that is the whole screen it stands low and big, as before a helmsman. The board ends
+ * above the theme's ground; a theme whose ground is a deck may let the wheel stand on it with --stand,
+ * the height of its foot above the bottom edge.
+ */
+.stage--overlay.mech-steer > .stage__board {
+  margin-bottom: var(--stand, max(var(--ground), calc(var(--safe-b) + 30px)));
+}
+.stage--overlay.mech-steer .wheel {
+  --side: clamp(64px, min(19cqw, 28cqh), 132px);
+  --gap: clamp(8px, 2.1cqw, 28px);
+  --dial: min(100cqw - 2 * var(--side) - 2 * var(--gap), 41cqh, 400px);
+  align-content: end;
+}
+/* On its side the screen is low: the wheel takes most of the height that is left. */
+@media (orientation: landscape) {
+  .stage--overlay.mech-steer .wheel {
+    --dial: min(100cqw - 2 * var(--side) - 2 * var(--gap), 70cqh, 400px);
+  }
+}
+/* A sign and an arrow in place of the voice: as wide as one glyph, for the space beside it is taken. */
+.stage--overlay.mech-steer .hud-target[data-long] {
+  padding: 0 4px;
+  font-size: calc(var(--tap) * 0.36);
+}
+
+/*
  * An album of figures (kit/ui/album.js): every figure of a collection as a small mark, in a grid
  * that fills the box it is put into. The grid's shape comes from the script (--cols, --side). A
  * found figure is its picture under rays; one that is not found yet is its stars alone, faint.

@@ -274,7 +274,7 @@ export function openParentCorner(host, { ctx, onChange }) {
       /** @param {string} id */
       const glyph = (id) => content.items.find((item) => String(item.id) === id)?.glyph ?? id
       for (const { expected, chosen, count } of progress.confusions(viewLang, content.id)) {
-        const pair = `${glyph(expected)} → ${glyph(chosen)}`
+        const pair = `${glyph(expected)} · ${glyph(chosen)}`
         pairs.set(pair, (pairs.get(pair) ?? 0) + count)
       }
     }

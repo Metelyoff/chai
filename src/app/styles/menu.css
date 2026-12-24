@@ -559,7 +559,7 @@
   }
 }
 
-/* Mix-ups: "asked → tapped ×times". */
+/* Mix-ups: "asked · tapped ×times". */
 .pmixes {
   display: flex;
   flex-wrap: wrap;

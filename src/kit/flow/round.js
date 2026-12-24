@@ -24,12 +24,16 @@ const MAX_AHEAD = 12
  * @property {boolean} [silent] do not say the prompt now (it was said for the whole stage)
  * @property {boolean | 'found' | 'name'} [announce] how to name the answer when it is found: `'found'` or true is
  *   a glad sentence ("Так, сім!", the default), `'name'` the bare name, for counting; false says nothing
+ * @property {boolean} [echo] after the name the theme's character says it once more in a funny voice, if the
+ *   theme has one (`Theme.echo`)
  * @property {(got: ItemId, mistakes: number) => Part[]} [hint] what to say after a mistake
  * @property {() => void} [onCorrect] replaces the usual "right" sound, and runs before the scene moves
  * @property {(mistakes: number) => void | Promise<void>} [onMistake] extra help from the mechanic
+ * @property {(again: boolean) => void} [onReady] an answer that was begun too early may be given now: the task was
+ *   said (`again` is false), or the pause after a mistake is over (true). For a control that can be held
  * @property {boolean} [oneTry] a wrong tap ends the question too, after the usual reaction; it is then not solved,
  *   and the mechanic decides what comes next
- * @property {number} [glowAfter] mistakes before the right answer glows (default 2)
+ * @property {number} [glowAfter] mistakes before the right answer glows (default 2); 0: it glows from the start
  * @property {boolean} [record] false keeps the answer out of the statistics (default true): a repeat with help
  *   says nothing about what he knows
  * @property {boolean} [ahead] the row is known (the next answer follows from the last): taps that come while the
@@ -63,6 +67,8 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
   let steps = 1
   let step = 0
   let questions = 0
+  /** A question is waiting, and an answer given now is taken. */
+  let open = false
   /** Said once, in front of the first task. @type {Part[]} */
   let intro = []
   /** Starts the silence of the question in play over. */
@@ -121,12 +127,31 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
   /** @param {Part[]} parts @returns {Promise<boolean>} */
   const say = (parts) => ctx.voice.say(lang(), parts)
 
+  /**
+   * The theme's character repeats the name in its funny voice. When the recording cannot be played it
+   * only moves. @param {ItemId} id
+   */
+  async function echo(id) {
+    if (!theme.echo) return
+    const { rate, times = 2 } = theme.echo
+    await Promise.all([
+      ctx.voice.say(lang(), [itemPart(id)], { rate, times }),
+      // Going home stops it, and nobody may be waiting for the speech yet.
+      play(scope, theme.timelines.echo?.(refs, ctx)).catch(() => {}),
+    ])
+  }
+
   return {
     itemPart,
 
     /** Wrong answers in the whole session. */
     get mistakes() {
       return mistakes
+    },
+
+    /** Is an answer given now taken? Not between questions, nor in the pause after a mistake. */
+    get open() {
+      return open
     },
 
     /** Say something and wait for it (or for the screen to close). @param {Part[]} parts */
@@ -162,6 +187,18 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
     async stepBack() {
       step = Math.max(0, step - 1)
       await play(scope, theme.timelines.regress?.(refs, { group, groups, step, steps }, ctx))
+    },
+
+    /**
+     * Something comes up before a question: straight ahead or at a side of the scene. Resolves when
+     * it is there. A mechanic need not wait: it may ask its question meanwhile.
+     * @param {{ side: 'ahead' | 'left' | 'right' }} info @returns {Promise<void>}
+     */
+    approach(info) {
+      const shown = play(scope, theme.timelines.approach?.(refs, info, ctx))
+      // When nobody waits, going home meanwhile is not an error.
+      shown.catch(() => {})
+      return shown
     },
 
     /**
@@ -218,6 +255,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
 
           function cleanup() {
             over = true
+            open = false
             cancelIdle()
             restartIdle = () => {}
             offs.forEach((off) => off())
@@ -236,6 +274,7 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
             if (!verdict.correct) {
               mistakes += 1
               locked = true
+              open = false
               ctx.sfx.play('wrong')
               tile.dataset.wrong = ''
               speak(
@@ -256,6 +295,8 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
                 return
               }
               locked = false
+              open = true
+              ask.onReady?.(true)
               return
             }
 
@@ -272,14 +313,17 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
               announce === false
                 ? Promise.resolve(false)
                 : say(announce === 'name' ? [name] : ctx.i18n.parts('found', { name }))
+            if (ask.echo) speech = speech.then(() => !scope.disposed && echo(ask.expected).then(() => true))
             if (groupDone && group < groups - 1) {
               const praise = ctx.i18n.list('praise')
-              speech = speech.then(() =>
-                say([
-                  ...ctx.i18n.phraseParts(theme.phrases.groupDone),
-                  { text: ' ' },
-                  ...ctx.i18n.parts('praise', {}, ctx.rng.int(praise.length)),
-                ]),
+              speech = speech.then(
+                () =>
+                  !scope.disposed &&
+                  say([
+                    ...ctx.i18n.phraseParts(theme.phrases.groupDone),
+                    { text: ' ' },
+                    ...ctx.i18n.parts('praise', {}, ctx.rng.int(praise.length)),
+                  ]),
               )
             }
             await play(scope, theme.timelines.correct(refs, tile, ctx))
@@ -295,14 +339,27 @@ export function createSession({ ctx, scope, theme, refs, content, stage, prompt 
           restartIdle = () => {
             if (!locked && !over) armIdle()
           }
+          const helped = ask.glowAfter === 0 && ask.tiles.get(ask.expected)
+          if (helped) helped.dataset.hint = ''
           prompt.set({ visual: ask.visual, onRepeat: () => void speak(reprompt) })
 
           const opening = [...intro, ...(intro.length ? [{ text: ' ' }] : []), ...ask.prompt]
           const hasIntro = intro.length > 0
           intro = []
+          open = true
+          /** @type {Promise<unknown>} */
+          let told = Promise.resolve()
           if (ahead) void onAnswer(ahead.id, ahead.tile).catch(reject)
           else if (ask.silent && !hasIntro) armIdle()
-          else speak(opening)
+          else told = speak(opening)
+          // With no voice the task is on the screen, and that takes a moment to see.
+          Promise.all([told, scope.delay(LOCK_MS)]).then(
+            () => {
+              // After a mistake it is the end of the pause that counts.
+              if (!over && question.mistakes === 0) ask.onReady?.(false)
+            },
+            () => {},
+          )
         }),
       )
     },

@@ -23,10 +23,10 @@ import { canTeach } from './pairing.js'
  * @property {Record<string, Record<Lang, string | string[]>>} strings
  * @property {Record<string, Tone>} spoken keys of `strings` that are said aloud, with their tone
  * @property {{ id: string, long?: boolean, items: { id?: string | number, names: Phrase }[] }[]} contents
- *   a `long` set is said only in the sentences of the mechanics that can teach it
+ *   a set is said only in the sentences of the mechanics that can teach it
  * @property {{ id: string, phrases: { intro: Phrase, groupDone: Phrase, win: Phrase } }[]} themes
  * @property {{ id: string, long?: boolean, speaks?: string[], supports: (content: any) => boolean }[]} [mechanics]
- *   they decide which sentences a `long` content set is said in; a short set does not ask them
+ *   they decide which sentences a content set is said in; without any it is only named item by item
  * @property {{ id: string, names: Phrase }[]} [figures] each is called out by its name when it is finished
  */
 
@@ -60,18 +60,17 @@ function linesOf({ strings, spoken, contents, themes, mechanics = [], figures = 
   const sets = [...contents.filter((content) => !content.long), ...contents.filter((content) => content.long)].map(
     (content) => {
       // `canTeach` is written for whole parts and reads only what `Sources` asks for.
-      const teachers = content.long
-        ? mechanics.filter((mechanic) => canTeach(/** @type {any} */ (mechanic), /** @type {any} */ (content)))
-        : []
+      const teachers = mechanics.filter((mechanic) =>
+        canTeach(/** @type {any} */ (mechanic), /** @type {any} */ (content)),
+      )
       return {
         /**
-         * Is this phrase ever said with a name of the set? With a short set any phrase may be. A long
-         * one would cost a recording per item for sentences nobody says with it, so only the phrases
-         * of the mechanics that can teach it count; one that does not list what it speaks may say any.
+         * Is this phrase ever said with a name of the set? Each would cost a recording per item, so
+         * only the phrases of the mechanics that can teach the set count; one that does not list what
+         * it speaks may say any.
          * @param {string} key
          */
-        says: (key) =>
-          !content.long || teachers.some((mechanic) => !mechanic.speaks || mechanic.speaks.includes(key)),
+        says: (key) => teachers.some((mechanic) => !mechanic.speaks || mechanic.speaks.includes(key)),
         names: content.items.map((item, index) => ({
           text: item.names[lang].trim(),
           from: `${content.id}.${item.id ?? item.names.en ?? index}`,

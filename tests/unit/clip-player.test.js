@@ -6,7 +6,7 @@ import { createClipPlayer } from '../../src/engine/clip-player.js'
  * @param {{ state?: string, wakes?: boolean }} [options] `wakes`: does `resume` bring the sound back
  */
 function fakeContext({ state = 'running', wakes = true } = {}) {
-  /** @type {{ buffer: any, onended: null | (() => void), started: boolean, stopped: boolean, connected: boolean }[]} */
+  /** @type {{ buffer: any, playbackRate: { value: number }, onended: null | (() => void), started: boolean, stopped: boolean, connected: boolean }[]} */
   const sources = []
   return {
     state,
@@ -22,6 +22,7 @@ function fakeContext({ state = 'running', wakes = true } = {}) {
     }),
     createBufferSource() {
       const source = {
+        playbackRate: { value: 1 },
         /** @type {any} */
         buffer: null,
         /** @type {null | (() => void)} */
@@ -73,6 +74,14 @@ describe('clip player', () => {
     source.onended?.()
     expect(ended).toHaveBeenCalledTimes(1)
     expect(source.connected).toBe(false)
+  })
+
+  it('plays faster and higher when asked, and as recorded when not', async () => {
+    const context = fakeContext()
+    const clip = await make(context).load('a.mp3')
+    clip.start(() => {})
+    clip.start(() => {}, { rate: 1.6 })
+    expect(context.sources.map((source) => source.playbackRate.value)).toEqual([1, 1.6])
   })
 
   it('stops at once, and a cut clip does not report an end', async () => {
